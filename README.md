@@ -37,6 +37,18 @@ cd backend
 
 모델(`app/models.py`)을 고치면 `alembic revision --autogenerate -m "설명"`으로 새 마이그레이션을 만들고 내용을 확인한다. Postgres가 없으면 마이그레이션 테스트 4개는 건너뛴다(CI는 Postgres를 띄워 반드시 실행).
 
+데이터 적재(milleans에 모아 둔 학습 표본과 차입 자료를 DB로. 같은 명령을 다시 실행해도 중복되지 않는다):
+
+```bash
+cd backend
+.venv/Scripts/python -m pip install -r requirements-dev.txt
+.venv/Scripts/python -m app.ingest all          # samples | debts | all
+.venv/Scripts/python -m app.ingest all --source-dir C:/pywork/milleans/data
+```
+
+- 표본: 국내와 미국만 적재(`sample`). 거래, 감정평가, 매물 호가는 `deal_type`으로 구분하고 모델 변수는 `features`에 원본 열 이름 그대로 저장
+- 차입: `debt`에 대출과 사채를 적재하고 리츠는 `reit`에 이름으로 만든다. 종목코드와 고유번호는 아직 비어 있다(OpenDART로 채울 예정)
+
 프런트엔드:
 
 ```bash
@@ -49,4 +61,5 @@ npm run dev
 
 - 차환 후 배당 엔진: 기획서 예시 화면(이지스레지던스리츠)의 결과를 테스트로 재현
 - DB 스키마: 7개 테이블(reit, disclosure, sample, asset, debt, valuation_cache, refi_cache) 마이그레이션 `0001`. Postgres 16 + pgvector에 적용하고 마이그레이션 테스트 통과(로컬 Postgres는 호스트 포트 5433)
-- 가치 모델, 데이터 적재, 수집 에이전트, 지분 그래프: 아직 없음
+- 데이터 적재: 표본 729행(국내 473, 미국 256), 차입 361건, 리츠 23곳을 개발 DB에 적재하고 원본과 값을 전수 대조(불일치 0)
+- 가치 모델, 수집 에이전트, 지분 그래프: 아직 없음

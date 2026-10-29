@@ -35,7 +35,6 @@ from app.db import Base
 
 MONEY = Numeric(24, 2)
 RATE = Numeric(9, 4)  # 퍼센트 값(5.2 = 5.2%)
-AREA = Numeric(14, 2)
 
 
 def _created_at() -> Mapped[datetime]:
@@ -91,8 +90,9 @@ class Sample(Base):
     currency: Mapped[str] = mapped_column(String(3))
     price: Mapped[Decimal | None] = mapped_column(MONEY)
     contract_date: Mapped[date | None] = mapped_column(Date)
-    gross_floor_area: Mapped[Decimal | None] = mapped_column(AREA)
-    land_area: Mapped[Decimal | None] = mapped_column(AREA)
+    # 면적은 모델 입력이라 원본(배정밀도)을 그대로 보존한다. 금액처럼 소수 둘째 자리에서 자르지 않는다.
+    gross_floor_area: Mapped[float | None] = mapped_column(Float)
+    land_area: Mapped[float | None] = mapped_column(Float)
     completion_year: Mapped[int | None] = mapped_column(Integer)
     latitude: Mapped[float | None] = mapped_column(Float)
     longitude: Mapped[float | None] = mapped_column(Float)
@@ -181,7 +181,9 @@ class Debt(Base):
     snapshot_as_of: Mapped[date] = mapped_column(Date)  # 이 차입 목록의 기준일
     fiscal_period: Mapped[str | None] = mapped_column(String(30))
     source_document: Mapped[str | None] = mapped_column(Text)
-    source_pages: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    source_pages: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
+    # 일괄 적재 출처(예: "milleans:한화리츠_secured_loan.json"). 같은 출처 행은 다시 적재할 때 통째로 교체한다.
+    import_source: Mapped[str | None] = mapped_column(Text)
     disclosure_id: Mapped[int | None] = mapped_column(ForeignKey("disclosure.id"))
     created_at: Mapped[datetime] = _created_at()
 
