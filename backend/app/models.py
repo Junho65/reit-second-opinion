@@ -1,0 +1,227 @@
+"""DB 테이블 정의. 기획서 [표 4]의 PostgreSQL(저장, 캐시) 행에 대응한다.
+
+- reit, disclosure, asset, debt, sample: 수집해 저장하는 원자료
+- valuation_cache, refi_cache: 오프라인에서 미리 계산한 결과. API는 이 표만 읽는다
+- 금액 단위: sample.price, asset의 가격은 각 행의 currency 기준 원 단위(원, 달러 등),
+  debt.amount_million_krw는 원화 환산 백만 원
+"""
+from __future__ import annotations
+
+from datetime import date, datetime
+from decimal import Decimal
+from typing import Any
+
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    CheckConstraint,
+    Date,
+    DateTime,
+    Float,
+    ForeignKey,
+    Index,
+    Integer,
+    Numeric,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+    text,
+)
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.db import Base
+
+MONEY = Numeric(24, 2)
+RATE = Numeric(9, 4)  # 퍼센트 값(5.2 = 5.2%)
+AREA = Numeric(14, 2)
+
+
+def _created_at() -> Mapped[datetime]:
+    return mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Reit(Base):
+    """상장리츠. is_target이 true인 10곳이 서비스 대상이다."""
+
+    __tablename__ = "reit"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(100), unique=True)
+    corp_code: Mapped[str | None] = mapped_column(String(8), unique=True)  # OpenDART 고유번호
+    stock_code: Mapped[str | None] = mapped_column(String(6))
+    shares_outstanding: Mapped[int | None] = mapped_column(BigInteger)
+    is_target: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    created_at: Mapped[datetime] = _created_at()
+
+
+class Disclosure(Base):
+    """OpenDART 공시 1건. 접수번호가 키다."""
+
+    __tablename__ = "disclosure"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    rcept_no: Mapped[str] = mapped_column(String(14), unique=True)
+    reit_id: Mapped[int] = mapped_column(ForeignKey("reit.id"), index=True)
+    report_name: Mapped[str] = mapped_column(Text)
+    kind: Mapped[str | None] = mapped_column(String(30))
+    filed_at: Mapped[date | None] = mapped_column(Date)
+    url: Mapped[str | None] = mapped_column(Text)
+    fetched_at: Mapped[datetime] = _created_at()
+
+
+class Sample(Base):
+    """가치 모델 학습 표본(거래, 감정평가, 매물 호가). 모델 변수는 features에 둔다."""
+
+    __tablename__ = "sample"
+    __table_args__ = (
+        CheckConstraint("deal_type IN ('transaction', 'appraisal', 'listing')", name="deal_type"),
+        Index("ix_sample_country_deal_type", "country", "deal_type"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    source_id: Mapped[int] = mapped_column(Integer, unique=True)  # 원본 표본 파일의 id
+    name: Mapped[str | None] = mapped_column(Text)
+    address: Mapped[str | None] = mapped_column(Text)
+    country: Mapped[str] = mapped_column(String(60))
+    property_type: Mapped[str | None] = mapped_column(String(30))
+    subtype: Mapped[str | None] = mapped_column(Text)
+    deal_type: Mapped[str] = mapped_column(String(12))
+    currency: Mapped[str] = mapped_column(String(3))
+    price: Mapped[Decimal | None] = mapped_column(MONEY)
+    contract_date: Mapped[date | None] = mapped_column(Date)
+    gross_floor_area: Mapped[Decimal | None] = mapped_column(AREA)
+    land_area: Mapped[Decimal | None] = mapped_column(AREA)
+    completion_year: Mapped[int | None] = mapped_column(Integer)
+    latitude: Mapped[float | None] = mapped_column(Float)
+    longitude: Mapped[float | None] = mapped_column(Float)
+    is_strata: Mapped[bool | None] = mapped_column(Boolean)
+    # 위 열에 없는 모델 변수(용도지역, 인구, 철도 접근 등)를 원본 열 이름 그대로 저장한다.
+    features: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default=text("'{}'::jsonb"))
+    created_at: Mapped[datetime] = _created_at()
+
+
+class Asset(Base):
+    """리츠가 편입한 자산. 편입가 검증의 대상이다."""
+
+    __tablename__ = "asset"
+    __table_args__ = (UniqueConstraint("reit_id", "name"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    reit_id: Mapped[int] = mapped_column(ForeignKey("reit.id"), index=True)
+    name: Mapped[str] = mapped_column(Text)
+    address: Mapped[str | None] = mapped_column(Text)
+    country: Mapped[str | None] = mapped_column(String(60))
+    property_type: Mapped[str | None] = mapped_column(String(30))
+    acquisition_price: Mapped[Decimal | None] = mapped_column(MONEY)
+    appraisal_value: Mapped[Decimal | None] = mapped_column(MONEY)
+    currency: Mapped[str | None] = mapped_column(String(3))
+    acquired_at: Mapped[date | None] = mapped_column(Date)
+    seller: Mapped[str | None] = mapped_column(Text)
+    latitude: Mapped[float | None] = mapped_column(Float)
+    longitude: Mapped[float | None] = mapped_column(Float)
+    disclosure_id: Mapped[int | None] = mapped_column(ForeignKey("disclosure.id"))
+    # 대상 자산이 학습 표본에도 있으면 연결해, 학습에서 제외할 행을 찾는다.
+    sample_id: Mapped[int | None] = mapped_column(ForeignKey("sample.id"))
+    created_at: Mapped[datetime] = _created_at()
+
+
+class Debt(Base):
+    """리츠의 차입 1건(대출, 담보부사채, 무담보사채). 공시 스냅샷마다 행이 쌓인다."""
+
+    __tablename__ = "debt"
+    __table_args__ = (
+        CheckConstraint(
+            "instrument IN ('loan', 'secured_bond', 'unsecured_bond')", name="instrument"
+        ),
+        CheckConstraint(
+            "rate_type IS NULL OR rate_type IN ('fixed', 'floating', 'discount')", name="rate_type"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    reit_id: Mapped[int] = mapped_column(ForeignKey("reit.id"), index=True)
+    instrument: Mapped[str] = mapped_column(String(20))
+    lender: Mapped[str | None] = mapped_column(Text)  # 대출은 대주, 사채는 인수, 주선 기관
+    fund_or_trust_name: Mapped[str | None] = mapped_column(Text)
+    bond_type: Mapped[str | None] = mapped_column(Text)
+
+    amount_million_krw: Mapped[Decimal | None] = mapped_column(Numeric(18, 3))
+    amount_original: Mapped[Decimal | None] = mapped_column(Numeric(20, 2))
+    original_currency: Mapped[str | None] = mapped_column(String(3))
+
+    rate_pct: Mapped[Decimal | None] = mapped_column(RATE)
+    all_in_rate_pct: Mapped[Decimal | None] = mapped_column(RATE)
+    fee_pct: Mapped[Decimal | None] = mapped_column(RATE)
+    spread_pct: Mapped[Decimal | None] = mapped_column(RATE)
+    benchmark_index: Mapped[str | None] = mapped_column(String(20))
+    benchmark_value_pct: Mapped[Decimal | None] = mapped_column(RATE)
+    benchmark_as_of: Mapped[date | None] = mapped_column(Date)
+    rate_as_of: Mapped[date | None] = mapped_column(Date)
+    rate_type: Mapped[str | None] = mapped_column(String(10))  # 정규화 값
+    rate_type_raw: Mapped[str | None] = mapped_column(Text)  # 공시에 적힌 그대로
+
+    # 차입 시점이 공시에 없는 행이 많아 null을 허용한다(기획서: 처음 나온 보고서 시점으로 대체).
+    drawdown_date: Mapped[date | None] = mapped_column(Date)
+    maturity_date: Mapped[date | None] = mapped_column(Date, index=True)
+
+    secured: Mapped[bool | None] = mapped_column(Boolean)
+    collateral_type: Mapped[str | None] = mapped_column(String(40))
+    collateral_label_raw: Mapped[str | None] = mapped_column(Text)
+    consolidation_scope: Mapped[str | None] = mapped_column(String(40))
+    lookthrough_only: Mapped[bool | None] = mapped_column(Boolean)
+    matched_assets: Mapped[list[str]] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))
+    match_type: Mapped[str | None] = mapped_column(Text)
+    match_evidence: Mapped[str | None] = mapped_column(Text)
+    evidence: Mapped[str | None] = mapped_column(Text)
+    remarks: Mapped[str | None] = mapped_column(Text)
+    source_section: Mapped[str | None] = mapped_column(Text)
+
+    snapshot_as_of: Mapped[date] = mapped_column(Date)  # 이 차입 목록의 기준일
+    fiscal_period: Mapped[str | None] = mapped_column(String(30))
+    source_document: Mapped[str | None] = mapped_column(Text)
+    source_pages: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    disclosure_id: Mapped[int | None] = mapped_column(ForeignKey("disclosure.id"))
+    created_at: Mapped[datetime] = _created_at()
+
+
+class ValuationCache(Base):
+    """편입 자산별 추정 가치. 월 1회 학습 뒤 일괄 계산해 넣고 GET /valuation은 이 표만 읽는다."""
+
+    __tablename__ = "valuation_cache"
+    __table_args__ = (UniqueConstraint("asset_id", "model_version"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    asset_id: Mapped[int] = mapped_column(ForeignKey("asset.id", ondelete="CASCADE"), index=True)
+    model_version: Mapped[str] = mapped_column(String(40))  # S3 모델 아티팩트 버전
+    estimated_value: Mapped[Decimal] = mapped_column(MONEY)
+    land_value: Mapped[Decimal | None] = mapped_column(MONEY)
+    building_value: Mapped[Decimal | None] = mapped_column(MONEY)
+    fsd: Mapped[Decimal] = mapped_column(Numeric(8, 4))  # 표본 외 로그 오차의 68% 분위수
+    range_low: Mapped[Decimal] = mapped_column(MONEY)  # 추정 × exp(−FSD)
+    range_high: Mapped[Decimal] = mapped_column(MONEY)  # 추정 × exp(+FSD)
+    purchase_percentile: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))  # 편입가의 위치(상위 %)
+    within_range: Mapped[bool | None] = mapped_column(Boolean)
+    computed_at: Mapped[datetime] = _created_at()
+
+
+class RefiCache(Base):
+    """리츠별 차환 후 배당 범위. 금리 충격(shift_pct)별로 미리 계산해 둔다."""
+
+    __tablename__ = "refi_cache"
+    __table_args__ = (UniqueConstraint("reit_id", "as_of", "shift_pct"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    reit_id: Mapped[int] = mapped_column(ForeignKey("reit.id", ondelete="CASCADE"), index=True)
+    as_of: Mapped[date] = mapped_column(Date)  # 기준금리를 읽은 날
+    shift_pct: Mapped[Decimal] = mapped_column(Numeric(5, 2), server_default=text("0"))
+    extra_interest_low: Mapped[Decimal] = mapped_column(MONEY)
+    extra_interest_high: Mapped[Decimal] = mapped_column(MONEY)
+    dps_low: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    dps_high: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    price_low: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    price_high: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    # 계산에 쓴 기준금리와 차입 목록. 화면에서 "이 가정으로 계산했다"를 보여 주는 근거다.
+    assumptions: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    computed_at: Mapped[datetime] = _created_at()

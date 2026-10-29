@@ -27,6 +27,16 @@ python -m venv .venv
 .venv/Scripts/python -m uvicorn app.main:app --reload
 ```
 
+DB 마이그레이션(Postgres가 떠 있어야 함):
+
+```bash
+cd backend
+.venv/Scripts/python -m alembic upgrade head      # 테이블 생성
+.venv/Scripts/python -m alembic downgrade base    # 모두 되돌리기
+```
+
+모델(`app/models.py`)을 고치면 `alembic revision --autogenerate -m "설명"`으로 새 마이그레이션을 만들고 내용을 확인한다. Postgres가 없으면 마이그레이션 테스트 4개는 건너뛴다(CI는 Postgres를 띄워 반드시 실행).
+
 프런트엔드:
 
 ```bash
@@ -38,4 +48,5 @@ npm run dev
 ## 상태
 
 - 차환 후 배당 엔진: 기획서 예시 화면(이지스레지던스리츠)의 결과를 테스트로 재현
+- DB 스키마: 7개 테이블(reit, disclosure, sample, asset, debt, valuation_cache, refi_cache) 마이그레이션 작성. 실제 Postgres 적용은 미확인
 - 가치 모델, 데이터 적재, 수집 에이전트, 지분 그래프: 아직 없음
