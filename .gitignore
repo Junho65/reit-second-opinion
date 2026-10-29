@@ -1,0 +1,12 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+dist/
+*.egg-info/
+.DS_Store
+
+# 학습 표본, 모델 산출물은 용량과 출처 때문에 따로 관리
+data/
+artifacts/
