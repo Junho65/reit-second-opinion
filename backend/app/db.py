@@ -5,7 +5,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase
 
 # docker-compose.yml의 기본값과 같다. 다른 값을 쓰면 DATABASE_URL로 덮어쓴다.
-DEFAULT_DATABASE_URL = "postgresql+psycopg://reit:reit_dev_password@localhost:5432/reit"
+DEFAULT_DATABASE_URL = "postgresql+psycopg://reit:reit_dev_password@localhost:5433/reit"
 
 # 제약 이름을 규칙으로 고정해 마이그레이션에서 이름이 흔들리지 않게 한다.
 NAMING_CONVENTION = {

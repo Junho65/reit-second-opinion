@@ -7,7 +7,8 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-reit_dev_password}
       POSTGRES_DB: ${POSTGRES_DB:-reit}
     ports:
-      - "5432:5432"
+      # 호스트에 이미 Postgres가 5432를 쓰는 경우가 많아 5433으로 연다.
+      - "${POSTGRES_PORT:-5433}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:

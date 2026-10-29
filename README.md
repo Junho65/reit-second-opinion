@@ -48,5 +48,5 @@ npm run dev
 ## 상태
 
 - 차환 후 배당 엔진: 기획서 예시 화면(이지스레지던스리츠)의 결과를 테스트로 재현
-- DB 스키마: 7개 테이블(reit, disclosure, sample, asset, debt, valuation_cache, refi_cache) 마이그레이션 작성. 실제 Postgres 적용은 미확인
+- DB 스키마: 7개 테이블(reit, disclosure, sample, asset, debt, valuation_cache, refi_cache) 마이그레이션 `0001`. Postgres 16 + pgvector에 적용하고 마이그레이션 테스트 통과(로컬 Postgres는 호스트 포트 5433)
 - 가치 모델, 데이터 적재, 수집 에이전트, 지분 그래프: 아직 없음

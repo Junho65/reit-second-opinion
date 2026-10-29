@@ -17,7 +17,7 @@ jobs:
           POSTGRES_PASSWORD: reit_dev_password
           POSTGRES_DB: reit
         ports:
-          - 5432:5432
+          - 5433:5432  # 코드의 기본 DATABASE_URL(localhost:5433)과 맞춘다
         options: >-
           --health-cmd "pg_isready -U reit"
           --health-interval 5s
