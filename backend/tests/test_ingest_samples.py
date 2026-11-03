@@ -2,6 +2,9 @@ import datetime as dt
 import json
 from decimal import Decimal
 
+import pandas as pd
+import pytest
+
 from app.ingest.samples import deal_type, json_safe, sample_rows
 
 
@@ -13,6 +16,31 @@ def test_only_requested_countries_are_kept(sample_frame):
     rows = sample_rows(sample_frame)
     assert sorted(row["source_id"] for row in rows) == [1, 2, 3]  # 프랑스 행(4)은 빠진다
     assert len(sample_rows(sample_frame, countries=["France"])) == 1
+
+
+def test_blank_currency_takes_the_countrys_one_currency(sample_frame):
+    blank = sample_frame.copy()
+    blank["currency"] = blank["currency"].astype(object)
+    blank.loc[blank["id"] == 1, "currency"] = None  # 같은 나라의 다른 행(2번)은 KRW
+    rows = by_id(sample_rows(blank))
+
+    assert rows[1]["currency"] == "KRW"
+    assert all(isinstance(row["currency"], str) for row in rows.values())
+
+    blank.loc[blank["id"] == 2, "currency"] = float("nan")  # 이제 한국 행 모두 비었다
+    with pytest.raises(ValueError, match="통화"):
+        sample_rows(blank)
+
+
+def test_blank_currency_in_a_country_without_a_single_currency_stops_the_load(sample_frame):
+    mixed = sample_frame.copy()
+    mixed["currency"] = mixed["currency"].astype(object)
+    mixed.loc[mixed["id"] == 2, "currency"] = "USD"  # 한국에 통화가 둘(KRW, USD)
+    extra = mixed[mixed["id"] == 1].copy()
+    extra["id"] = 9
+    extra["currency"] = None
+    with pytest.raises(ValueError, match="통화"):
+        sample_rows(pd.concat([mixed, extra], ignore_index=True))
 
 
 def test_deal_type_merges_appraisal_and_listing_flags(sample_frame):

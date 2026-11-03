@@ -58,6 +58,19 @@ def test_loading_twice_does_not_duplicate_rows(migrated_engine, source_dir):
         assert count(session, Reit) == 2
 
 
+def test_blank_currency_in_the_source_is_stored_as_the_countrys_currency(migrated_engine, source_dir, sample_frame):
+    blank = sample_frame.copy()
+    blank["currency"] = blank["currency"].astype(object)
+    blank.loc[blank["id"] == 1, "currency"] = None
+    blank.to_parquet(source_dir / "datasets" / "price_pooled_training_dataset.parquet")
+
+    load_all(migrated_engine, source_dir)
+
+    with Session(migrated_engine) as session:
+        assert session.scalar(select(Sample.currency).where(Sample.source_id == 1)) == "KRW"
+        assert set(session.scalars(select(Sample.currency))) == {"KRW", "USD"}  # 'NaN' 같은 값이 없다
+
+
 def test_reload_picks_up_changed_source_rows(migrated_engine, source_dir, sample_frame):
     load_all(migrated_engine, source_dir)
 

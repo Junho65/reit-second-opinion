@@ -1,0 +1,205 @@
+{
+  "description": "Per-asset floor-area weights for Mixed-use ('type': Mixed) comps and REIT assets. Read by investor_tools.subtype_taxonomy.compute_type_dummies to weight the Mixed parent type_ dummies by each use's floor-area share (instead of a flat 1.0), so they sum to 1. Keyed by normalized asset name and/or address; an asset with no entry here has its subtype components split equally. RULE (revised 2026-09-14 on the user's decision): weight by the floor area of every revenue use on any floor, basement included, so basement shops and restaurants count toward Retail; normalize to sum 1. Parking, mechanical space and storage map to no property type and are excluded -- EXCEPT a separate parking structure or parking stake bought in the same deal as the main asset, which a comp names as a 'Parking' subtype component (user's decision 2026-09-15): that component weighs as Industrial by its bought area. Prefer per-use areas from the building register's floor overview (층별개요) or the owner's own lease disclosure over floor counts. Where a register row mixes a revenue use with non-revenue space, take the revenue use's area from a disclosure; each entry's note says how its mixed rows were treated.",
+  "assets": [
+    {
+      "names": [
+        "L7 HOTELS 강남타워"
+      ],
+      "addresses": [
+        "대한민국 서울특별시 강남구 테헤란로 415",
+        "서울특별시 강남구 테헤란로 415"
+      ],
+      "weights": {
+        "Lodging": 0.6152561914039808,
+        "Office": 0.35517253706798707,
+        "Retail": 0.02957127152803225
+      },
+      "note": "Leased areas from 롯데리츠's rights-offering prospectus (2024-09-25), which cover the building including common space: hotel floors 9-27 20,652.12㎡ (Hotel Lotte); office floors 2, 3, 4, 5 and 7 at 1,601.81 + 1,625.88 + 1,738.84 + 1,738.84 + 1,738.88; floors 6 and 8 are office in the building register (1,278.2㎡ each, the plate of floors 5 and 7) but vacant in the lease table, so each takes 1,738.86㎡, that plate's leased area; retail = B1 restaurant 744.85 (해우리홀딩스) + floor 1 convenience store 114.26 (코리아세븐) + the floor 1 retail portion of the hotel lease 133.5. Total 33,566.70㎡ against a 33,584.3㎡ GFA. The register's B1 row (1,798.5㎡) mixes the restaurant with a loading dock and parking, which is why the lease table is used. Cross-check on register areas with the B1 restaurant added: hotel 0.618, office 0.352, retail 0.029."
+    },
+    {
+      "names": [
+        "광화문 G타워"
+      ],
+      "addresses": [
+        "51-8 Susong-dong, Jongno District, Seoul, South Korea"
+      ],
+      "weights": {
+        "Lodging": 0.5686018234674398,
+        "Office": 0.39443771139785966,
+        "Retail": 0.03696046513470053
+      },
+      "note": "Building register floor overview (층별개요, 수송동 156, 광화문G타워): hotel 13,325.7㎡ above ground + B2 hotel amenities and storage 1,030.7㎡, counted as hotel on the user's decision 2026-09-14; office 9,522.7 above ground + B1 office 436.3; retail = above-ground shops 398.0 + bank branch 45.3 + snack bar 21.5 + B1 shop 468.4. Total 25,248.6㎡. Parking, mechanical and electrical rooms and storage (B1 staff lounge and storage 922.9, B3-B4 storage) are excluded. The hotel is 신라스테이 광화문, master-leased to Hotel Shilla to about 2030-12."
+    },
+    {
+      "names": [
+        "60 Hudson"
+      ],
+      "addresses": [
+        "60 Hudson Street, New York, NY 10013"
+      ],
+      "weights": {
+        "Industrial": 0.905,
+        "Office": 0.095
+      },
+      "note": "BMO 2024-C8 prospectus, Loan No. 2: approximately 9.5% of NRA is traditional office, the rest data center and carrier hotel space, mapped to Industrial per the data-center typing rule. Per-use NRA share, not floor counts."
+    },
+    {
+      "names": [
+        "One Wilshire"
+      ],
+      "addresses": [
+        "624 South Grand Avenue, Los Angeles, CA 90017"
+      ],
+      "weights": {
+        "Industrial": 0.7539526278522647,
+        "Office": 0.23050181585619334,
+        "Retail": 0.015545556291541992
+      },
+      "note": "COMM 2013-CCRE11: 663,035 sf = telecom and colocation 495,132 + office 151,374 + retail 10,209 + storage 6,320. Storage maps to no property type and is excluded from the denominator per the rule above. Telecom and colocation mapped to Industrial."
+    },
+    {
+      "names": [
+        "Ashburn Data Center"
+      ],
+      "addresses": [
+        "43915 Devin Shafron Drive, Ashburn, VA 20147"
+      ],
+      "weights": {
+        "Industrial": 0.986725630267982,
+        "Office": 0.01327436973201799
+      },
+      "note": "BBCMS 2023-C20 rent roll: 132,285 SF NRA, of which Digital Realty's 1,756 SF office/storage allocation (no base rent) is taken as office; the remaining 130,529 SF of data halls and support space is data center."
+    },
+    {
+      "names": [
+        "Cleveland Technology Center"
+      ],
+      "addresses": [
+        "1425, 1555 & 1625 Rockwell Avenue, Cleveland, OH 44114"
+      ],
+      "weights": {
+        "Industrial": 0.9717550226274553,
+        "Office": 0.02824497737254472
+      },
+      "note": "WFCM 2017-RC1 Annex A-1 footnote 2: data center 112,869 + colocation 25,645 + connectivity 4,150 + warehouse 61,114 = 203,778 SF Industrial (the DFAS warehouse sits in space built as data center); office 5,923 SF. The 60,484 SF of raw vacant space is excluded."
+    },
+    {
+      "names": [
+        "Fibertown Data Center"
+      ],
+      "addresses": [
+        "100, 110 and 120 North Main Street, Bryan, TX 77803"
+      ],
+      "weights": {
+        "Industrial": 0.5956007500360594,
+        "Office": 0.40439924996394055
+      },
+      "note": "BBCMS 2023-C19 Annex A-1 footnote 2: office 14,986 + 9,542 + 3,509 = 28,037 SF; data center = raised floor 12,247 + 2,056 plus other interior finished space inside the two data-center buildings 23,767 + 3,223 = 41,293 SF. The 458 SF of other interior space in the office building (100 North Main Street) is excluded. Counting the data-center buildings' other interior space as data center is an allocation, not a disclosure."
+    },
+    {
+      "names": [
+        "Global Data Center"
+      ],
+      "addresses": [
+        "101 Troutman Road, Collegeville, PA 19426"
+      ],
+      "weights": {
+        "Industrial": 0.8377953820786368,
+        "Office": 0.16220461792136323
+      },
+      "note": "UBS 2019-C17 term sheet: 63,544 SF raised floor + 97,523 SF mechanical and storage = 161,067 SF data center; 31,184 SF office. The 11,451 SF of the 203,702 SF NRA that the source does not itemize is excluded."
+    },
+    {
+      "names": [
+        "Kings Mountain Center"
+      ],
+      "addresses": [
+        "140 Riverside Court, Kings Mountain, NC 28086"
+      ],
+      "weights": {
+        "Industrial": 0.9627906976744186,
+        "Office": 0.037209302325581395
+      },
+      "note": "BBCMS 2019-C3 Annex A-1 footnote 2: 102,000 SF infrastructure + 80,000 SF shell for future raised floor + 25,000 SF data = 207,000 SF data center; 8,000 SF office."
+    },
+    {
+      "names": [
+        "Westin Building Exchange"
+      ],
+      "addresses": [
+        "2001 6th Avenue, Seattle, WA 98121"
+      ],
+      "weights": {
+        "Industrial": 0.6596063860991996,
+        "Office": 0.34039361390080036
+      },
+      "note": "BANK 2017-BNK7 Annex A-1 / term sheet: 401,544 SF NRA = 121,849 SF office (30.3%) + 43,579 SF building facilities/retail/storage + 236,116 SF data center and colocation (39.7% + 19.1%). The facilities/retail/storage bucket is excluded because retail is not broken out; the parking garage is outside NRA."
+    },
+    {
+      "names": [
+        "종로타워"
+      ],
+      "addresses": [
+        "서울특별시 종로구 종로 51",
+        "6 Gongpyeong-dong, Jongno District, Seoul, South Korea"
+      ],
+      "weights": {
+        "Office": 0.7548879565378558,
+        "Retail": 0.24511204346214416
+      },
+      "note": "Building register floor overview (층별개요, 공평동 6, 종로타워, 60,600.56㎡): office 31,972.6㎡ on the above-ground office floors; retail 10,381.5㎡ = B1 restaurants 3,966.7 + B2 restaurants and shops 4,393.8 + 2F restaurant 1,365.6 + 1F restaurants and cafes 498.3 + restaurants on 17F, 21F and 24F 156.9. Excluded: parking, mechanical and electrical rooms, the 3,330.8㎡ of office-use space on B3-B6 between the parking levels, which includes the staff cafeteria and is taken as building support, and the 685.4㎡ 1F exhibition hall, whose lease status the register does not give."
+    },
+    {
+      "names": [
+        "현대 모터스튜디오 고양"
+      ],
+      "addresses": [
+        "경기도 고양시 일산서구 킨텍스로 217-6"
+      ],
+      "weights": {
+        "Office": 0.16602927569354017,
+        "Retail": 0.8339707243064598
+      },
+      "note": "Building register title and floor overview (표제부, 층별개요) for 경기도 고양시 일산서구 대화동 2601번지, 현대 모터스튜디오 고양, 63,878.43㎡, main use 자동차관련시설: office 6,185.2㎡ = 업무시설(사무소) on 1F-9F; retail 31,068.3㎡ = car service workshop 자동차관련시설(정비공장) 23,031.1 on B3-B1 and 1F + exhibition halls 문화및집회시설(기타전시장) 6,648.0 on 1F-3F + restaurants and cafes 근린생활시설 1,294.4 on 1F, 3F, 4F and 9F + car sales floor 자동차관련시설(매매장) 94.8 on 1F. The subtype is Office + Retail, so every non-office revenue use goes to Retail. The service workshop is the judgment call: without it the split would be Office 0.435 / Retail 0.565. Excluded: shared common space 기타공용 7,751.8, parking 15,248.4, mechanical and electrical rooms 3,624.9."
+    },
+    {
+      "names": [
+        "하이트진로(서초사옥)"
+      ],
+      "addresses": [
+        "서울시 서초구 서초중앙로 14"
+      ],
+      "weights": {
+        "Office": 0.7870652894945956,
+        "Industrial": 0.21293471050540436
+      },
+      "note": "Comp row (NH올원리츠's 2025-05-14 purchase, subtype Office + Parking). NH올원리츠 투자설명서 rcp 20250829000112: one 2,400억 price for 하이트진로 서초사옥 6~17층 21,582.44㎡ and 마티스 주차장 5,838.97㎡ (지하1층~5층 전체 지분의 48.64%, 서초동 1426-5). The parking stake weighs as Industrial by its bought area (user's decision 2026-09-15). The REIT asset row of the same name is type Office, so these weights do not reach it."
+    },
+    {
+      "names": [
+        "분당스퀘어"
+      ],
+      "addresses": [
+        "경기 성남시 분당구 서현동 263"
+      ],
+      "weights": {
+        "Office": 0.5676798302447781,
+        "Industrial": 0.43232016975522203
+      },
+      "note": "Comp row (NH올원리츠's 2020-01-07 purchase, subtype Office + Parking). NH올원리츠 투자설명서 rcp 20250829000112: one 1,902억 price for 분당스퀘어 업무시설 지상 9~20층 27,073.9㎡ and 비전월드 주차장 (서현동 256) 지하1층 일부·지상 4~7층 20,618.3㎡. The parking floors weigh as Industrial by their bought area (user's decision 2026-09-15). The REIT asset row of the same name is type Office, so these weights do not reach it."
+    },
+    {
+      "names": [
+        "벨기에 파이낸스 타워"
+      ],
+      "addresses": [
+        "Bd du Jardin Botanique 50, 1000 Bruxelles, 벨기에"
+      ],
+      "weights": {
+        "Office": 0.9478503458539067,
+        "Industrial": 0.052149654146093245
+      },
+      "note": "Comp rows 745 (appraisal) and 819 (2020 purchase), subtype Office + Parking. 제이알글로벌리츠 투자설명서 rcp 20200721000159: Finance Tower 151,578㎡ + Door Building 34,175㎡ in full ownership (Office 185,753㎡), and Parking A 15,520㎡ co-owned with RAC 4 NV at 65.85% (Industrial 10,219.92㎡); total 195,972.92㎡ against the stated '연면적 (임대가능면적) 총 195,973㎡'. Since 2026-09-24 ReitAsset 1810 (제이알글로벌리츠) is this same complex as one row under the same name, so these weights reach it too."
+    }
+  ]
+}

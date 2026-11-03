@@ -6,7 +6,7 @@
 
 | 폴더 | 내용 |
 |---|---|
-| `backend/` | FastAPI. `app/engine/refinancing.py`가 차환 후 배당 계산 엔진(순수 계산, 테스트 포함) |
+| `backend/` | FastAPI. `app/engine/refinancing.py`가 차환 후 배당 계산 엔진(순수 계산, 테스트 포함), `app/model/`이 milleans에서 복사한 가치 모델(`app/model/VENDORED.md`에 출처와 변경점) |
 | `frontend/` | React(Vite). 개발 서버가 `/api/*`를 백엔드로 넘긴다 |
 | `docker-compose.yml` | 로컬 Postgres 16(pgvector), Neo4j 5, 백엔드 |
 
@@ -61,5 +61,6 @@ npm run dev
 
 - 차환 후 배당 엔진: 기획서 예시 화면(이지스레지던스리츠)의 결과를 테스트로 재현
 - DB 스키마: 7개 테이블(reit, disclosure, sample, asset, debt, valuation_cache, refi_cache) 마이그레이션 `0001`. Postgres 16 + pgvector에 적용하고 마이그레이션 테스트 통과(로컬 Postgres는 호스트 포트 5433)
-- 데이터 적재: 표본 729행(국내 473, 미국 256), 차입 361건, 리츠 23곳을 개발 DB에 적재하고 원본과 값을 전수 대조(불일치 0)
-- 가치 모델, 수집 에이전트, 지분 그래프: 아직 없음
+- 데이터 적재: 표본 729행(국내 473, 미국 256), 차입 357건(2026-10-29에는 361건이었고 그 뒤 milleans의 차입 자료가 갱신됨), 리츠 23곳을 개발 DB에 적재. 원본에 통화가 빈 국내 8건은 KRW로 채워 넣는다
+- 가치 모델: milleans의 builder's model을 `backend/app/model/`로 복사(Django 없이 import). 한화빌딩 제외 재학습 추정 6,638억 원(663,836,101,904.6378원)을 milleans와 같게 재현하고 테스트로 고정. 한국 행의 학습(`fit`)은 철도 데이터가 있는 곳에서만 되고, 이 복사본은 학습된 spec으로 추정만 한다. 수치를 낸 환경과 같은 numpy, pandas, scipy 버전으로 고정(`requirements-model.txt`)
+- 수집 에이전트, 지분 그래프, 가치 모델 API: 아직 없음

@@ -10,3 +10,5 @@ dist/
 # 학습 표본, 모델 산출물은 용량과 출처 때문에 따로 관리
 data/
 artifacts/
+# 단, 가치 모델이 읽는 참조 데이터(backend/app/model/data)는 코드와 함께 올린다
+!backend/app/model/data/

@@ -112,11 +112,27 @@ def deal_type(record: dict[str, Any]) -> str:
     return "transaction"
 
 
+def currency_by_country(frame: pd.DataFrame) -> dict[str, str]:
+    """나라 -> 그 나라 행들이 쓰는 통화. 통화가 하나로 정해지는 나라만 담는다."""
+    known = frame.dropna(subset=["currency"]).groupby("country")["currency"].unique()
+    return {country: str(values[0]) for country, values in known.items() if len(values) == 1}
+
+
 def sample_rows(frame: pd.DataFrame, countries: Iterable[str] = DEFAULT_COUNTRIES) -> list[dict[str, Any]]:
-    """원본 표 -> sample 열 이름으로 된 dict 목록(DB 없이 확인할 수 있는 순수 변환)."""
+    """원본 표 -> sample 열 이름으로 된 dict 목록(DB 없이 확인할 수 있는 순수 변환).
+
+    원본에 통화가 비어 있는 행이 있다(한국 8건, 가격은 원화). 빈 값을 그대로 넘기면 pandas 버전에 따라 NULL이나
+    문자열 'NaN'이 들어가므로, 그 나라의 행이 모두 쓰는 통화로 채우고 정할 수 없으면 멈춘다.
+    """
     wanted = set(countries)
+    currencies = currency_by_country(frame)
     rows = []
     for record in frame[frame["country"].isin(wanted)].to_dict("records"):
+        currency = None if _missing(record.get("currency")) else str(record["currency"])
+        if currency is None:
+            currency = currencies.get(record["country"])
+        if currency is None:
+            raise ValueError(f"표본 {record['id']}: 통화가 비어 있고 {record['country']}의 통화도 하나로 정해지지 않는다")
         rows.append(
             {
                 "source_id": int(record["id"]),
@@ -126,7 +142,7 @@ def sample_rows(frame: pd.DataFrame, countries: Iterable[str] = DEFAULT_COUNTRIE
                 "property_type": None if _missing(record.get("type")) else str(record["type"]),
                 "subtype": None if _missing(record.get("subtype")) else str(record["subtype"]),
                 "deal_type": deal_type(record),
-                "currency": record["currency"],
+                "currency": currency,
                 "price": _decimal(record.get("price")),
                 "contract_date": _date(record.get("contract_date")),
                 "gross_floor_area": _float(record.get("gross_floor_area")),

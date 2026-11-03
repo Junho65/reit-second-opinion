@@ -1,0 +1,3761 @@
+{
+ "_readme": "US minimum wages for investor_tools/modeling/us_minimum_wage.py (price model residential term, user's decision 2026-09-29). Every rate from an official source (entry `sources`): US DOL, state labor agencies, city/county governments. Researched as the rate in force on reference_date; schedules carry the effective date and any change already scheduled. `confirmed: false` = the rate could not be confirmed from an official source -- the lookup refuses (NaN) inside it rather than use the state rate. Re-collect when MIN_WAGE_AS_OF moves. Boundaries: us_minimum_wage_boundaries.geojson (fetch_us_minimum_wage_boundaries).",
+ "reference_date": "2026-09-28",
+ "compiled_on": "2026-09-29",
+ "federal": {
+  "schedule": [
+   [
+    "2009-07-24",
+    7.25
+   ]
+  ],
+  "sources": [
+   "https://www.dol.gov/agencies/whd/minimum-wage/state"
+  ]
+ },
+ "states": {
+  "AL": {
+   "fips": "01",
+   "schedule": [
+    [
+     "2009-07-24",
+     7.25
+    ]
+   ],
+   "federal_floor": true,
+   "sources": [
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.dol.gov/agencies/whd/state/minimum-wage/history"
+   ],
+   "confirmed": true,
+   "notes": "No state minimum wage law; FLSA $7.25 applies to covered employers. Local minimum wages preempted (Ala. Code 25-7-41)."
+  },
+  "AK": {
+   "fips": "02",
+   "schedule": [
+    [
+     "2010-01-01",
+     7.75
+    ],
+    [
+     "2015-02-24",
+     8.75
+    ],
+    [
+     "2016-01-01",
+     9.75
+    ],
+    [
+     "2017-01-01",
+     9.8
+    ],
+    [
+     "2018-01-01",
+     9.84
+    ],
+    [
+     "2019-01-01",
+     9.89
+    ],
+    [
+     "2020-01-01",
+     10.19
+    ],
+    [
+     "2021-01-01",
+     10.34
+    ],
+    [
+     "2023-01-01",
+     10.85
+    ],
+    [
+     "2024-01-01",
+     11.73
+    ],
+    [
+     "2025-01-01",
+     11.91
+    ],
+    [
+     "2025-07-01",
+     13.0
+    ],
+    [
+     "2026-07-01",
+     14.0
+    ],
+    [
+     "2027-07-01",
+     15.0
+    ]
+   ],
+   "federal_floor": false,
+   "sources": [
+    "https://labor.alaska.gov/lss/documents/Ballot_Measure_1_FAQ.pdf",
+    "https://labor.alaska.gov/lss/whact.htm",
+    "https://labor.alaska.gov/lss/whhome.htm",
+    "https://labor.alaska.gov/news/2025/news25-11.htm",
+    "https://www.dol.gov/agencies/whd/minimum-wage/state"
+   ],
+   "confirmed": true
+  },
+  "AZ": {
+   "fips": "04",
+   "schedule": [
+    [
+     "2013-01-01",
+     7.8
+    ],
+    [
+     "2014-01-01",
+     7.9
+    ],
+    [
+     "2015-01-01",
+     8.05
+    ],
+    [
+     "2017-01-01",
+     10.0
+    ],
+    [
+     "2018-01-01",
+     10.5
+    ],
+    [
+     "2019-01-01",
+     11.0
+    ],
+    [
+     "2020-01-01",
+     12.0
+    ],
+    [
+     "2021-01-01",
+     12.15
+    ],
+    [
+     "2022-01-01",
+     12.8
+    ],
+    [
+     "2023-01-01",
+     13.85
+    ],
+    [
+     "2024-01-01",
+     14.35
+    ],
+    [
+     "2025-01-01",
+     14.7
+    ],
+    [
+     "2026-01-01",
+     15.15
+    ]
+   ],
+   "federal_floor": false,
+   "sources": [
+    "https://web.archive.org/web/20250331151349/https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.azica.gov/sites/default/files/2025-10/2026%20Minimum%20Wage.pdf",
+    "https://www.azleg.gov/ars/23/00363.htm",
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.dol.gov/agencies/whd/state/minimum-wage/history"
+   ],
+   "confirmed": true,
+   "notes": "azica.gov is behind a Cloudflare challenge; the $14.70->$15.15 (eff. 2026-01-01) text was read from the search-index copy of the ICA release; value also on DOL page."
+  },
+  "AR": {
+   "fips": "05",
+   "schedule": [
+    [
+     "2009-07-24",
+     7.25
+    ],
+    [
+     "2015-01-01",
+     7.5
+    ],
+    [
+     "2016-01-01",
+     8.0
+    ],
+    [
+     "2017-01-01",
+     8.5
+    ],
+    [
+     "2019-01-01",
+     9.25
+    ],
+    [
+     "2020-01-01",
+     10.0
+    ],
+    [
+     "2021-01-01",
+     11.0
+    ]
+   ],
+   "federal_floor": false,
+   "sources": [
+    "https://labor.arkansas.gov/labor/labor-standards/minimum-wage-and-overtime/",
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.labor.arkansas.gov/wp-content/uploads/2020/06/2018-Initiated-Act-Issue-5.pdf"
+   ],
+   "confirmed": true,
+   "notes": "Employers with 4+ employees. Effective date from ADLL page (search-index snippet)."
+  },
+  "CA": {
+   "fips": "06",
+   "schedule": [
+    [
+     "2008-01-01",
+     8.0
+    ],
+    [
+     "2014-07-01",
+     9.0
+    ],
+    [
+     "2016-01-01",
+     10.0
+    ],
+    [
+     "2017-01-01",
+     10.5
+    ],
+    [
+     "2018-01-01",
+     11.0
+    ],
+    [
+     "2019-01-01",
+     12.0
+    ],
+    [
+     "2020-01-01",
+     13.0
+    ],
+    [
+     "2021-01-01",
+     14.0
+    ],
+    [
+     "2022-01-01",
+     15.0
+    ],
+    [
+     "2023-01-01",
+     15.5
+    ],
+    [
+     "2024-01-01",
+     16.0
+    ],
+    [
+     "2025-01-01",
+     16.5
+    ],
+    [
+     "2026-01-01",
+     16.9
+    ],
+    [
+     "2027-01-01",
+     17.4
+    ]
+   ],
+   "federal_floor": false,
+   "sources": [
+    "https://www.dir.ca.gov/DIRNews/2026/2026-66.html",
+    "https://www.dir.ca.gov/dlse/faq_minimumwage.htm",
+    "https://www.dir.ca.gov/iwc/minimumwagehistory.htm",
+    "https://www.dol.gov/agencies/whd/minimum-wage/state"
+   ],
+   "confirmed": true
+  },
+  "CO": {
+   "fips": "08",
+   "schedule": [
+    [
+     "2013-01-01",
+     7.78
+    ],
+    [
+     "2014-01-01",
+     8.0
+    ],
+    [
+     "2015-01-01",
+     8.23
+    ],
+    [
+     "2016-01-01",
+     8.31
+    ],
+    [
+     "2017-01-01",
+     9.3
+    ],
+    [
+     "2018-01-01",
+     10.2
+    ],
+    [
+     "2019-01-01",
+     11.1
+    ],
+    [
+     "2020-01-01",
+     12.0
+    ],
+    [
+     "2021-01-01",
+     12.32
+    ],
+    [
+     "2022-01-01",
+     12.56
+    ],
+    [
+     "2023-01-01",
+     13.65
+    ],
+    [
+     "2024-01-01",
+     14.42
+    ],
+    [
+     "2025-01-01",
+     14.81
+    ],
+    [
+     "2026-01-01",
+     15.16
+    ],
+    [
+     "2027-01-01",
+     15.71
+    ]
+   ],
+   "federal_floor": false,
+   "sources": [
+    "https://cdle.colorado.gov/press-releases/press-release-colorado-minimum-wage-will-increase-to-1571/hour-in-2027",
+    "https://cdle.colorado.gov/sites/cdle/files/info_%231_2026_comps_&_paycalc_orders_12.18.25.pdf",
+    "https://www.dol.gov/agencies/whd/minimum-wage/state"
+   ],
+   "confirmed": true
+  },
+  "CT": {
+   "fips": "09",
+   "schedule": [
+    [
+     "2013-01-01",
+     8.25
+    ],
+    [
+     "2014-01-01",
+     8.7
+    ],
+    [
+     "2015-01-01",
+     9.15
+    ],
+    [
+     "2016-01-01",
+     9.6
+    ],
+    [
+     "2017-01-01",
+     10.1
+    ],
+    [
+     "2019-10-01",
+     11.0
+    ],
+    [
+     "2020-09-01",
+     12.0
+    ],
+    [
+     "2021-08-01",
+     13.0
+    ],
+    [
+     "2022-07-01",
+     14.0
+    ],
+    [
+     "2023-06-01",
+     15.0
+    ],
+    [
+     "2024-01-01",
+     15.69
+    ],
+    [
+     "2025-01-01",
+     16.35
+    ],
+    [
+     "2026-01-01",
+     16.94
+    ],
+    [
+     "2027-01-01",
+     17.48
+    ]
+   ],
+   "federal_floor": false,
+   "sources": [
+    "https://portal.ct.gov/dol/divisions/wage-and-workplace-standards",
+    "https://portal.ct.gov/governor/news/press-releases/2026/08-2026/governor-lamont-announces-minimum-wage-will-increase",
+    "https://www.cga.ct.gov/2026/rpt/pdf/2026-R-0036.pdf",
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.dol.gov/agencies/whd/state/minimum-wage/history"
+   ],
+   "confirmed": true
+  },
+  "DE": {
+   "fips": "10",
+   "schedule": [
+    [
+     "2009-07-24",
+     7.25
+    ],
+    [
+     "2014-06-01",
+     7.75
+    ],
+    [
+     "2015-06-01",
+     8.25
+    ],
+    [
+     "2019-01-01",
+     8.75
+    ],
+    [
+     "2019-10-01",
+     9.25
+    ],
+    [
+     "2022-01-01",
+     10.5
+    ],
+    [
+     "2023-01-01",
+     11.75
+    ],
+    [
+     "2024-01-01",
+     13.25
+    ],
+    [
+     "2025-01-01",
+     15.0
+    ]
+   ],
+   "federal_floor": false,
+   "sources": [
+    "https://delcode.delaware.gov/title19/c009/index.html",
+    "https://industrialaffairs.delaware.gov/en-us/knowledgebase-employee/what-is-the-current-minimum-wage-in-delaware",
+    "https://industrialaffairs.delaware.gov/wage-hour",
+    "https://news.delaware.gov/2014/01/30/governor-signs-legislation-to-raise-minimum-wage/",
+    "https://news.delaware.gov/2018/12/18/minimum-wage-increases-january-1st/",
+    "https://www.dol.gov/agencies/whd/minimum-wage/state"
+   ],
+   "confirmed": true,
+   "notes": "No scheduled increase or indexing stated on the agency pages."
+  },
+  "DC": {
+   "fips": "11",
+   "schedule": [
+    [
+     "2013-01-01",
+     8.25
+    ],
+    [
+     "2014-07-01",
+     9.5
+    ],
+    [
+     "2015-07-01",
+     10.5
+    ],
+    [
+     "2016-07-01",
+     11.5
+    ],
+    [
+     "2017-07-01",
+     12.5
+    ],
+    [
+     "2018-07-01",
+     13.25
+    ],
+    [
+     "2019-07-01",
+     14.0
+    ],
+    [
+     "2020-07-01",
+     15.0
+    ],
+    [
+     "2021-07-01",
+     15.2
+    ],
+    [
+     "2022-07-01",
+     16.1
+    ],
+    [
+     "2023-07-01",
+     17.0
+    ],
+    [
+     "2024-07-01",
+     17.5
+    ],
+    [
+     "2025-07-01",
+     17.95
+    ],
+    [
+     "2026-07-01",
+     18.4
+    ]
+   ],
+   "federal_floor": false,
+   "sources": [
+    "https://code.dccouncil.gov/us/dc/council/code/sections/32-1003",
+    "https://does.dc.gov/sites/default/files/dc/sites/does/page_content/attachments/Minimum%20Wage%20Amendment%20Act%20of%202013.pdf",
+    "https://does.dc.gov/sites/default/files/dc/sites/does/publication/attachments/2025%20Minimum%20Wage%20Increase%20Notice_8-29-25.pdf",
+    "https://does.dc.gov/sites/default/files/dc/sites/does/publication/attachments/2026%20Minimum%20Wage%20Increase%20Notice_0.pdf",
+    "https://mayor.dc.gov/release/mayor-bowser-announces-minimum-wage-increase-effective-july-1-2022",
+    "https://mayor.dc.gov/release/mayor-bowser-announces-minimum-wage-increase-effective-july-1-2024",
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.dol.gov/agencies/whd/state/minimum-wage/history"
+   ],
+   "confirmed": true,
+   "notes": "DC is a state-level jurisdiction (all employers regardless of size)."
+  },
+  "FL": {
+   "fips": "12",
+   "schedule": [
+    [
+     "2013-01-01",
+     7.79
+    ],
+    [
+     "2014-01-01",
+     7.93
+    ],
+    [
+     "2015-01-01",
+     8.05
+    ],
+    [
+     "2017-01-01",
+     8.1
+    ],
+    [
+     "2018-01-01",
+     8.25
+    ],
+    [
+     "2019-01-01",
+     8.46
+    ],
+    [
+     "2020-01-01",
+     8.56
+    ],
+    [
+     "2021-01-01",
+     8.65
+    ],
+    [
+     "2021-09-30",
+     10.0
+    ],
+    [
+     "2022-09-30",
+     11.0
+    ],
+    [
+     "2023-09-30",
+     12.0
+    ],
+    [
+     "2024-09-30",
+     13.0
+    ],
+    [
+     "2025-09-30",
+     14.0
+    ],
+    [
+     "2026-09-30",
+     15.0
+    ]
+   ],
+   "federal_floor": false,
+   "sources": [
+    "https://floridajobs.org/florida-minimum-wage",
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.floridajobs.org/docs/default-source/business-growth-and-partnerships/for-employers/posters-and-required-notices/2025-minimum-wage/2000-2025-florida-minimum-wage-history.pdf?sfvrsn=70943eb0_3"
+   ],
+   "confirmed": true,
+   "notes": "Local minimum wages preempted (Fla. Stat. 218.077)."
+  },
+  "GA": {
+   "fips": "13",
+   "schedule": [
+    [
+     "2009-07-24",
+     7.25
+    ]
+   ],
+   "federal_floor": true,
+   "sources": [
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.dol.gov/agencies/whd/state/minimum-wage/history"
+   ],
+   "confirmed": true,
+   "notes": "State rate $5.15 (employers of 6+); FLSA $7.25 applies to covered work. Effective date of the $5.15 state rate not verified. Local minimum wages preempted (O.C.G.A. 34-4-3.1)."
+  },
+  "HI": {
+   "fips": "15",
+   "schedule": [
+    [
+     "2026-01-01",
+     16.0
+    ],
+    [
+     "2028-01-01",
+     18.0
+    ]
+   ],
+   "federal_floor": false,
+   "sources": [
+    "https://labor.hawaii.gov/wsd/minimum-wage/",
+    "https://www.dol.gov/agencies/whd/minimum-wage/state"
+   ],
+   "confirmed": true
+  },
+  "ID": {
+   "fips": "16",
+   "schedule": [
+    [
+     "2009-07-24",
+     7.25
+    ]
+   ],
+   "federal_floor": true,
+   "sources": [
+    "https://www.dol.gov/agencies/whd/minimum-wage/state"
+   ],
+   "confirmed": true,
+   "notes": "State rate equals the federal $7.25 (state statute sets or adopts it); effective_date given is the federal FLSA date. Local minimum wages preempted (Idaho Code 44-1502(3))."
+  },
+  "IL": {
+   "fips": "17",
+   "schedule": [
+    [
+     "2010-07-01",
+     8.25
+    ],
+    [
+     "2020-01-01",
+     9.25
+    ],
+    [
+     "2020-07-01",
+     10.0
+    ],
+    [
+     "2021-01-01",
+     11.0
+    ],
+    [
+     "2022-01-01",
+     12.0
+    ],
+    [
+     "2023-01-01",
+     13.0
+    ],
+    [
+     "2024-01-01",
+     14.0
+    ],
+    [
+     "2025-01-01",
+     15.0
+    ]
+   ],
+   "federal_floor": false,
+   "sources": [
+    "https://labor.illinois.gov/content/dam/soi/en/web/idol/laws-rules/fls/documents/minimumwagehistoricrates.pdf",
+    "https://labor.illinois.gov/laws-rules/fls/minimum-wage-law.html",
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.illinois.gov/content/dam/soi/en/web/illinois/iisnewsattachments/30747-121724-12.17.2024-idol-2025-minimum-wage-increase-002.pdf.pdf"
+   ],
+   "confirmed": true,
+   "notes": "Employers of 4+ (excluding family). No scheduled increase after 2025. Chicago and Cook County have local rates."
+  },
+  "IN": {
+   "fips": "18",
+   "schedule": [
+    [
+     "2009-07-24",
+     7.25
+    ]
+   ],
+   "federal_floor": true,
+   "sources": [
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.dol.gov/agencies/whd/state/minimum-wage/history"
+   ],
+   "confirmed": true,
+   "notes": "State rate equals the federal $7.25 (state statute sets or adopts it); effective_date given is the federal FLSA date. Employers of 2+. Local minimum wages preempted (IC 22-2-2-10.5)."
+  },
+  "IA": {
+   "fips": "19",
+   "schedule": [
+    [
+     "2009-07-24",
+     7.25
+    ]
+   ],
+   "federal_floor": true,
+   "sources": [
+    "https://www.dol.gov/agencies/whd/minimum-wage/state"
+   ],
+   "confirmed": true,
+   "notes": "State rate equals the federal $7.25 (state statute sets or adopts it); effective_date given is the federal FLSA date. Iowa's own statute reportedly reached $7.25 on 2008-01-01 (not verified). Local minimum wages preempted and pre-2017 county ordinances voided (Iowa Code 364.3(12), HF 295 of 2017)."
+  },
+  "KS": {
+   "fips": "20",
+   "schedule": [
+    [
+     "2009-07-24",
+     7.25
+    ]
+   ],
+   "federal_floor": true,
+   "sources": [
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.dol.gov/agencies/whd/state/minimum-wage/history"
+   ],
+   "confirmed": true,
+   "notes": "State rate equals the federal $7.25 (state statute sets or adopts it); effective_date given is the federal FLSA date. Kansas statute reportedly set $7.25 from 2010-01-01 (not verified); state law excludes FLSA-covered employment. Local minimum wages preempted (K.S.A. 12-16,130)."
+  },
+  "KY": {
+   "fips": "21",
+   "schedule": [
+    [
+     "2009-07-24",
+     7.25
+    ]
+   ],
+   "federal_floor": true,
+   "sources": [
+    "https://www.dol.gov/agencies/whd/minimum-wage/state"
+   ],
+   "confirmed": true,
+   "notes": "State rate equals the federal $7.25 (state statute sets or adopts it); effective_date given is the federal FLSA date. KRS 337.275 reportedly reached $7.25 on 2009-07-01 (not verified). Local minimum wages preempted (KRS 65.016)."
+  },
+  "LA": {
+   "fips": "22",
+   "schedule": [
+    [
+     "2009-07-24",
+     7.25
+    ]
+   ],
+   "federal_floor": true,
+   "sources": [
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.dol.gov/agencies/whd/state/minimum-wage/history"
+   ],
+   "confirmed": true,
+   "notes": "No state minimum wage law; FLSA $7.25 applies. Local minimum wages preempted (La. R.S. 23:642)."
+  },
+  "ME": {
+   "fips": "23",
+   "schedule": [
+    [
+     "2026-01-01",
+     15.1
+    ],
+    [
+     "2027-01-01",
+     15.7
+    ]
+   ],
+   "federal_floor": false,
+   "sources": [
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.maine.gov/labor/news_events/article.shtml?id=13338762",
+    "https://www.maine.gov/labor/news_events/article.shtml?id=13362373"
+   ],
+   "confirmed": true
+  },
+  "MD": {
+   "fips": "24",
+   "schedule": [
+    [
+     "2009-07-24",
+     7.25
+    ],
+    [
+     "2015-01-01",
+     8.0
+    ],
+    [
+     "2015-07-01",
+     8.25
+    ],
+    [
+     "2016-07-01",
+     8.75
+    ],
+    [
+     "2017-07-01",
+     9.25
+    ],
+    [
+     "2018-07-01",
+     10.1
+    ],
+    [
+     "2020-01-01",
+     11.0
+    ],
+    [
+     "2021-01-01",
+     11.75
+    ],
+    [
+     "2022-01-01",
+     12.5
+    ],
+    [
+     "2023-01-01",
+     13.25
+    ],
+    [
+     "2024-01-01",
+     15.0
+    ]
+   ],
+   "federal_floor": false,
+   "sources": [
+    "https://labor.maryland.gov/labor/wages/minwagehistory.shtml",
+    "https://mgaleg.maryland.gov/2017RS/fnotes/bil_0005/hb1305.pdf",
+    "https://mgaleg.maryland.gov/2019RS/Chapters_noln/CH_11_sb0280e.pdf",
+    "https://mgaleg.maryland.gov/2023RS/fnotes/bil_0005/sb0555.pdf",
+    "https://msa.maryland.gov/msa/mdmanual/01glance/economy/html/wages.html",
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.labor.maryland.gov/labor/wages/wagehrfacts.shtml"
+   ],
+   "confirmed": true,
+   "notes": "$15 confirmed on MD Labor page; the 2024-01-01 effective date was not re-read from an official page in this run. Montgomery, Howard and Prince George's Counties have higher local rates."
+  },
+  "MA": {
+   "fips": "25",
+   "schedule": [
+    [
+     "2013-01-01",
+     8.0
+    ],
+    [
+     "2015-01-01",
+     9.0
+    ],
+    [
+     "2016-01-01",
+     10.0
+    ],
+    [
+     "2017-01-01",
+     11.0
+    ],
+    [
+     "2019-01-01",
+     12.0
+    ],
+    [
+     "2020-01-01",
+     12.75
+    ],
+    [
+     "2021-01-01",
+     13.5
+    ],
+    [
+     "2022-01-01",
+     14.25
+    ],
+    [
+     "2023-01-01",
+     15.0
+    ]
+   ],
+   "federal_floor": false,
+   "sources": [
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.dol.gov/agencies/whd/state/minimum-wage/history",
+    "https://www.mass.gov/info-details/massachusetts-law-about-minimum-wage",
+    "https://www.mass.gov/info-details/minimum-wage-and-overtime-information"
+   ],
+   "confirmed": true,
+   "notes": "No scheduled increase after 2023."
+  },
+  "MI": {
+   "fips": "26",
+   "schedule": [
+    [
+     "2013-01-01",
+     7.4
+    ],
+    [
+     "2014-09-01",
+     8.15
+    ],
+    [
+     "2016-01-01",
+     8.5
+    ],
+    [
+     "2017-01-01",
+     8.9
+    ],
+    [
+     "2018-01-01",
+     9.25
+    ],
+    [
+     "2019-03-29",
+     9.45
+    ],
+    [
+     "2020-01-01",
+     9.65
+    ],
+    [
+     "2022-01-01",
+     9.87
+    ],
+    [
+     "2023-01-01",
+     10.1
+    ],
+    [
+     "2024-01-01",
+     10.33
+    ],
+    [
+     "2025-01-01",
+     10.56
+    ],
+    [
+     "2025-02-21",
+     12.48
+    ],
+    [
+     "2026-01-01",
+     13.73
+    ],
+    [
+     "2027-01-01",
+     15.0
+    ]
+   ],
+   "federal_floor": false,
+   "sources": [
+    "https://legislature.michigan.gov/Laws/MCL?objectName=MCL-408-934",
+    "https://web.archive.org/web/20250331151349/https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.dol.gov/agencies/whd/state/minimum-wage/history",
+    "https://www.michigan.gov/leo/bureaus-agencies/ber/wage-and-hour/frequently-asked-questions/wage-and-hour/minimum-wage-and-overtime-faq",
+    "https://www.michigan.gov/leo/bureaus-agencies/ber/wage-and-hour/min-wage",
+    "https://www.michigan.gov/leo/news/2025/12/08/michigans-minimum-wage-set-to-increase-on-jan-1-2026",
+    "https://www.michigan.gov/mcda/labor-market-information/michigans-labor-market-news/2025/02/06/mi-minimum-wage"
+   ],
+   "confirmed": true,
+   "notes": "Employers of 2+. Local minimum wages preempted (MCL 123.1385)."
+  },
+  "MN": {
+   "fips": "27",
+   "schedule": [
+    [
+     "2009-07-24",
+     7.25
+    ],
+    [
+     "2014-08-01",
+     8.0
+    ],
+    [
+     "2015-08-01",
+     9.0
+    ],
+    [
+     "2016-08-01",
+     9.5
+    ],
+    [
+     "2018-01-01",
+     9.65
+    ],
+    [
+     "2019-01-01",
+     9.86
+    ],
+    [
+     "2020-01-01",
+     10.0
+    ],
+    [
+     "2021-01-01",
+     10.08
+    ],
+    [
+     "2022-01-01",
+     10.33
+    ],
+    [
+     "2023-01-01",
+     10.59
+    ],
+    [
+     "2024-01-01",
+     10.85
+    ],
+    [
+     "2025-01-01",
+     11.13
+    ],
+    [
+     "2026-01-01",
+     11.41
+    ],
+    [
+     "2027-01-01",
+     11.87
+    ]
+   ],
+   "federal_floor": false,
+   "sources": [
+    "http://dli.mn.gov/sites/default/files/pdf/minimum_wage_report_2025.pdf",
+    "https://dli.mn.gov/news/minimum-wage-rate-adjusted-inflation-jan-1-2027",
+    "https://www.dli.mn.gov/business/employment-practices/minimum-wage-minnesota",
+    "https://www.dli.mn.gov/minwage",
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.house.mn.gov/hrd/pubs/ss/ssminwag.pdf"
+   ],
+   "confirmed": true,
+   "notes": "Single statewide rate for all employer sizes. Minneapolis and Saint Paul have local rates."
+  },
+  "MS": {
+   "fips": "28",
+   "schedule": [
+    [
+     "2009-07-24",
+     7.25
+    ]
+   ],
+   "federal_floor": true,
+   "sources": [
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.dol.gov/agencies/whd/state/minimum-wage/history"
+   ],
+   "confirmed": true,
+   "notes": "No state minimum wage law; FLSA $7.25 applies. Local minimum wages preempted (Miss. Code 17-1-51)."
+  },
+  "MO": {
+   "fips": "29",
+   "schedule": [
+    [
+     "2013-01-01",
+     7.35
+    ],
+    [
+     "2014-01-01",
+     7.5
+    ],
+    [
+     "2015-01-01",
+     7.65
+    ],
+    [
+     "2017-01-01",
+     7.7
+    ],
+    [
+     "2018-01-01",
+     7.85
+    ],
+    [
+     "2019-01-01",
+     8.6
+    ],
+    [
+     "2020-01-01",
+     9.45
+    ],
+    [
+     "2021-01-01",
+     10.3
+    ],
+    [
+     "2022-01-01",
+     11.15
+    ],
+    [
+     "2023-01-01",
+     12.0
+    ],
+    [
+     "2024-01-01",
+     12.3
+    ],
+    [
+     "2025-01-01",
+     13.75
+    ],
+    [
+     "2026-01-01",
+     15.0
+    ]
+   ],
+   "federal_floor": false,
+   "sources": [
+    "https://labor.mo.gov/DLS/MinimumWage",
+    "https://labor.mo.gov/dls/minimum-wage",
+    "https://labor.mo.gov/news/press-releases/minimum-wage-increases-1500-hour-2026",
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.dol.gov/agencies/whd/state/minimum-wage/history"
+   ],
+   "confirmed": true,
+   "notes": "labor.mo.gov shows $15.00 for Jan 1 - Dec 31, 2026 and no 2027 change. HB 567 (2025) is reported to have repealed the post-2026 CPI indexing, but the statute (revisor.mo.gov) was unreachable, so next_change is left null unverified. Local minimum wages preempted (RSMo 290.528; 67.1571 was held unconstitutional)."
+  },
+  "MT": {
+   "fips": "30",
+   "schedule": [
+    [
+     "2026-01-01",
+     10.85
+    ]
+   ],
+   "federal_floor": false,
+   "sources": [
+    "https://erd.dli.mt.gov/_docs/labor-standards/MW-Determination-Letter.2026.pdf",
+    "https://erd.dli.mt.gov/labor-standards/wage-and-hour-payment-act/state-minimum-wage",
+    "https://www.dol.gov/agencies/whd/minimum-wage/state"
+   ],
+   "confirmed": true,
+   "notes": "$10.85 for businesses with gross sales > $110,000; $4.00 for non-FLSA businesses at or below $110,000."
+  },
+  "NE": {
+   "fips": "31",
+   "schedule": [
+    [
+     "2026-01-01",
+     15.0
+    ],
+    [
+     "2027-01-01",
+     15.26
+    ]
+   ],
+   "federal_floor": false,
+   "sources": [
+    "https://dol.nebraska.gov/PressRelease/Details/338",
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.nebraskalegislature.gov/FloorDocs/109/PDF/Slip/LB258.pdf"
+   ],
+   "confirmed": true,
+   "notes": "Nebraska .gov sites did not resolve from this environment on 2026-09-29; the LB 258 text was read from the search-index copy of the slip law. LB 258 also created a $13.50 youth (14-15) wage and a training wage. Omaha and Lincoln ordinances are in litigation (see jurisdictions)."
+  },
+  "NV": {
+   "fips": "32",
+   "schedule": [
+    [
+     "2024-07-01",
+     12.0
+    ]
+   ],
+   "federal_floor": false,
+   "sources": [
+    "https://www.business.nv.gov/news-media/press-releases/2024/labor/changes-coming-to-nevada-s-minimum-wage-overtime-effective-july-1-2024/",
+    "https://www.dol.gov/agencies/whd/minimum-wage/state"
+   ],
+   "confirmed": true,
+   "notes": "Final AB 456 step; no further scheduled increase."
+  },
+  "NH": {
+   "fips": "33",
+   "schedule": [
+    [
+     "2009-07-24",
+     7.25
+    ]
+   ],
+   "federal_floor": true,
+   "sources": [
+    "https://www.dol.gov/agencies/whd/minimum-wage/state"
+   ],
+   "confirmed": true,
+   "notes": "State rate equals the federal $7.25 (state statute sets or adopts it); effective_date given is the federal FLSA date."
+  },
+  "NJ": {
+   "fips": "34",
+   "schedule": [
+    [
+     "2009-07-24",
+     7.25
+    ],
+    [
+     "2014-01-01",
+     8.25
+    ],
+    [
+     "2015-01-01",
+     8.38
+    ],
+    [
+     "2017-01-01",
+     8.44
+    ],
+    [
+     "2018-01-01",
+     8.6
+    ],
+    [
+     "2019-01-01",
+     8.85
+    ],
+    [
+     "2019-07-01",
+     10.0
+    ],
+    [
+     "2020-01-01",
+     11.0
+    ],
+    [
+     "2021-01-01",
+     12.0
+    ],
+    [
+     "2022-01-01",
+     13.0
+    ],
+    [
+     "2023-01-01",
+     14.13
+    ],
+    [
+     "2024-01-01",
+     15.13
+    ],
+    [
+     "2025-01-01",
+     15.49
+    ],
+    [
+     "2026-01-01",
+     15.92
+    ],
+    [
+     "2027-01-01",
+     16.48
+    ]
+   ],
+   "federal_floor": false,
+   "sources": [
+    "https://web.archive.org/web/20250331151349/https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.dol.gov/agencies/whd/state/minimum-wage/history",
+    "https://www.nj.gov/governor/news/news/562019/20190701a.shtml",
+    "https://www.nj.gov/labor/lwdhome/press/2019/20191015_minwage.shtml",
+    "https://www.nj.gov/labor/lwdhome/press/2020/20200930_minimumwage.shtml",
+    "https://www.nj.gov/labor/lwdhome/press/2025/20251001_Minimum_Wage.shtml",
+    "https://www.nj.gov/labor/wageandhour/support/faqs/wageandhourworkerfaqs.shtml"
+   ],
+   "confirmed": true,
+   "notes": "$15.23 for employers of fewer than 6 and seasonal employment (2026)."
+  },
+  "NM": {
+   "fips": "35",
+   "schedule": [
+    [
+     "2013-01-01",
+     7.5
+    ],
+    [
+     "2020-01-01",
+     9.0
+    ],
+    [
+     "2021-01-01",
+     10.5
+    ],
+    [
+     "2022-01-01",
+     11.5
+    ],
+    [
+     "2023-01-01",
+     12.0
+    ]
+   ],
+   "federal_floor": false,
+   "sources": [
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.dol.gov/agencies/whd/state/minimum-wage/history",
+    "https://www.dws.state.nm.us/News/Monthly-News-Release/new-mexico-minimum-wage-increase-goes-into-effect-sunday-january-1-2023",
+    "https://www.governor.state.nm.us/2019/04/02/gov-lujan-grisham-authorizes-first-statewide-minimum-wage-increase-since-2009/"
+   ],
+   "confirmed": true,
+   "notes": "dws.state.nm.us returned 403 to direct fetch; effective date from the search-index copy of the NMDWS release. No indexing."
+  },
+  "NY": {
+   "fips": "36",
+   "schedule": [
+    [
+     "2026-01-01",
+     16.0
+    ]
+   ],
+   "federal_floor": false,
+   "sources": [
+    "https://dol.ny.gov/minimum-wage",
+    "https://www.dol.gov/agencies/whd/minimum-wage/state"
+   ],
+   "confirmed": true,
+   "notes": "Regional state rates; this top-level entry carries the remainder-of-state rate. See NY-NYC, NY-LI-Westchester, NY-Rest."
+  },
+  "NC": {
+   "fips": "37",
+   "schedule": [
+    [
+     "2009-07-24",
+     7.25
+    ]
+   ],
+   "federal_floor": true,
+   "sources": [
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.dol.gov/agencies/whd/state/minimum-wage/history"
+   ],
+   "confirmed": true,
+   "notes": "State rate equals the federal $7.25 (state statute sets or adopts it); effective_date given is the federal FLSA date. Local wage regulation preempted (G.S. 95-25.1)."
+  },
+  "ND": {
+   "fips": "38",
+   "schedule": [
+    [
+     "2009-07-24",
+     7.25
+    ]
+   ],
+   "federal_floor": true,
+   "sources": [
+    "https://www.dol.gov/agencies/whd/minimum-wage/state"
+   ],
+   "confirmed": true,
+   "notes": "State rate equals the federal $7.25 (state statute sets or adopts it); effective_date given is the federal FLSA date."
+  },
+  "OH": {
+   "fips": "39",
+   "schedule": [
+    [
+     "2013-01-01",
+     7.85
+    ],
+    [
+     "2014-01-01",
+     7.95
+    ],
+    [
+     "2015-01-01",
+     8.1
+    ],
+    [
+     "2017-01-01",
+     8.15
+    ],
+    [
+     "2018-01-01",
+     8.3
+    ],
+    [
+     "2019-01-01",
+     8.55
+    ],
+    [
+     "2020-01-01",
+     8.7
+    ],
+    [
+     "2021-01-01",
+     8.8
+    ],
+    [
+     "2022-01-01",
+     9.3
+    ],
+    [
+     "2023-01-01",
+     10.1
+    ],
+    [
+     "2024-01-01",
+     10.45
+    ],
+    [
+     "2025-01-01",
+     10.7
+    ],
+    [
+     "2026-01-01",
+     11.0
+    ]
+   ],
+   "federal_floor": false,
+   "sources": [
+    "https://com.ohio.gov/about-us/media-center/news/ohio%20minimum%20wage%20set%20to%20increase%20in%202026",
+    "https://dam.assets.ohio.gov/image/upload/com.ohio.gov/DICO/WageAndHour/2026_Minumum_Wage_Poster.pdf",
+    "https://dam.assets.ohio.gov/image/upload/com.ohio.gov/DICO/WageAndHour/DICO_2025_MW_Poster.pdf",
+    "https://dam.assets.ohio.gov/image/upload/com.ohio.gov/documents/2024_MW_Poster.pdf",
+    "https://dam.assets.ohio.gov/image/upload/com.ohio.gov/documents/dico_2019MinimumWageposter.pdf",
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.dol.gov/agencies/whd/state/minimum-wage/history"
+   ],
+   "confirmed": true,
+   "notes": "Employers with annual gross receipts >= $405,000 (2026 threshold per DOL page); $7.25 below. Commerce page 404'd on direct fetch; figure from search-index copy + DOL. Local minimum wages preempted (R.C. 4111.02, per statute snippet)."
+  },
+  "OK": {
+   "fips": "40",
+   "schedule": [
+    [
+     "2009-07-24",
+     7.25
+    ]
+   ],
+   "federal_floor": true,
+   "sources": [
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.dol.gov/agencies/whd/state/minimum-wage/history"
+   ],
+   "confirmed": true,
+   "notes": "State rate equals the federal $7.25 (state statute sets or adopts it); effective_date given is the federal FLSA date. $2.00 for employers with <10 FT employees at any one location and <= $100,000 gross sales. Local minimum wages preempted (40 O.S. 160)."
+  },
+  "OR": {
+   "fips": "41",
+   "schedule": [
+    [
+     "2026-07-01",
+     15.55
+    ]
+   ],
+   "federal_floor": false,
+   "sources": [
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.oregon.gov/boli/workers/pages/minimum-wage-schedule.aspx"
+   ],
+   "confirmed": true,
+   "notes": "Regional state rates; top-level entry carries the standard rate. Region detail covered by another agent."
+  },
+  "PA": {
+   "fips": "42",
+   "schedule": [
+    [
+     "2009-07-24",
+     7.25
+    ]
+   ],
+   "federal_floor": true,
+   "sources": [
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.dol.gov/agencies/whd/state/minimum-wage/history"
+   ],
+   "confirmed": true,
+   "notes": "State rate equals the federal $7.25 (state statute sets or adopts it); effective_date given is the federal FLSA date. Local minimum wages preempted (43 P.S. 333.114a)."
+  },
+  "RI": {
+   "fips": "44",
+   "schedule": [
+    [
+     "2026-01-01",
+     16.0
+    ],
+    [
+     "2027-01-01",
+     17.0
+    ]
+   ],
+   "federal_floor": false,
+   "sources": [
+    "https://dlt.ri.gov/regulation-and-safety/labor-standards/minimum-wage",
+    "https://webserver.rilegislature.gov/Statutes/TITLE28/28-12/28-12-3.htm",
+    "https://www.dol.gov/agencies/whd/minimum-wage/state"
+   ],
+   "confirmed": true,
+   "notes": "RI DLT and governor sites sit behind a Cloudflare challenge and rilegislature.gov refused connections; the 28-12-3 lines ($16.00 from 2026-01-01, $17.00 from 2027-01-01) were read from the search-index copy of the official statute page. Local minimum wages preempted (28-12-25)."
+  },
+  "SC": {
+   "fips": "45",
+   "schedule": [
+    [
+     "2009-07-24",
+     7.25
+    ]
+   ],
+   "federal_floor": true,
+   "sources": [
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.dol.gov/agencies/whd/state/minimum-wage/history"
+   ],
+   "confirmed": true,
+   "notes": "No state minimum wage law; FLSA $7.25 applies. Local minimum wages preempted (S.C. Code 6-1-130)."
+  },
+  "SD": {
+   "fips": "46",
+   "schedule": [
+    [
+     "2026-01-01",
+     11.85
+    ]
+   ],
+   "federal_floor": false,
+   "sources": [
+    "https://dlr.sd.gov/employment_laws/minimum_wage.aspx",
+    "https://www.dol.gov/agencies/whd/minimum-wage/state"
+   ],
+   "confirmed": true
+  },
+  "TN": {
+   "fips": "47",
+   "schedule": [
+    [
+     "2009-07-24",
+     7.25
+    ]
+   ],
+   "federal_floor": true,
+   "sources": [
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.dol.gov/agencies/whd/state/minimum-wage/history"
+   ],
+   "confirmed": true,
+   "notes": "No state minimum wage law; FLSA $7.25 applies. T.C.A. 50-2-112 restricts local wage mandates (framed around doing business/contracting with the local government)."
+  },
+  "TX": {
+   "fips": "48",
+   "schedule": [
+    [
+     "2009-07-24",
+     7.25
+    ]
+   ],
+   "federal_floor": true,
+   "sources": [
+    "https://statutes.capitol.texas.gov/Docs/LA/htm/LA.62.htm",
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.dol.gov/agencies/whd/state/minimum-wage/history"
+   ],
+   "confirmed": true,
+   "notes": "State rate equals the federal $7.25 (state statute sets or adopts it); effective_date given is the federal FLSA date. Adopts federal by reference. Local minimum wages superseded (Labor Code 62.0515(a), read directly)."
+  },
+  "UT": {
+   "fips": "49",
+   "schedule": [
+    [
+     "2009-07-24",
+     7.25
+    ]
+   ],
+   "federal_floor": true,
+   "sources": [
+    "https://www.dol.gov/agencies/whd/minimum-wage/state"
+   ],
+   "confirmed": true,
+   "notes": "State rate equals the federal $7.25 (state statute sets or adopts it); effective_date given is the federal FLSA date. Local minimum wages preempted (Utah Code 34-40-106)."
+  },
+  "VT": {
+   "fips": "50",
+   "schedule": [
+    [
+     "2026-01-01",
+     14.42
+    ]
+   ],
+   "federal_floor": false,
+   "sources": [
+    "https://labor.vermont.gov/press-release/vermont-department-labor-announces-minimum-wage-increase-starting-january-2026",
+    "https://www.dol.gov/agencies/whd/minimum-wage/state"
+   ],
+   "confirmed": true,
+   "notes": "Employers of 2+."
+  },
+  "VA": {
+   "fips": "51",
+   "schedule": [
+    [
+     "2009-07-24",
+     7.25
+    ],
+    [
+     "2021-05-01",
+     9.5
+    ],
+    [
+     "2022-01-01",
+     11.0
+    ],
+    [
+     "2023-01-01",
+     12.0
+    ],
+    [
+     "2025-01-01",
+     12.41
+    ],
+    [
+     "2026-01-01",
+     12.77
+    ],
+    [
+     "2027-01-01",
+     13.75
+    ]
+   ],
+   "federal_floor": false,
+   "sources": [
+    "https://doli.virginia.gov/wp-content/uploads/2026/02/Virginia-Minimum-Wage-Timeline-Card.pdf",
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.dol.gov/agencies/whd/state/minimum-wage/history",
+    "https://www.governor.virginia.gov/newsroom/news-releases/2026/april-releases/name-1116004-en.html"
+   ],
+   "confirmed": true,
+   "notes": "DOL page still describes VA as 'adjusted annually based on a set formula'; the 2026 law replaces that with fixed steps."
+  },
+  "WA": {
+   "fips": "53",
+   "schedule": [
+    [
+     "2013-01-01",
+     9.19
+    ],
+    [
+     "2014-01-01",
+     9.32
+    ],
+    [
+     "2015-01-01",
+     9.47
+    ],
+    [
+     "2017-01-01",
+     11.0
+    ],
+    [
+     "2018-01-01",
+     11.5
+    ],
+    [
+     "2019-01-01",
+     12.0
+    ],
+    [
+     "2020-01-01",
+     13.5
+    ],
+    [
+     "2021-01-01",
+     13.69
+    ],
+    [
+     "2022-01-01",
+     14.49
+    ],
+    [
+     "2023-01-01",
+     15.74
+    ],
+    [
+     "2024-01-01",
+     16.28
+    ],
+    [
+     "2025-01-01",
+     16.66
+    ],
+    [
+     "2026-01-01",
+     17.13
+    ]
+   ],
+   "federal_floor": false,
+   "sources": [
+    "https://lni.wa.gov/workers-rights/_docs/2026MinimumWageAnnouncementEnglish.pdf",
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.lni.wa.gov/workers-rights/wages/minimum-wage/history-of-washington-states-minimum-wage"
+   ],
+   "confirmed": true
+  },
+  "WV": {
+   "fips": "54",
+   "schedule": [
+    [
+     "2016-01-01",
+     8.75
+    ]
+   ],
+   "federal_floor": false,
+   "sources": [
+    "https://labor.wv.gov/wage-hour/jobs-act/minimum-wage/minimum-wage-faq",
+    "https://www.dol.gov/agencies/whd/minimum-wage/state"
+   ],
+   "confirmed": true,
+   "notes": "Employers of 6+ at one location. Effective date from WV DOL FAQ (search-index snippet)."
+  },
+  "WI": {
+   "fips": "55",
+   "schedule": [
+    [
+     "2009-07-24",
+     7.25
+    ]
+   ],
+   "federal_floor": true,
+   "sources": [
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.dol.gov/agencies/whd/state/minimum-wage/history"
+   ],
+   "confirmed": true,
+   "notes": "State rate equals the federal $7.25 (state statute sets or adopts it); effective_date given is the federal FLSA date. Local minimum wages preempted (Wis. Stat. 104.001)."
+  },
+  "WY": {
+   "fips": "56",
+   "schedule": [
+    [
+     "2009-07-24",
+     7.25
+    ]
+   ],
+   "federal_floor": true,
+   "sources": [
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.dol.gov/agencies/whd/state/minimum-wage/history"
+   ],
+   "confirmed": true,
+   "notes": "State rate $5.15; FLSA $7.25 applies to covered employers. Effective date of the $5.15 state rate not verified."
+  }
+ },
+ "regions": {
+  "NY": {
+   "by_county": {
+    "NY-NYC": [
+     "36005",
+     "36047",
+     "36061",
+     "36081",
+     "36085"
+    ],
+    "NY-LI-Westchester": [
+     "36059",
+     "36103",
+     "36119"
+    ]
+   },
+   "default": "NY-Rest",
+   "sources": [
+    "https://dol.ny.gov/minimum-wage-0"
+   ]
+  },
+  "OR": {
+   "by_county": {
+    "OR-Standard": [
+     "41003",
+     "41007",
+     "41009",
+     "41017",
+     "41027",
+     "41029",
+     "41033",
+     "41039",
+     "41041",
+     "41043",
+     "41047",
+     "41053",
+     "41057",
+     "41065",
+     "41071"
+    ],
+    "OR-Nonurban": [
+     "41001",
+     "41011",
+     "41013",
+     "41015",
+     "41019",
+     "41021",
+     "41023",
+     "41025",
+     "41031",
+     "41035",
+     "41037",
+     "41045",
+     "41049",
+     "41055",
+     "41059",
+     "41061",
+     "41063",
+     "41069"
+    ]
+   },
+   "unresolved_counties": [
+    "41005",
+    "41051",
+    "41067"
+   ],
+   "unresolved_reason": "Portland metro rate applies inside Oregon Metro's urban growth boundary, which is not loaded (Metro open-data licence unread); the standard rate outside it",
+   "sources": [
+    "https://www.oregon.gov/boli/workers/pages/minimum-wage.aspx",
+    "https://www.oregon.gov/boli/workers/Pages/minimum-wage-schedule.aspx"
+   ]
+  }
+ },
+ "region_rates": {
+  "NY-NYC": {
+   "schedule": [
+    [
+     "2009-07-24",
+     7.25
+    ],
+    [
+     "2013-12-31",
+     8.0
+    ],
+    [
+     "2014-12-31",
+     8.75
+    ],
+    [
+     "2015-12-31",
+     9.0
+    ],
+    [
+     "2016-12-31",
+     11.0
+    ],
+    [
+     "2017-12-31",
+     13.0
+    ],
+    [
+     "2018-12-31",
+     15.0
+    ],
+    [
+     "2024-01-01",
+     16.0
+    ],
+    [
+     "2025-01-01",
+     16.5
+    ],
+    [
+     "2026-01-01",
+     17.0
+    ]
+   ],
+   "sources": [
+    "https://dol.ny.gov/history-minimum-wage-new-york-state",
+    "https://dol.ny.gov/minimum-wage",
+    "https://dol.ny.gov/minimum-wage-0",
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.ny.gov/programs/new-york-states-minimum-wage"
+   ]
+  },
+  "NY-LI-Westchester": {
+   "schedule": [
+    [
+     "2009-07-24",
+     7.25
+    ],
+    [
+     "2013-12-31",
+     8.0
+    ],
+    [
+     "2014-12-31",
+     8.75
+    ],
+    [
+     "2015-12-31",
+     9.0
+    ],
+    [
+     "2016-12-31",
+     10.0
+    ],
+    [
+     "2017-12-31",
+     11.0
+    ],
+    [
+     "2018-12-31",
+     12.0
+    ],
+    [
+     "2019-12-31",
+     13.0
+    ],
+    [
+     "2020-12-31",
+     14.0
+    ],
+    [
+     "2021-12-31",
+     15.0
+    ],
+    [
+     "2024-01-01",
+     16.0
+    ],
+    [
+     "2025-01-01",
+     16.5
+    ],
+    [
+     "2026-01-01",
+     17.0
+    ]
+   ],
+   "sources": [
+    "https://dol.ny.gov/history-minimum-wage-new-york-state",
+    "https://dol.ny.gov/minimum-wage",
+    "https://dol.ny.gov/minimum-wage-0",
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.ny.gov/programs/new-york-states-minimum-wage"
+   ]
+  },
+  "NY-Rest": {
+   "schedule": [
+    [
+     "2009-07-24",
+     7.25
+    ],
+    [
+     "2013-12-31",
+     8.0
+    ],
+    [
+     "2014-12-31",
+     8.75
+    ],
+    [
+     "2015-12-31",
+     9.0
+    ],
+    [
+     "2016-12-31",
+     9.7
+    ],
+    [
+     "2017-12-31",
+     10.4
+    ],
+    [
+     "2018-12-31",
+     11.1
+    ],
+    [
+     "2019-12-31",
+     11.8
+    ],
+    [
+     "2020-12-31",
+     12.5
+    ],
+    [
+     "2021-12-31",
+     13.2
+    ],
+    [
+     "2022-12-31",
+     14.2
+    ],
+    [
+     "2024-01-01",
+     15.0
+    ],
+    [
+     "2025-01-01",
+     15.5
+    ],
+    [
+     "2026-01-01",
+     16.0
+    ]
+   ],
+   "sources": [
+    "https://dol.ny.gov/history-minimum-wage-new-york-state",
+    "https://dol.ny.gov/minimum-wage",
+    "https://dol.ny.gov/minimum-wage-0",
+    "https://www.dol.gov/agencies/whd/minimum-wage/state",
+    "https://www.ny.gov/programs/new-york-states-minimum-wage"
+   ]
+  },
+  "OR-Portland metro": {
+   "schedule": [
+    [
+     "2025-07-01",
+     16.3
+    ],
+    [
+     "2026-07-01",
+     16.8
+    ]
+   ],
+   "sources": [
+    "https://www.oregon.gov/boli/workers/pages/minimum-wage.aspx",
+    "https://www.oregon.gov/boli/workers/Pages/minimum-wage-schedule.aspx"
+   ]
+  },
+  "OR-Standard": {
+   "schedule": [
+    [
+     "2025-07-01",
+     15.05
+    ],
+    [
+     "2026-07-01",
+     15.55
+    ]
+   ],
+   "sources": [
+    "https://www.oregon.gov/boli/workers/pages/minimum-wage.aspx",
+    "https://www.oregon.gov/boli/workers/Pages/minimum-wage-schedule.aspx"
+   ]
+  },
+  "OR-Nonurban": {
+   "schedule": [
+    [
+     "2025-07-01",
+     14.05
+    ],
+    [
+     "2026-07-01",
+     14.55
+    ]
+   ],
+   "sources": [
+    "https://www.oregon.gov/boli/workers/pages/minimum-wage.aspx",
+    "https://www.oregon.gov/boli/workers/Pages/minimum-wage-schedule.aspx"
+   ]
+  }
+ },
+ "localities": [
+  {
+   "key": "CA-Alameda city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0600562",
+   "census_name": "Alameda city",
+   "schedule": [
+    [
+     "2026-07-01",
+     17.76
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.alamedaca.gov/Departments/Base-Reuse-and-Economic-Development/Minimum-Wage",
+    "https://www.alamedaca.gov/files/assets/public/v/1/departments/alameda/econ-dev-amp-comm-services/business/minimum-wage/2026-min-wage/2026-notice-english.pdf"
+   ],
+   "confirmed": true,
+   "notes": "Single rate for all employers regardless of size. Prior $17.46 from 2025-07-01. Next adjustment July 1, 2027 by CPI-W (cap 5%), amount not yet published.",
+   "research": "ca"
+  },
+  {
+   "key": "CA-Belmont city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0605108",
+   "census_name": "Belmont city",
+   "schedule": [
+    [
+     "2026-01-01",
+     18.95
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.belmont.gov/our-city/frequently-asked-questions/mmwage",
+    "https://www.smcgov.org/ceo/2026-minimum-wage-reference-chart"
+   ],
+   "confirmed": true,
+   "notes": "Single rate. Adjusts each Jan 1 by lesser of 3.5% or regional CPI (with 2023 catch-up provision). No 2027 amount posted on the city page when checked (2026-09-29).",
+   "research": "ca"
+  },
+  {
+   "key": "CA-Berkeley city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0606000",
+   "census_name": "Berkeley city",
+   "schedule": [
+    [
+     "2026-07-01",
+     19.61
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://berkeleyca.gov/sites/default/files/2026-04/MinimumWagePublicNotice-July2026-English-ADA_0.pdf",
+    "https://berkeleyca.gov/doing-business/operating-berkeley/employer-requirements"
+   ],
+   "confirmed": true,
+   "notes": "Official July 2026 public notice: $19.61 from July 1, 2026 (prior $19.18); July 1, 2027 = $19.61 + CPI-W (no amount yet). berkeleyca.gov resets connections from this network (WebFetch, curl and the browser all failed; no Wayback copy), so the notice text was read from the search engine's index of the official PDF URL. Value equals San Francisco's rate from the same date.",
+   "research": "ca"
+  },
+  {
+   "key": "CA-Burlingame city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0609066",
+   "census_name": "Burlingame city",
+   "schedule": [
+    [
+     "2026-01-01",
+     17.86
+    ],
+    [
+     "2027-01-01",
+     18.47
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://burlingame.org/307/Minimum-Wage-Information",
+    "https://www.smcgov.org/ceo/2026-minimum-wage-reference-chart"
+   ],
+   "confirmed": true,
+   "notes": "Single rate. City timeline table: Jan 1, 2026 $17.86; Jan 1, 2027 '$17.86 plus 2026 CPI for a total of $18.47' (2027 employer posting already published).",
+   "research": "ca"
+  },
+  {
+   "key": "CA-Cupertino city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0617610",
+   "census_name": "Cupertino city",
+   "schedule": [
+    [
+     "2026-01-01",
+     18.7
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.cupertino.gov/Your-City/Divisions/Economic-Development/Cupertino-Minimum-Wage"
+   ],
+   "confirmed": true,
+   "notes": "'The Cupertino Minimum Wage will increase from $18.20 to $18.70 per hour effective January 1, 2026.' No 2027 amount posted when checked.",
+   "research": "ca"
+  },
+  {
+   "key": "CA-Daly City city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0617918",
+   "census_name": "Daly City city",
+   "schedule": [
+    [
+     "2026-01-01",
+     17.5
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.dalycity.org/388/Minimum-Wage",
+    "https://www.dalycity.org/DocumentCenter/View/12145/2026-Minimum-Wage-Poster_English",
+    "https://www.smcgov.org/ceo/2026-minimum-wage-reference-chart"
+   ],
+   "confirmed": true,
+   "notes": "Single rate for all businesses in city limits. No 2027 amount posted when checked.",
+   "research": "ca"
+  },
+  {
+   "key": "CA-East Palo Alto city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0620956",
+   "census_name": "East Palo Alto city",
+   "schedule": [
+    [
+     "2026-01-01",
+     17.9
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.cityofepa.org/sites/default/files/fileattachments/community_amp_economic_development/page/13291/local_minimum_wage_notice_-_2026.pdf",
+    "https://www.cityofepa.org/econdev/page/local-minimum-wage",
+    "https://www.smcgov.org/ceo/2026-minimum-wage-reference-chart"
+   ],
+   "confirmed": true,
+   "notes": "cityofepa.org returns 403 to both fetch and browser; the 2026 official notice text ($17.90 effective January 1, 2026, all employers) was read from the search engine's index of the official PDF and is corroborated by the County of San Mateo's official 2026 reference chart ($17.90). 2027 amount unknown.",
+   "research": "ca"
+  },
+  {
+   "key": "CA-El Cerrito city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0621796",
+   "census_name": "El Cerrito city",
+   "schedule": [
+    [
+     "2026-01-01",
+     18.82
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.el-cerrito.org/minimumwage"
+   ],
+   "confirmed": true,
+   "notes": "'January 1, 2026: $18.82 per hour'. CPI-adjusted each Jan 1. No 2027 amount posted when checked.",
+   "research": "ca"
+  },
+  {
+   "key": "CA-Emeryville city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0622594",
+   "census_name": "Emeryville city",
+   "schedule": [
+    [
+     "2026-07-01",
+     20.34
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.emeryville.org/Services/Business/Permits-Regulations/Minimum-Wage-Ordinance"
+   ],
+   "confirmed": true,
+   "notes": "'July 1, 2026: $20.34 (CPI) (all businesses)'; prior $19.90 from 2025-07-01. Large/small employers share one rate since July 1, 2019. Highest general local rate in CA on the reference date.",
+   "research": "ca"
+  },
+  {
+   "key": "CA-Foster City city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0625338",
+   "census_name": "Foster City city",
+   "schedule": [
+    [
+     "2026-01-01",
+     17.85
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.fostercity.org/citymanager/page/city-foster-city-minimum-wage-ordinance",
+    "https://www.smcgov.org/ceo/2026-minimum-wage-reference-chart"
+   ],
+   "confirmed": true,
+   "notes": "Single rate. From Jan 1, 2027 adjusts by regional CPI capped at 3.0%; amount not yet posted.",
+   "research": "ca"
+  },
+  {
+   "key": "CA-Fremont city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0626000",
+   "census_name": "Fremont city",
+   "schedule": [
+    [
+     "2026-07-01",
+     18.05
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.fremont.gov/business/minimum-wage",
+    "https://www.codepublishing.com/CA/Fremont/html/Fremont05/Fremont0530.html"
+   ],
+   "confirmed": true,
+   "notes": "'On July 1, 2026, the local minimum wage for eligible employers increases to $18.05/hour' (prior $17.75). One rate for all employers since 2022-07-01; nonprofit employers exempt (FMC 5.30).",
+   "research": "ca"
+  },
+  {
+   "key": "CA-Half Moon Bay city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0631708",
+   "census_name": "Half Moon Bay city",
+   "schedule": [
+    [
+     "2026-01-01",
+     17.91
+    ],
+    [
+     "2027-01-01",
+     18.51
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.halfmoonbay.gov/659/Minimum-Wage",
+    "https://www.smcgov.org/ceo/2026-minimum-wage-reference-chart"
+   ],
+   "confirmed": true,
+   "notes": "Single rate. City page already posts 2027: 'Effective January 1, 2027 the minimum wage for the City of Half Moon Bay is $18.51 per hour for all employees' ($17.91 + 2.5% CPI-U).",
+   "research": "ca"
+  },
+  {
+   "key": "CA-Hayward city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0633000",
+   "census_name": "Hayward city",
+   "schedule": [
+    [
+     "2026-01-01",
+     17.79
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.hayward-ca.gov/sites/default/files/documents/CMO-ED-minimum-wage-official-bulletin-English-Jan-2026-V2.pdf",
+    "https://www.hayward-ca.gov/local-minimum-wage"
+   ],
+   "confirmed": true,
+   "notes": "Two tiers: large employers (26+) $17.79; small employers (25 or fewer) follow the state rate ($16.90). 2027 per bulletin: large '$17.79 + CPI' (amount not yet published), small 'per State Law'.",
+   "research": "ca"
+  },
+  {
+   "key": "CA-Los Altos city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0643280",
+   "census_name": "Los Altos city",
+   "schedule": [
+    [
+     "2026-01-01",
+     18.7
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.losaltosca.gov/511/Minimum-Wage",
+    "https://www.losaltosca.gov/DocumentCenter/View/2235/2026-Employers-to-Post-Official-Notice-English-PDF",
+    "https://www.losaltosca.gov/DocumentCenter/View/1431/Los-Altos-Minimum-Wage-Ordinance-PDF"
+   ],
+   "confirmed": true,
+   "notes": "losaltosca.gov serves a Cloudflare bot challenge (not bypassed) and 403 to fetch; the city page text ('As of January 1, 2026 ... $18.70 per hour, per Los Altos Ordinance Number 2016-424 and the Bay Area CPI') was read from the search engine's index of the official page. No second official source found. 2027 amount unknown.",
+   "research": "ca"
+  },
+  {
+   "key": "CA-Los Angeles city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0644000",
+   "census_name": "Los Angeles city",
+   "schedule": [
+    [
+     "2026-07-01",
+     18.42
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://wagesla.lacity.gov/",
+    "https://wagesla.lacity.gov/sites/g/files/wph1941/files/2026-04/2026%20MWR%20Increase%20Memo%2001-30-26%20ADA%20Final.pdf"
+   ],
+   "confirmed": true,
+   "notes": "Office of Wage Standards: 'July 1, 2026 $18.42' (all employers; prior $17.87). Next adjustment July 1, 2027, announced each Feb 1; not yet published. Excluded sector rates: Citywide Hotel Worker Minimum Wage (LAMC 186, incl. 2026 amendment), airport/LAX living wage, state fast-food and health-care rates.",
+   "research": "ca"
+  },
+  {
+   "key": "CA-Los Angeles County (unincorporated)",
+   "state": "CA",
+   "level": "county_unincorporated",
+   "census_geoid": "06037",
+   "census_name": "Los Angeles County",
+   "schedule": [
+    [
+     "2026-07-01",
+     18.47
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://dcba.lacounty.gov/minimum-wage/",
+    "https://www.dcba.lacounty.gov/wp-content/uploads/2025/12/Unincorporated-LA-County-Minimum-Wage-Increase-memo-from-CEO-12.29.25.pdf",
+    "https://dcba.lacounty.gov/wp-content/uploads/2026/06/DCBA_Minimum-Wage-Poster_July-1-2026_June-30-2027_English.pdf"
+   ],
+   "confirmed": true,
+   "notes": "CEO: 'a minimum wage increase from $17.81 to $18.47, within the unincorporated areas of the County, is required effective July 1, 2026' (3.7%, Nov 2025 LA CPI-W). Applies ONLY in unincorporated LA County; incorporated cities apply their own ordinance (Los Angeles, Malibu, Pasadena, Santa Monica, West Hollywood) or the state rate. Next change July 1, 2027, not yet published.",
+   "research": "ca"
+  },
+  {
+   "key": "CA-Malibu city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0645246",
+   "census_name": "Malibu city",
+   "schedule": [
+    [
+     "2026-07-01",
+     17.91
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.malibucity.org/793/Minimum-Wage",
+    "https://www.malibucity.org/DocumentCenter/View/37066/2026-Minimum-Wage-Poster"
+   ],
+   "confirmed": true,
+   "notes": "'Minimum Wage of $17.91 effective July 1, 2026, for all employers' (3.7% CPI). Employer-size tiers phased out. Next change July 1, 2027, not yet published.",
+   "research": "ca"
+  },
+  {
+   "key": "CA-Menlo Park city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0646870",
+   "census_name": "Menlo Park city",
+   "schedule": [
+    [
+     "2026-01-01",
+     17.55
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.menlopark.gov/Government/Departments/City-Managers-Office/Economic-development/Local-minimum-wage-ordinance",
+    "https://www.menlopark.gov/News-articles/City-news/20251117Local-minimum-wage-increases-to-17.55-for-2026",
+    "https://www.smcgov.org/ceo/2026-minimum-wage-reference-chart"
+   ],
+   "confirmed": true,
+   "notes": "'On Jan. 1, 2026, the local minimum wage in Menlo Park increased by $0.45 to $17.55 per hour' (CPI, cap 3%). No 2027 amount posted when checked.",
+   "research": "ca"
+  },
+  {
+   "key": "CA-Milpitas city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0647766",
+   "census_name": "Milpitas city",
+   "schedule": [
+    [
+     "2026-07-01",
+     18.5
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.milpitas.gov/688/Minimum-Wage",
+    "https://www.milpitas.gov/DocumentCenter/View/9887/Minimum-Wage-Increase-Letter-2026"
+   ],
+   "confirmed": true,
+   "notes": "$18.50 from July 1, 2026 (prior $18.20 from 2025-07-01); single rate. Applies to employers subject to the city business license or with a facility in the city. Next change July 1, 2027, not yet published.",
+   "research": "ca"
+  },
+  {
+   "key": "CA-Mountain View city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0649670",
+   "census_name": "Mountain View city",
+   "schedule": [
+    [
+     "2026-01-01",
+     19.7
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://econdev.mountainview.gov/resources/city-minimum-wage",
+    "https://www.mountainview.gov/Home/Components/News/News/1187/284"
+   ],
+   "confirmed": true,
+   "notes": "City table 'Jan. 1, 2026 $19.70 (+2.6%)'. Applies to employers subject to the MV business license tax or with a facility in MV. Rate for next year is set 'in the Fall'; 2027 not yet posted (page last updated 2025-10-23).",
+   "research": "ca"
+  },
+  {
+   "key": "CA-Novato city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0652582",
+   "census_name": "Novato city",
+   "schedule": [
+    [
+     "2026-01-01",
+     17.73
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.novato.gov/Home/Components/News/News/6864/637",
+    "https://www.novato.gov/business/novato-minimum-wage"
+   ],
+   "confirmed": true,
+   "notes": "Three tiers from Jan 1, 2026: very large (100+) $17.73; large (26-99) $17.46; small (1-25) $16.90 = state rate. Rate recorded is the 100+ tier. 2027 amounts not posted when checked.",
+   "research": "ca"
+  },
+  {
+   "key": "CA-Oakland city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0653000",
+   "census_name": "Oakland city",
+   "schedule": [
+    [
+     "2026-01-01",
+     17.34
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.oaklandca.gov/files/assets/city/v/1/workplace-employment-standards/documents/download-posters/posters-2026/minwage_measure_ff_english_poster_set_2026.pdf",
+    "https://www.oaklandca.gov/Government/Departments/Workplace-Employment-Standards/Oakland-Minimum-Wage-Sick-Leave-and-Other-Labor-Laws"
+   ],
+   "confirmed": true,
+   "notes": "Official notice: '$17.34 PER HOUR Rate Effective Date: January 1, 2026' (Measure FF, OMC 5.92.020). Excluded: Oakland hotel minimum wage (Measure Z), living wage. 2027 amount not posted when checked.",
+   "research": "ca"
+  },
+  {
+   "key": "CA-Palo Alto city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0655282",
+   "census_name": "Palo Alto city",
+   "schedule": [
+    [
+     "2026-01-01",
+     18.7
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.paloalto.gov/Business/Minimum-Wage",
+    "https://www.paloalto.gov/files/assets/public/v/1/administrative-services/minimum-wage/2026/minimum-wage-notice-and-flyer.pdf"
+   ],
+   "confirmed": true,
+   "notes": "'Effective January 1, 2026, the minimum wage rate for the City of Palo Alto is $18.70 per hour.' No 2027 amount on the page when checked.",
+   "research": "ca"
+  },
+  {
+   "key": "CA-Pasadena city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0656000",
+   "census_name": "Pasadena city",
+   "schedule": [
+    [
+     "2026-07-01",
+     18.57
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.cityofpasadena.net/city-manager/news/pasadenas-minimum-wage-rate-increases-to-18-57-effective-july-1-2026/"
+   ],
+   "confirmed": true,
+   "notes": "'the citywide minimum wage will increase from $18.04 to $18.57 per hour for all businesses, regardless of size, effective Wednesday, July 1, 2026.' Next change July 1, 2027, not yet published.",
+   "research": "ca"
+  },
+  {
+   "key": "CA-Petaluma city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0656784",
+   "census_name": "Petaluma city",
+   "schedule": [
+    [
+     "2026-01-01",
+     18.31
+    ],
+    [
+     "2027-01-01",
+     18.93
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://cityofpetaluma.org/minimum-wage/"
+   ],
+   "confirmed": true,
+   "notes": "2026 $18.31 (+1.9%, June CPI-W). City page already posts 2027: 'The 2027 minimum wage in the Petaluma city limits will be $18.93 per hour' (+3.4%). Learner's wage (ages 14-17, first 160 h) excluded.",
+   "research": "ca"
+  },
+  {
+   "key": "CA-Redwood City city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0660102",
+   "census_name": "Redwood City city",
+   "schedule": [
+    [
+     "2026-01-01",
+     18.65
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.redwoodcity.org/departments/city-manager/city-manager-s-initiatives/local-minimum-wage",
+    "https://www.smcgov.org/ceo/2026-minimum-wage-reference-chart"
+   ],
+   "confirmed": true,
+   "notes": "'As of January 1, 2026, it is $18.65.' CPI Aug-to-Aug. 2027 amount not posted when checked.",
+   "research": "ca"
+  },
+  {
+   "key": "CA-Richmond city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0660620",
+   "census_name": "Richmond city",
+   "schedule": [
+    [
+     "2026-01-01",
+     19.18
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.richmondca.gov/DocumentCenter/View/77051/2026-Minimum-Wage---Official-Notice---English-01012026",
+    "https://www.ci.richmond.ca.us/2615/Minimum-Wage-Ordinance"
+   ],
+   "confirmed": true,
+   "notes": "Official notice: 'Effective January 1, 2026 $19.18 Per Hour' (RMC Ch. 7.108). 2027 amount not posted when checked.",
+   "research": "ca"
+  },
+  {
+   "key": "CA-San Carlos city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0665070",
+   "census_name": "San Carlos city",
+   "schedule": [
+    [
+     "2026-01-01",
+     17.75
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.smcgov.org/ceo/2026-minimum-wage-reference-chart",
+    "https://www.cityofsancarlos.org/business/minimum_wage.php"
+   ],
+   "confirmed": true,
+   "notes": "County of San Mateo official 2026 reference chart lists San Carlos $17.75; the city page (403 to fetch and browser) states the current rate is $17.75, adjusted each Jan 1 by CPI-U (max 3.5%) per the search engine's index. 2027 amount unknown.",
+   "research": "ca"
+  },
+  {
+   "key": "CA-San Diego city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0666000",
+   "census_name": "San Diego city",
+   "schedule": [
+    [
+     "2026-01-01",
+     17.75
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.sandiego.gov/labor-and-wage/minimum-wage/earned-sick-leave"
+   ],
+   "confirmed": true,
+   "notes": "OLSE schedule 'January 1, 2026 | $17.75'. No 2027 rate posted when checked. Excluded: San Diego Hospitality Minimum Wage (from 2026-07-01, $19.00 hotels/amusement parks, $21.06 event centers), living wage. The County of San Diego has no minimum wage ordinance.",
+   "research": "ca"
+  },
+  {
+   "key": "CA-San Francisco city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0667000",
+   "census_name": "San Francisco city",
+   "schedule": [
+    [
+     "2026-07-01",
+     19.61
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.sf.gov/information/minimum-wage-ordinance",
+    "https://media.api.sf.gov/documents/2026_Historical_San_Francisco_Minimum_Wage_Rates_M9ynRNo.pdf"
+   ],
+   "confirmed": true,
+   "notes": "OLSE: 'currently $19.61 as of July 1, 2026' (prior $19.18). SF is a consolidated city-county: the place GEOID 0667000 and county GEOID 06075 cover the same area. Excluded: Government Supported Employee rate ($17.35 from 2026-07-01), MCO. Next change July 1, 2027, not yet published.",
+   "research": "ca"
+  },
+  {
+   "key": "CA-San Jose city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0668000",
+   "census_name": "San Jose city",
+   "schedule": [
+    [
+     "2026-01-01",
+     18.45
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.sanjoseca.gov/home/showpublisheddocument/125072/639252317260730000",
+    "https://www.sanjoseca.gov/your-government/departments-offices/public-works/labor-compliance/minimum-wage-ordinance"
+   ],
+   "confirmed": true,
+   "notes": "2026 Official Minimum Wage Bulletin: 'Effective January 1, 2026 the San Jose minimum wage rate is $18.45 per hour'. The PDF blocks plain clients (Akamai 403); it was fetched inside a browser session and the rate digits, which are CID glyphs without a ToUnicode map, were decoded from the font's digit order (same decoding yields the year 2026). The city's own history table stops at 2025 ($17.95). OFFICIAL-SOURCE DISAGREEMENT (resolved): the city first announced $18.40 for 2026 (Sept 2025) and later corrected the bulletin to $18.45 (reported by Bloomberg Tax; the original $18.40 posting is no longer on the city site). No 2027 rate found.",
+   "research": "ca"
+  },
+  {
+   "key": "CA-San Leandro city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0668084",
+   "census_name": "San Leandro city",
+   "schedule": [
+    [
+     "2026-01-01",
+     16.9
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.sanleandro.org/1013/Minimum-Wage",
+    "https://www.sanleandro.org/DocumentCenter/View/6129/Ord-2016-010-Minimum-Wage"
+   ],
+   "confirmed": true,
+   "notes": "AT STATE RATE - checked, no local premium. Ord. 2016-010 (Sept 19, 2016) only accelerated the state schedule; city page: 'As of January 1, 2023, the hourly minimum wage is now determined by the State of California.' Rate recorded = CA state rate. City site behind Cloudflare challenge; text read from the search engine's index of the official page. Not in the UC Berkeley Labor Center inventory. Excluded: living wage ordinance (city contractors).",
+   "research": "ca"
+  },
+  {
+   "key": "CA-San Mateo city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0668252",
+   "census_name": "San Mateo city",
+   "schedule": [
+    [
+     "2026-01-01",
+     18.6
+    ],
+    [
+     "2027-01-01",
+     19.25
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.cityofsanmateo.org/3278/Minimum-Wage",
+    "https://www.cityofsanmateo.org/DocumentCenter/View/98923/2026-Minimum-Wage-Notice",
+    "https://www.smcgov.org/ceo/2026-minimum-wage-reference-chart"
+   ],
+   "confirmed": true,
+   "notes": "Single rate, SMMC Ch. 5.92 (CPI, cap 3.5%, catch-up). City page already posts 'Beginning January 1, 2027' $19.25.",
+   "research": "ca"
+  },
+  {
+   "key": "CA-San Mateo County (unincorporated)",
+   "state": "CA",
+   "level": "county_unincorporated",
+   "census_geoid": "06081",
+   "census_name": "San Mateo County",
+   "schedule": [
+    [
+     "2026-01-01",
+     17.95
+    ],
+    [
+     "2027-01-01",
+     18.58
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.smcgov.org/ceo/unincorporated-minimum-wage",
+    "https://www.smcgov.org/ceo/news/minimum-wage-will-rise-1795-hour-beginning-new-years-day-unincorporated-san-mateo-county",
+    "https://www.smcgov.org/sites/default/files/2026-09/2027%20Minimum%20Wage%20Bulletin_UPDATED.pdf"
+   ],
+   "confirmed": true,
+   "notes": "'Workers must earn at least $17.95 an hour in unincorporated San Mateo County as of January 1, 2026.' OLSE 2027 Employer Bulletin (dated 'Published: October 1, 2026', already posted in Sept 2026): 'Effective January 1, 2027 Minimum Wage: $18.58 per hour'. Applies ONLY in unincorporated San Mateo County; incorporated cities apply their own ordinance or the state rate (county chart lists Atherton, Brisbane, Colma, Hillsborough, Millbrae, Pacifica, Portola Valley, San Bruno, Woodside as state rate).",
+   "research": "ca"
+  },
+  {
+   "key": "CA-Santa Clara city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0669084",
+   "census_name": "Santa Clara city",
+   "schedule": [
+    [
+     "2026-01-01",
+     18.7
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.santaclaraca.gov/business-development/business-services/minimum-wage-ordinance",
+    "https://www.santaclaraca.gov/home/showpublisheddocument/88371/638975897965330000"
+   ],
+   "confirmed": true,
+   "notes": "'Starting January 1, 2026, the City of Santa Clara's minimum wage will increase from $18.20 (2025 minimum wage rate) to $18.70 per hour.' City only, not Santa Clara County. 2027 not yet posted (city says next-year rate is usually available mid-September).",
+   "research": "ca"
+  },
+  {
+   "key": "CA-Santa Monica city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0670000",
+   "census_name": "Santa Monica city",
+   "schedule": [
+    [
+     "2026-07-01",
+     18.47
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.santamonica.gov/minimum-wage",
+    "https://www.santamonica.gov/media/Minimum_Wage/Notifications/26-27%20Notices/2026-27_Notification_English%202026-06-09.pdf"
+   ],
+   "confirmed": true,
+   "notes": "General minimum wage $18.47 from July 1, 2026 (prior $17.81). Excluded: hotel worker wage and living wage ($25.00 for 2026-27). Next change July 1, 2027, not yet published.",
+   "research": "ca"
+  },
+  {
+   "key": "CA-Santa Rosa city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0670098",
+   "census_name": "Santa Rosa city",
+   "schedule": [
+    [
+     "2026-01-01",
+     18.21
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.srcity.org/3164/Minimum-Wage",
+    "https://www.srcity.org/DocumentCenter/View/44358/2026-Minimum-Wage-Notice-?bidId="
+   ],
+   "confirmed": true,
+   "notes": "'Starting January 1, 2026, the new minimum wage rate in Santa Rosa is $18.21 for all businesses regardless of size' (June-June CPI-W). srcity.org serves a Cloudflare challenge (not bypassed) / 403, so the text was read from the search engine's index of the official page. 2027 rate must be published by Oct 31, 2026; not yet posted.",
+   "research": "ca"
+  },
+  {
+   "key": "CA-Sonoma city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0672646",
+   "census_name": "Sonoma city",
+   "schedule": [
+    [
+     "2026-01-01",
+     18.47
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.sonomacity.org/wages/"
+   ],
+   "confirmed": true,
+   "notes": "'Starting January 1, 2026, the minimum wage rate in the City of Sonoma is $18.47/hour for large employers (26 or more employees) and $17.38/hour for small employers (25 or fewer employees).' Rate recorded is the large-employer tier. CPI each January, max 3.5%; 2027 not posted when checked.",
+   "research": "ca"
+  },
+  {
+   "key": "CA-South San Francisco city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0673262",
+   "census_name": "South San Francisco city",
+   "schedule": [
+    [
+     "2026-01-01",
+     18.15
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.ssfca.gov/departments/city-manager/local-minimum-wage",
+    "https://www.smcgov.org/ceo/2026-minimum-wage-reference-chart"
+   ],
+   "confirmed": true,
+   "notes": "'As of January 1, 2026, the City of South San Francisco's minimum wage is $18.15 per hour' (SSFMC Ch. 8.71). City publishes next rate by Nov 1; 2027 not yet posted. (ssf.net now redirects to ssfca.gov.)",
+   "research": "ca"
+  },
+  {
+   "key": "CA-Sunnyvale city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0677000",
+   "census_name": "Sunnyvale city",
+   "schedule": [
+    [
+     "2026-01-01",
+     19.5
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.sunnyvale.ca.gov/business-and-development/your-business-center/minimum-wage"
+   ],
+   "confirmed": true,
+   "notes": "'Effective Date: Jan. 1, 2026 Minimum Wage Rate: $19.50 per hour'. No 2027 amount posted when checked.",
+   "research": "ca"
+  },
+  {
+   "key": "CA-West Hollywood city",
+   "state": "CA",
+   "level": "place",
+   "census_geoid": "0684410",
+   "census_name": "West Hollywood city",
+   "schedule": [
+    [
+     "2026-01-01",
+     20.25
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.weho.org/business/operate-your-business/minimum-wage"
+   ],
+   "confirmed": true,
+   "notes": "'Effective January 1, 2026, the citywide minimum wage for non-hotel employees is $20.25. This rate will be in effect until December 31, 2026.' Non-hotel rate moved to Jan 1 adjustments from 2025 (Ord. 24-13, CPI-W 1%-4%). Excluded: hotel worker rate ($20.87 from 2026-07-01). 2027 non-hotel amount not posted when checked.",
+   "research": "ca"
+  },
+  {
+   "key": "WA-Seattle city",
+   "state": "WA",
+   "level": "place",
+   "census_geoid": "5363000",
+   "census_name": "Seattle city",
+   "schedule": [
+    [
+     "2026-01-01",
+     21.3
+    ],
+    [
+     "2027-01-01",
+     22.14
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.seattle.gov/laborstandards/ordinances/minimum-wage",
+    "https://www.lni.wa.gov/workers-rights/wages/minimum-wage/local-minimum-wage-rates"
+   ],
+   "confirmed": true,
+   "notes": "2027 rate $22.14 published on the OLS page.",
+   "research": "west"
+  },
+  {
+   "key": "WA-Tukwila city",
+   "state": "WA",
+   "level": "place",
+   "census_geoid": "5372625",
+   "census_name": "Tukwila city",
+   "schedule": [
+    [
+     "2026-01-01",
+     21.65
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.tukwilawa.gov/departments/finance/minimum-wage-and-fair-access-to-additional-hours-of-work/",
+    "https://www.lni.wa.gov/workers-rights/wages/minimum-wage/local-minimum-wage-rates"
+   ],
+   "confirmed": true,
+   "notes": "Annual CPI-W adjustment each Jan 1; 2027 figure not published at research time.",
+   "research": "west"
+  },
+  {
+   "key": "WA-Renton city",
+   "state": "WA",
+   "level": "place",
+   "census_geoid": "5357745",
+   "census_name": "Renton city",
+   "schedule": [
+    [
+     "2026-01-01",
+     21.57
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.rentonwa.gov/City-Services/Tax-and-Licensing/Labor-Standards",
+    "https://www.lni.wa.gov/workers-rights/wages/minimum-wage/local-minimum-wage-rates"
+   ],
+   "confirmed": true,
+   "notes": "2027 CPI adjustment not published at research time.",
+   "research": "west"
+  },
+  {
+   "key": "WA-Burien city",
+   "state": "WA",
+   "level": "place",
+   "census_geoid": "5308850",
+   "census_name": "Burien city",
+   "schedule": [
+    [
+     "2026-01-01",
+     21.63
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.lni.wa.gov/workers-rights/wages/minimum-wage/local-minimum-wage-rates",
+    "https://www.burienwa.gov/city_hall/laws_regulations/minimum_wage",
+    "https://www.burienwa.gov/news_events/city_newsroom/news_announcements/updates_on_buriens_minimum_wage",
+    "https://www.codepublishing.com/WA/Burien/html/Burien05/Burien0516.html"
+   ],
+   "confirmed": false,
+   "notes": "DISPUTED / MANUAL CHECK. Council Ord. 892 (adopted 2026-05-18) repealed BMC 5.15 effective 2026-05-27, leaving voter Initiative 24-001 (BMC 5.16, law since 2025-03-23; litigation over its validity pending since 2025-02-25). BMC 5.16 (read on codepublishing.com): large employer (>500 employees worldwide) = Tukwila's large-employer rate in the first year ($21.10 in 2025), then +Seattle-area CPI-W each Jan 1; medium (16-500) = large minus $2, stepping $1/yr; small (<=15) = large minus $3, stepping $0.50/yr. The City's own minimum-wage page (Cloudflare Turnstile blocked it here, so not read) reportedly announced ~2026-05-21 $21.71/$20.71/$19.21 and revised on 2026-06-04 to $21.78 (>500) / $20.78 (16-500) (values from Littler's 2026 mid-year update and ADP's chart, i.e. aggregators, not used for 'rate'). WA L&I's page still shows the pre-repeal $21.63/$20.63 figures. Rate kept at the official L&I $21.63; the likely in-force large-employer rate on 2026-09-28 is $21.78 (+$0.15).",
+   "research": "west"
+  },
+  {
+   "key": "WA-Bellingham city",
+   "state": "WA",
+   "level": "place",
+   "census_geoid": "5305280",
+   "census_name": "Bellingham city",
+   "schedule": [
+    [
+     "2026-01-01",
+     19.13
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://cob.org/services/business/city-minimum-wage",
+    "https://www.lni.wa.gov/workers-rights/wages/minimum-wage/local-minimum-wage-rates"
+   ],
+   "confirmed": true,
+   "notes": "2027 = WA 2027 state rate + $2.00 once L&I announces it (due by 2026-09-30).",
+   "research": "west"
+  },
+  {
+   "key": "WA-Everett city",
+   "state": "WA",
+   "level": "place",
+   "census_geoid": "5322640",
+   "census_name": "Everett city",
+   "schedule": [
+    [
+     "2026-01-01",
+     20.77
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.lni.wa.gov/workers-rights/wages/minimum-wage/local-minimum-wage-rates",
+    "https://www.everettwa.gov/3287/Minimum-wage",
+    "https://www.everettwa.gov/DocumentCenter/View/44176/2026-Everett-minimum-wage-flyer"
+   ],
+   "confirmed": true,
+   "notes": "Value from WA L&I's official 2026 list; everettwa.gov is Cloudflare-blocked from this network (its 2026 flyer's indexed text gives the same $20.77/$18.77/$19.77).",
+   "research": "west"
+  },
+  {
+   "key": "WA-King County (unincorporated)",
+   "state": "WA",
+   "level": "county_unincorporated",
+   "census_geoid": "53033",
+   "census_name": "King County",
+   "schedule": [
+    [
+     "2026-01-01",
+     20.82
+    ]
+   ],
+   "excluded_places": [
+    "5301290",
+    "5303180",
+    "5304895",
+    "5305210",
+    "5306330",
+    "5307380",
+    "5308850",
+    "5310215",
+    "5313365",
+    "5315290",
+    "5317635",
+    "5319035",
+    "5322045",
+    "5323515",
+    "5332755",
+    "5333805",
+    "5335170",
+    "5335415",
+    "5335940",
+    "5337270",
+    "5343150",
+    "5344725",
+    "5345005",
+    "5346020",
+    "5348645",
+    "5349415",
+    "5349485",
+    "5352495",
+    "5357535",
+    "5357745",
+    "5361115",
+    "5362288",
+    "5363000",
+    "5363960",
+    "5364855",
+    "5365205",
+    "5372625",
+    "5379590",
+    "5380150"
+   ],
+   "sources": [
+    "https://executive.kingcounty.gov/2026/01/30/icymi-higher-pay-takes-effect-with-20-82-minimum-wage-in-unincorporated-king-county/",
+    "https://kingcounty.gov/en/dept/local-services/governance-leadership/local-government-for-unincorporated-king-county/minimum-wage",
+    "https://www.lni.wa.gov/workers-rights/wages/minimum-wage/local-minimum-wage-rates"
+   ],
+   "confirmed": true,
+   "notes": "Applies only outside all 39 incorporated cities (listed in excluded_places; several of those cities have their own ordinances). kingcounty.gov refused connections from this network; the Executive's 2026-01-30 release and L&I agree.",
+   "research": "west"
+  },
+  {
+   "key": "CO-Denver city",
+   "state": "CO",
+   "level": "place",
+   "census_geoid": "0820000",
+   "census_name": "Denver city",
+   "schedule": [
+    [
+     "2026-01-01",
+     19.29
+    ],
+    [
+     "2027-01-01",
+     19.84
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://cdle.colorado.gov/sites/cdle/files/info_%2319_local_min_wages_12.18.25.pdf",
+    "https://cdle.colorado.gov/press-releases/press-release-colorado-minimum-wage-will-increase-to-1571/hour-in-2027",
+    "https://denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Auditors-Office/Denver-Labor/Citywide-Minimum-Wage"
+   ],
+   "confirmed": true,
+   "notes": "City and County of Denver: place 0820000 is coterminous with county 08031 (includes DEN airport). denvergov.org rejects requests from this network; values from CDLE's official INFO #19 and CDLE's 2027 press release, which states Denver's announced 2027 rate of $19.84.",
+   "research": "west"
+  },
+  {
+   "key": "CO-Edgewater city",
+   "state": "CO",
+   "level": "place",
+   "census_geoid": "0823135",
+   "census_name": "Edgewater city",
+   "schedule": [
+    [
+     "2026-01-01",
+     18.17
+    ],
+    [
+     "2027-01-01",
+     19.99
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.edgewaterco.gov/doing-business/minimum-wage",
+    "https://cdle.colorado.gov/sites/cdle/files/info_%2319_local_min_wages_12.18.25.pdf"
+   ],
+   "confirmed": true,
+   "notes": "Council-approved schedule: 2027 $19.99, 2028 $21.99; later years track Denver.",
+   "research": "west"
+  },
+  {
+   "key": "CO-Boulder city",
+   "state": "CO",
+   "level": "place",
+   "census_geoid": "0807850",
+   "census_name": "Boulder city",
+   "schedule": [
+    [
+     "2026-01-01",
+     16.82
+    ],
+    [
+     "2027-01-01",
+     18.17
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://bouldercolorado.gov/local-minimum-wage",
+    "https://cdle.colorado.gov/sites/cdle/files/info_%2319_local_min_wages_12.18.25.pdf"
+   ],
+   "confirmed": true,
+   "notes": "+8%/yr 2025-2027, then CPI.",
+   "research": "west"
+  },
+  {
+   "key": "CO-Boulder County (unincorporated)",
+   "state": "CO",
+   "level": "county_unincorporated",
+   "census_geoid": "08013",
+   "census_name": "Boulder County",
+   "schedule": [
+    [
+     "2026-01-01",
+     16.82
+    ]
+   ],
+   "excluded_places": [
+    "0807850",
+    "0824950",
+    "0839195",
+    "0841835",
+    "0845970",
+    "0846355",
+    "0847070",
+    "0853175",
+    "0875640",
+    "0882735"
+   ],
+   "sources": [
+    "https://bouldercounty.gov/news/new-local-minimum-wage-schedule-for-unincorporated-boulder-county/",
+    "https://assets.bouldercounty.gov/wp-content/uploads/2025/11/Ordinance-2025-1-Amending-Local-Minimum-Wage.pdf",
+    "https://cdle.colorado.gov/sites/cdle/files/info_%2319_local_min_wages_12.18.25.pdf"
+   ],
+   "confirmed": true,
+   "notes": "Ordinance 2025-1 cut the scheduled 2026 rate from $17.99 (shown in CDLE INFO #19 of 2025-06-17) to $16.82 to match the City of Boulder; CPI-indexed from 2027 (county's illustrative 3% path: $17.32). Excludes all 10 incorporated municipalities (CDLE INFO #19 fn.13), matching the TIGERweb overlap list.",
+   "research": "west"
+  },
+  {
+   "key": "NM-Albuquerque city",
+   "state": "NM",
+   "level": "place",
+   "census_geoid": "3502000",
+   "census_name": "Albuquerque city",
+   "schedule": [
+    [
+     "2026-01-01",
+     11.85
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.cabq.gov/legal/documents/2026-adjustment-in-annual-minimum-wage-english-spanish-updated-language-bmr-final.pdf",
+    "https://www.cabq.gov/legal/albuquerque-minimum-wage-information"
+   ],
+   "confirmed": true,
+   "notes": "AT/BELOW STATE: the City's own notice says the NM $12.00 supersedes and is the prevailing wage. The notice is internally inconsistent: its text says $11.85/$10.85 but its table shows $12.00 for both.",
+   "research": "west"
+  },
+  {
+   "key": "NM-Bernalillo County (unincorporated)",
+   "state": "NM",
+   "level": "county_unincorporated",
+   "census_geoid": "35001",
+   "census_name": "Bernalillo County",
+   "schedule": [
+    [
+     "2026-01-01",
+     10.95
+    ]
+   ],
+   "excluded_places": [
+    "3502000",
+    "3522380",
+    "3543930",
+    "3563460",
+    "3577880"
+   ],
+   "sources": [
+    "https://www.bernco.gov/planning/for-business-owners/required-workplace-postings/",
+    "https://www.bernco.gov/planning/wp-content/uploads/sites/58/2026/05/BernCo-MinWageOrdinance-May-21-2026.pdf"
+   ],
+   "confirmed": true,
+   "notes": "AT/BELOW STATE: county page says the NM $12.00 supersedes it. 2026 poster was only posted 2026-05-21.",
+   "research": "west"
+  },
+  {
+   "key": "NM-Santa Fe city",
+   "state": "NM",
+   "level": "place",
+   "census_geoid": "3570500",
+   "census_name": "Santa Fe city",
+   "schedule": [
+    [
+     "2026-03-01",
+     15.4
+    ],
+    [
+     "2027-01-01",
+     17.5
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://santafenm.gov/economic-development/living-wage-in-the-city-of-santa-fe",
+    "https://santafenm.gov/media/files/2026_Living_Wage_Ordinance_-_English_-_WebUse.pdf"
+   ],
+   "confirmed": true,
+   "notes": "Adjusts each March 1 (CPI). 2025 amendment: one-time jump to $17.50 on 2027-01-01, then from 2028-03-01 50% Western CPI + 50% HUD FMR, capped 5%.",
+   "research": "west"
+  },
+  {
+   "key": "NM-Santa Fe County (except Santa Fe, Espanola, Edgewood)",
+   "state": "NM",
+   "level": "county_except",
+   "census_geoid": "35049",
+   "census_name": "Santa Fe County",
+   "schedule": [
+    [
+     "2026-03-01",
+     15.4
+    ]
+   ],
+   "excluded_places": [
+    "3522380",
+    "3525170",
+    "3570500"
+   ],
+   "sources": [
+    "https://www.santafecountynm.gov/livingwage",
+    "https://www.santafecountynm.gov/news/detail/santa-fe-county-announces-2026-living-wage-adjustments"
+   ],
+   "confirmed": true,
+   "notes": "Applies to businesses in Santa Fe County outside the City of Santa Fe, City of Espanola and Town of Edgewood (i.e. the whole unincorporated county). CPI-W West adjustment each March 1; the city's 2027 jump to $17.50 does not apply to the county. Other incorporated places in the county: none (so county_except here equals the unincorporated county).",
+   "research": "west"
+  },
+  {
+   "key": "NM-Las Cruces city",
+   "state": "NM",
+   "level": "place",
+   "census_geoid": "3539380",
+   "census_name": "Las Cruces city",
+   "schedule": [
+    [
+     "2026-01-01",
+     13.01
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://lascruces.gov/las-cruces-minimum-wage-to-increase-to-13-01-an-hour-on-january-1-2026/",
+    "https://web.archive.org/web/20251231004608/https://lascruces.gov/las-cruces-minimum-wage-to-increase-to-13-01-an-hour-on-january-1-2026/",
+    "https://lascruces.gov/wp-content/uploads/2025/09/MinimumWageEng26.pdf"
+   ],
+   "confirmed": true,
+   "notes": "City page is Cloudflare-blocked from this network; read via the Wayback copy of the official 2025-12-30 release. CPI-indexed; city adopts the higher of its formula and the state rate each September.",
+   "research": "west"
+  },
+  {
+   "key": "AZ-Flagstaff city",
+   "state": "AZ",
+   "level": "place",
+   "census_geoid": "0423620",
+   "census_name": "Flagstaff city",
+   "schedule": [
+    [
+     "2026-01-01",
+     18.35
+    ],
+    [
+     "2027-01-01",
+     18.95
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.flagstaff.az.gov/3520/Minimum-Wage",
+    "https://www.flagstaff.az.gov/CivicAlerts.aspx?AID=2331"
+   ],
+   "confirmed": true,
+   "notes": "2027 $18.95 per the City (3.40% COLA, rounded to $0.05). Some press reports say $19.00; the City's figure is used.",
+   "research": "west"
+  },
+  {
+   "key": "AZ-Tucson city",
+   "state": "AZ",
+   "level": "place",
+   "census_geoid": "0477000",
+   "census_name": "Tucson city",
+   "schedule": [
+    [
+     "2026-01-01",
+     15.45
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.tucsonaz.gov/Departments/Business-Services-Department/Tucson-Minimum-Wage-Act"
+   ],
+   "confirmed": true,
+   "notes": "CPI-indexed from 2025 and auto-matches any higher state/federal rate. The City's page does not yet give a 2027 figure (press reports say $16.00; not used).",
+   "research": "west"
+  },
+  {
+   "key": "IL-Chicago",
+   "state": "IL",
+   "level": "place",
+   "census_geoid": "1714000",
+   "census_name": "Chicago city",
+   "schedule": [
+    [
+     "2026-07-01",
+     17.05
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.chicago.gov/city/en/depts/bacp/supp_info/minimumwageinformation.html"
+   ],
+   "confirmed": true,
+   "notes": "Employers with 4+ employees (the only general tier). Tipped $12.96 excluded. Place is 98.9% in Cook County (small DuPage portion at O'Hare); the city ordinance covers the whole city.",
+   "research": "other"
+  },
+  {
+   "key": "IL-Cook County",
+   "state": "IL",
+   "level": "county_except",
+   "census_geoid": "17031",
+   "census_name": "Cook County",
+   "schedule": [
+    [
+     "2026-07-01",
+     15.4
+    ]
+   ],
+   "excluded_places": [
+    "1701010",
+    "1702154",
+    "1703844",
+    "1704013",
+    "1704572",
+    "1704975",
+    "1705248",
+    "1705404",
+    "1706704",
+    "1708225",
+    "1708446",
+    "1708576",
+    "1709447",
+    "1709642",
+    "1709798",
+    "1709980",
+    "1710487",
+    "1710513",
+    "1714000",
+    "1714026",
+    "1714065",
+    "1714351",
+    "1716691",
+    "1717497",
+    "1719083",
+    "1719642",
+    "1720149",
+    "1721696",
+    "1721904",
+    "1723074",
+    "1723256",
+    "1723620",
+    "1723724",
+    "1724634",
+    "1726571",
+    "1726710",
+    "1726935",
+    "1726987",
+    "1727624",
+    "1727702",
+    "1729938",
+    "1730029",
+    "1730328",
+    "1732746",
+    "1733383",
+    "1733435",
+    "1733695",
+    "1734514",
+    "1735086",
+    "1735307",
+    "1735385",
+    "1735411",
+    "1735835",
+    "1735866",
+    "1735879",
+    "1737257",
+    "1737608",
+    "1738830",
+    "1740767",
+    "1740793",
+    "1742028",
+    "1742795",
+    "1743744",
+    "1745421",
+    "1745434",
+    "1747007",
+    "1747540",
+    "1747774",
+    "1748242",
+    "1748554",
+    "1748892",
+    "1750647",
+    "1751089",
+    "1753000",
+    "1753377",
+    "1753481",
+    "1753871",
+    "1754144",
+    "1754638",
+    "1754820",
+    "1755938",
+    "1756627",
+    "1756640",
+    "1757225",
+    "1757381",
+    "1757394",
+    "1757407",
+    "1757732",
+    "1757875",
+    "1761314",
+    "1762016",
+    "1763706",
+    "1764278",
+    "1764304",
+    "1764343",
+    "1764421",
+    "1764616",
+    "1765338",
+    "1765806",
+    "1765819",
+    "1767769",
+    "1768003",
+    "1768081",
+    "1770564",
+    "1770629",
+    "1770850",
+    "1772520",
+    "1772676",
+    "1772923",
+    "1773157",
+    "1773638",
+    "1775185",
+    "1775484",
+    "1780047",
+    "1781087",
+    "1782049",
+    "1783245",
+    "1783518"
+   ],
+   "sources": [
+    "https://www.cookcountyil.gov/service/minimum-wage-ordinance-and-regulations",
+    "https://www.cookcountyil.gov/news/cook-county-issues-notice-minimum-wage-ordinance-5",
+    "https://www.cookcountyil.gov/sites/g/files/ywwepo161/files/documents/2026-07/_Final_Draft_Cook_County_Minimum_Wage_Ordinance_ENG_FAQ_07012026%20.pdf",
+    "https://www.cookcountyil.gov/sites/g/files/ywwepo161/files/documents/2023-08/June%202023%20MWO%20Cook%20County%20Municipalities.pdf"
+   ],
+   "confirmed": true,
+   "notes": "Applies in unincorporated Cook County and in municipalities that have not opted out; employees 18+. Opt-out list = Cook County Dept. of Human Rights & Ethics memo dated 2023-06-27 (117 opted out, 19 following incl. Chicago); the memo says it is 'by no means definitive' and the 2026 FAQ says the list 'changes frequently' -- no newer official list was found. All 136 municipalities that TIGERweb shows overlapping Cook County appear on one of the two lists. Several opted-out places straddle the county line (e.g. Elgin, Bartlett, Hinsdale, Woodridge ~0 km2 in Cook); exclusion only matters for their Cook portion. Official-source inconsistency: the 2023 memo lists Chicago among municipalities that 'follow' the county MWO (noting it has its own), while the 2026 FAQ says the MWO does not apply in Chicago; Chicago is excluded here since its own higher rate governs.",
+   "research": "other"
+  },
+  {
+   "key": "MN-Minneapolis",
+   "state": "MN",
+   "level": "place",
+   "census_geoid": "2743000",
+   "census_name": "Minneapolis city",
+   "schedule": [
+    [
+     "2026-01-01",
+     16.37
+    ],
+    [
+     "2027-01-01",
+     17.02
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://minimumwage.minneapolismn.gov/",
+    "https://www.minneapolismn.gov/news/2025/december/minimum-wage/"
+   ],
+   "confirmed": true,
+   "notes": "Single rate for all employer sizes since 2025 phase-in completed; inflation-indexed each Jan 1 (cap 2.5%).",
+   "research": "other"
+  },
+  {
+   "key": "MN-Saint Paul",
+   "state": "MN",
+   "level": "place",
+   "census_geoid": "2758000",
+   "census_name": "St. Paul city",
+   "schedule": [
+    [
+     "2026-01-01",
+     16.37
+    ],
+    [
+     "2027-01-01",
+     17.02
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.stpaul.gov/departments/human-rights-equal-economic-opportunity/labor-standards-enforcement-and-education/minimum-wage",
+    "https://www.stpaul.gov/sites/default/files/2026-08/MWChartBlue_September2026.png"
+   ],
+   "confirmed": true,
+   "notes": "Largest tier = macro (10,001+) and large (101-10,000): $16.37 since 2026-01-01. Small (6-100) $16.37 since 2026-07-01, $17.02 on 2027-07-01; micro (<=5) $14.25, $15.00 on 2027-07-01.",
+   "research": "other"
+  },
+  {
+   "key": "MD-Montgomery County",
+   "state": "MD",
+   "level": "county_all",
+   "census_geoid": "24031",
+   "census_name": "Montgomery County",
+   "schedule": [
+    [
+     "2026-07-01",
+     18.0
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.montgomerycountymd.gov/office-human-rights/minimum-wage-increase",
+    "https://www.labor.maryland.gov/labor/wages/wagehrfacts.shtml"
+   ],
+   "confirmed": true,
+   "notes": "Large employers (51+). Mid-size (11-50, and 11+ 501(c)(3)/Medicaid home care) $16.50; small (<=10) $15.95. Official pages describe county-wide application (County Code Ch. 27); no municipal carve-out found, but applicability inside incorporated municipalities (Rockville, Gaithersburg, Takoma Park, etc.) was not confirmed from an official statement.",
+   "research": "other"
+  },
+  {
+   "key": "MD-Howard County",
+   "state": "MD",
+   "level": "county_all",
+   "census_geoid": "24027",
+   "census_name": "Howard County",
+   "schedule": [
+    [
+     "2025-01-01",
+     16.0
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.howardcountymd.gov/finance/minimum-wage",
+    "https://www.labor.maryland.gov/labor/wages/wagehrfacts.shtml"
+   ],
+   "confirmed": true,
+   "notes": "CB 82-2021. Employers of 15+: $16.00 since 2025-01-01; smaller employers reached $16.00 on 2026-07-01, so all sizes are $16.00 on the reference date (MD Labor: 'all employers (regardless of size) ... $16.00'). Howard County has no incorporated municipalities.",
+   "research": "other"
+  },
+  {
+   "key": "MD-Prince George's County",
+   "state": "MD",
+   "level": "county_all",
+   "census_geoid": "24033",
+   "census_name": "Prince George's County",
+   "schedule": [
+    [
+     "2026-01-01",
+     15.3
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.labor.maryland.gov/labor/wages/wagehrfacts.shtml",
+    "https://mgaleg.maryland.gov/pubs/LegisLegal/County-Legislation/2025-Prince-Georges-County-CB-088-2024.pdf"
+   ],
+   "confirmed": true,
+   "notes": "All employers regardless of size (MD Labor). Effective date inferred from CB-088-2024 (indexing applies to the 12-month period beginning 2026-01-01); MD Labor phrases it 'As of July 1, 2026'. The Berkeley inventory still calls PG's rate 'surpassed' by the state; that is stale since indexing took it to $15.30. Applicability inside the county's municipalities not separately confirmed.",
+   "research": "other"
+  },
+  {
+   "key": "ME-Portland",
+   "state": "ME",
+   "level": "place",
+   "census_geoid": "2360545",
+   "census_name": "Portland city",
+   "schedule": [
+    [
+     "2026-01-01",
+     16.75
+    ],
+    [
+     "2027-01-01",
+     17.75
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://www.portlandmaine.gov/minimum-wage",
+    "https://content.civicplus.com/api/assets/me-portland/3899b6d8-7441-4566-853b-0491ef6bc426?cache=1800"
+   ],
+   "confirmed": true,
+   "notes": "Service (tipped) employees $8.38 excluded. City employees reached $16.75 on 2026-07-01.",
+   "research": "other"
+  },
+  {
+   "key": "ME-Rockland",
+   "state": "ME",
+   "level": "place",
+   "census_geoid": "2363590",
+   "census_name": "Rockland city",
+   "schedule": [
+    [
+     "2026-01-01",
+     16.0
+    ]
+   ],
+   "excluded_places": [],
+   "sources": [
+    "https://rocklandmaine.gov/DocumentCenter/View/2670/2026-Minimum-Wage-Notice---Rockland?bidId=",
+    "https://www.rocklandmaine.gov/CivicAlerts.aspx?AID=115"
+   ],
+   "confirmed": true,
+   "notes": "Notice posted 2025-10-29. Tipped direct wage $8.00 excluded.",
+   "research": "other"
+  }
+ ],
+ "pending_localities": [
+  {
+   "key": "NE-Omaha",
+   "census_geoid": "3137000",
+   "notes": "Ordinance 44716 (passed 2026-07-14, signed 2026-07-21) sets $15 for all ages and CPI indexing; takes effect 2026-10-01, i.e. AFTER the reference date. On 2026-09-28 Douglas County District Court (State v. City of Omaha) enjoined the all-ages/youth part but let the CPI indexing proceed for now. Adult general rate on 2026-09-28 = state $15.00 (rate field). Official city and AG pages returned 403 / did not resolve; details from Nebraska Public Media, Nebraska Examiner, WOWT (news, not official).",
+   "sources": [
+    "https://cityclerk.cityofomaha.org/public-notices/",
+    "https://ago.nebraska.gov/sites/default/files/doc/2026.08.18%20-%20Complaint.pdf"
+   ]
+  },
+  {
+   "key": "NE-Lincoln",
+   "census_geoid": "3128000",
+   "notes": "Ordinance (passed June 2026: $15 for all ages + CPI indexing) was blocked by a Lancaster County District Court temporary injunction on 2026-07-17, before its 2026-07-18 effective date; still enjoined per 2026-09-25/28 reports. Rate field = state $15.00. AG page did not resolve from this environment.",
+   "sources": [
+    "https://ago.nebraska.gov/lancaster-county-district-court-prohibits-city-lincoln-enforcing-unconstitutional-minimum-wage"
+   ]
+  }
+ ]
+}

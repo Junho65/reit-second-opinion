@@ -1,0 +1,8 @@
+# Versions the value model's numbers were produced with (milleans venv, 2026-11-03). Pandas 3 changes the default
+# string dtype and copy semantics, and the model leans on both, so do not move these without rerunning
+# tests/test_model_reproduction.py.
+numpy==2.2.6
+pandas==2.2.2
+scipy==1.13.1
+shapely==2.1.2
+pyarrow==24.0.0
