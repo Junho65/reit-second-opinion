@@ -28,7 +28,9 @@ services:
       - neo4jdata:/data
 
   backend:
-    build: ./backend
+    build:
+      context: ./backend
+      target: api
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-reit}:${POSTGRES_PASSWORD:-reit_dev_password}@postgres:5432/${POSTGRES_DB:-reit}
       NEO4J_URI: bolt://neo4j:7687
@@ -36,6 +38,22 @@ services:
       NEO4J_PASSWORD: ${NEO4J_PASSWORD:-reit_dev_password}
     ports:
       - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # 번들로 편입 자산의 추정 가치를 계산한다(필요할 때만):
+  #   BUNDLE=kr-2026-11-05.json docker compose run --rm valuation-batch
+  valuation-batch:
+    profiles: ["batch"]
+    build:
+      context: ./backend
+      target: batch
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-reit}:${POSTGRES_PASSWORD:-reit_dev_password}@postgres:5432/${POSTGRES_DB:-reit}
+    volumes:
+      - ./backend/artifacts:/srv/artifacts:ro
+    command: ["--bundle", "/srv/artifacts/${BUNDLE:-bundle.json}"]
     depends_on:
       postgres:
         condition: service_healthy

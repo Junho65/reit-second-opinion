@@ -23,7 +23,8 @@ from app.model import bundle as model_bundle
 from app.model import builders_model as bm
 from app.model.bundle import Bundle
 from app.models import Asset, Reit, Sample, ValuationCache
-from app.valuation import compute_valuations, latest_valuations, sample_frame
+from app.valuation import latest_valuations
+from app.valuation_batch import compute_valuations, sample_frame
 
 FIXTURES = Path(__file__).parent / "fixtures" / "hanwha_loo"
 SOURCE_ID = 624

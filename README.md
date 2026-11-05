@@ -57,11 +57,12 @@ python backend/tools/train_bundle.py --out backend/artifacts/kr-2026-11-05.json 
 
 # 2) 번들로 asset.sample_id가 연결된 자산의 추정 가치를 계산해 valuation_cache에 넣는다
 cd backend
-.venv/Scripts/python -m app.valuation --bundle artifacts/kr-2026-11-05.json
+.venv/Scripts/python -m app.valuation_batch --bundle artifacts/kr-2026-11-05.json
 ```
 
 - 번들(`artifacts/`는 git에 올리지 않음)은 학습된 spec, 5겹 교차검증 오차(추정 범위와 편입가의 위치를 만든다), 모든 국내 행의 철도 접근도를 담는다. 철도 접근도는 학습 때의 감쇠 모수에 묶여 있어서 AWS에서는 다시 계산하지 않고 번들에서 읽는다
 - 번들이 학습에서 뺀 자산만 추정한다(학습에 들어간 행을 추정하면 표본 안 값이라 검증이 되지 않는다). 학습 표본과 연결되지 않은 자산은 특성 자료가 없어 건너뛴다
+- 컨테이너: `backend/Dockerfile`은 두 이미지다. `api`(310MB, 요청을 받는 서버, numpy와 pandas 없음)와 `batch`(931MB, 번들로 계산). `docker compose up -d backend`로 API를, `BUNDLE=kr-2026-11-05.json docker compose --profile batch run --rm valuation-batch`로 계산을 돌린다(번들은 `backend/artifacts/`에 둔다). 리눅스 컨테이너에서 계산해도 한화빌딩 추정이 Windows와 같은 값(663,836,101,904.64원)으로 나온다
 - API: `GET /valuation`(리츠 이름으로 거르려면 `?reit=한화리츠`), `GET /valuation/{asset_id}`. 추정, 범위(추정 x exp(±FSD)), 편입가, 편입가의 위치, 범위 밖이면 "추가 확인 필요"
 
 프런트엔드:
@@ -78,5 +79,5 @@ npm run dev
 - DB 스키마: 7개 테이블(reit, disclosure, sample, asset, debt, valuation_cache, refi_cache) 마이그레이션 `0001`. Postgres 16 + pgvector에 적용하고 마이그레이션 테스트 통과(로컬 Postgres는 호스트 포트 5433)
 - 데이터 적재: 표본 729행(국내 473, 미국 256), 차입 357건(2026-10-29에는 361건이었고 그 뒤 milleans의 차입 자료가 갱신됨), 리츠 23곳을 개발 DB에 적재. 원본에 통화가 빈 국내 8건은 KRW로 채워 넣는다
 - 가치 모델: milleans의 builder's model을 `backend/app/model/`로 복사(Django 없이 import). 한화빌딩 제외 재학습 추정 6,638억 원(663,836,101,904.6378원)을 milleans와 같게 재현하고 테스트로 고정. 한국 행의 학습(`fit`)은 철도 데이터가 있는 곳에서만 되고, 이 복사본은 학습된 spec으로 추정만 한다. 수치를 낸 환경과 같은 numpy, pandas, scipy 버전으로 고정(`requirements-model.txt`)
-- 편입가 검증: 번들(`tools/train_bundle.py`) -> `python -m app.valuation` -> valuation_cache -> `GET /valuation` -> 프런트엔드 카드(추정 범위 막대 위에 추정, 감정가, 편입가). 편입 자산 목록(asset)을 공시에서 채우는 일은 아직 없다
+- 편입가 검증: 번들(`tools/train_bundle.py`) -> `python -m app.valuation_batch` -> valuation_cache -> `GET /valuation` -> 프런트엔드 카드(추정 범위 막대 위에 추정, 감정가, 편입가). 편입 자산 목록(asset)을 공시에서 채우는 일은 아직 없다
 - 수집 에이전트, 지분 그래프, 차환 후 배당 API: 아직 없음
