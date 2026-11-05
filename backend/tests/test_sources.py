@@ -155,6 +155,25 @@ def test_corp_codes_reports_a_bad_key_instead_of_a_zip_error():
         opendart.corp_codes(key="K", fetcher=responder(b'{"status":"010"}'))
 
 
+def zipped_xml(body: bytes) -> bytes:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("20200101000001.xml", body)
+    return buffer.getvalue()
+
+
+XML_HEAD = '<?xml version="1.0" encoding="utf-8"?><DOCUMENT><BODY>'
+
+
+def test_document_lines_reads_utf8_and_cp949_filings():
+    # 2021년 이전 공시 일부는 머리에는 utf-8이라 적혀 있어도 본문 바이트는 cp949다.
+    xml = XML_HEAD + "<P>이지스200호를 87.7% 보유</P><TABLE><TR><TD>가</TD><TD>38.34</TD></TR></TABLE></BODY></DOCUMENT>"
+    for encoding in ("utf-8", "cp949"):
+        lines = opendart.document_lines("20200101000001", key="K", fetcher=responder(zipped_xml(xml.encode(encoding))))
+        assert "이지스200호를 87.7% 보유" in lines
+        assert "가 | 38.34 |" in lines
+
+
 def alot(se, kind, value, day):
     return {"se": se, "stock_knd": kind, "thstrm": value, "stlm_dt": day}
 

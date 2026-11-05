@@ -1,6 +1,6 @@
 """DB 테이블 정의. 기획서 [표 4]의 PostgreSQL(저장, 캐시) 행에 대응한다.
 
-- reit, disclosure, asset, debt, sample: 수집해 저장하는 원자료
+- reit, disclosure, asset, debt, sample, ownership_entity, ownership_edge: 수집해 저장하는 원자료
 - valuation_cache, refi_cache: 오프라인에서 미리 계산한 결과. API는 이 표만 읽는다
 - 금액 단위: sample.price, asset의 가격은 각 행의 currency 기준 원 단위(원, 달러 등),
   debt.amount_million_krw는 원화 환산 백만 원
@@ -295,4 +295,63 @@ class DebtExtraction(Base):
     error: Mapped[str | None] = mapped_column(Text)
     review_note: Mapped[str | None] = mapped_column(Text)
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = _created_at()
+
+
+class OwnershipEntity(Base):
+    """지분 그래프의 점: 상장 리츠, 주주, 자리츠, 펀드, 해외 법인, 자산. Neo4j 그래프는 이 표와 ownership_edge에서 다시 만든다."""
+
+    __tablename__ = "ownership_entity"
+    __table_args__ = (
+        CheckConstraint("kind IN ('reit', 'holder', 'subsidiary', 'fund', 'company', 'asset')", name="kind"),
+        CheckConstraint("origin IN ('dart', 'curated')", name="origin"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    # 상장 리츠는 "reit:<고유번호>", 나머지는 "name:<띄어쓰기와 (주)를 뺀 이름>"이라 서로 다른 리츠의 공시에 나온 같은 회사가 한 점으로 합쳐진다.
+    key: Mapped[str] = mapped_column(String(160), unique=True)
+    name: Mapped[str] = mapped_column(Text)  # 공시에 적힌 이름
+    label: Mapped[str | None] = mapped_column(Text)  # 그림에 쓸 짧은 이름
+    kind: Mapped[str] = mapped_column(String(12))
+    reit_id: Mapped[int | None] = mapped_column(ForeignKey("reit.id"), unique=True)  # 이 점이 상장 리츠 자신이면 그 리츠
+    # 이 점의 차입을 찾을 리츠(debt.matched_assets가 debt_match와 겹치는 비연결 look-through 차입을 이 점의 차입으로 본다).
+    debt_reit_id: Mapped[int | None] = mapped_column(ForeignKey("reit.id"))
+    debt_match: Mapped[list[str]] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))
+    # 공시의 요약재무정보. 원 단위, 천원 표를 곱해 옮긴다.
+    total_assets_krw: Mapped[int | None] = mapped_column(BigInteger)
+    liabilities_krw: Mapped[int | None] = mapped_column(BigInteger)
+    financials_as_of: Mapped[date | None] = mapped_column(Date)
+    financials_evidence: Mapped[str | None] = mapped_column(Text)
+    rcept_no: Mapped[str | None] = mapped_column(String(14))  # 이 점을 설명하는 공시
+    note: Mapped[str | None] = mapped_column(Text)
+    origin: Mapped[str] = mapped_column(String(10))
+    created_at: Mapped[datetime] = _created_at()
+
+
+class OwnershipEdge(Base):
+    """owner가 owned의 지분을 share만큼 가진다. share는 비율(0.4625 = 46.25%)이고 기준(basis)은 아래와 같다.
+
+    shares: 발행주식 수 기준(OpenDART 최대주주, 타법인 출자 현황). units: 펀드 전체 좌수 기준(사업보고서 주석과 같은 기준).
+    종류가 다른 좌수(제1종, 제3종 등)는 권리가 달라 좌수 비율이 경제적 지분과 같지 않을 수 있다. asset: 펀드가 자산을 통째로 가진 연결(100%).
+    """
+
+    __tablename__ = "ownership_edge"
+    __table_args__ = (
+        UniqueConstraint("owner_id", "owned_id"),
+        CheckConstraint("share > 0 AND share <= 1", name="share"),
+        CheckConstraint("owner_id <> owned_id", name="not_self"),
+        CheckConstraint("basis IN ('shares', 'units', 'asset')", name="basis"),
+        CheckConstraint("origin IN ('dart', 'curated')", name="origin"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("ownership_entity.id", ondelete="CASCADE"), index=True)
+    owned_id: Mapped[int] = mapped_column(ForeignKey("ownership_entity.id", ondelete="CASCADE"), index=True)
+    share: Mapped[Decimal] = mapped_column(Numeric(9, 6))
+    basis: Mapped[str] = mapped_column(String(8))
+    as_of: Mapped[date | None] = mapped_column(Date)
+    origin: Mapped[str] = mapped_column(String(10))  # dart: OpenDART 표를 그대로 옮김. curated: 사람이 공시 원문에서 확인해 적음(덮어쓰지 않는다)
+    rcept_no: Mapped[str | None] = mapped_column(String(14))
+    evidence: Mapped[str | None] = mapped_column(Text)  # 원문에서 가져온 근거 줄(여러 줄이면 줄바꿈으로 구분)
+    note: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = _created_at()

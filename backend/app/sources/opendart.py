@@ -158,13 +158,18 @@ def document_lines(rcept_no: str, *, key: str | None = None, fetcher: Fetch = fe
     raw = fetcher(f"{BASE}/document.xml", {"crtfc_key": key or get_key("OPENDART_API_KEY"), "rcept_no": rcept_no})
     try:
         archive = zipfile.ZipFile(io.BytesIO(raw))
-        xml = archive.read(archive.namelist()[0]).decode("utf-8", "ignore")
+        body = archive.read(archive.namelist()[0])
     except (zipfile.BadZipFile, IndexError):
         try:
             message = json.loads(raw).get("message", "")
         except ValueError:
             message = ""
         raise SourceError(f"OpenDART 원문을 받지 못했다 {message}".strip()) from None
+    try:
+        xml = body.decode("utf-8")
+    except UnicodeDecodeError:
+        # 2021년 이전 공시 일부는 머리에 utf-8이라 적혀 있어도 실제로는 cp949다. utf-8로 읽으면 한글이 모두 깨진다.
+        xml = body.decode("cp949", "ignore")
     xml = re.sub(r"</(TD|TH|TE|TU)>", " | ", xml)
     xml = re.sub(r"</(TR|P|TITLE|SECTION-\d)>", "\n", xml)
     text = html.unescape(re.sub(r"<[^>]+>", "", xml))

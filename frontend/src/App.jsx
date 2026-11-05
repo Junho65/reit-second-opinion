@@ -1,6 +1,9 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import Refinancing from './Refinancing.jsx'
 import Valuation from './Valuation.jsx'
+
+// 그래프 라이브러리(Cytoscape)가 커서 화면을 열 때 바로 받지 않고, 이 구역이 필요할 때 나누어 받는다.
+const Ownership = lazy(() => import('./Ownership.jsx'))
 
 export default function App() {
   const [status, setStatus] = useState('확인 중')
@@ -18,6 +21,9 @@ export default function App() {
       <p>API 상태: {status}</p>
       <Valuation />
       <Refinancing />
+      <Suspense fallback={<p>불러오는 중</p>}>
+        <Ownership />
+      </Suspense>
     </main>
   )
 }

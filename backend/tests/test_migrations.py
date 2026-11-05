@@ -20,6 +20,8 @@ EXPECTED_TABLES = {
     "benchmark_rate",
     "reit_market",
     "debt_extraction",
+    "ownership_entity",
+    "ownership_edge",
 }
 
 
