@@ -1,4 +1,5 @@
 -r requirements.txt
 -r requirements-data.txt
+-r requirements-extract.txt
 pytest==9.2.0
 httpx==0.28.1

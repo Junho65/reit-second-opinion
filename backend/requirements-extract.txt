@@ -1,0 +1,2 @@
+# 차입 조건 추출(python -m app.extraction)에만 필요하다. API 이미지에는 넣지 않는다.
+anthropic>=2,<3

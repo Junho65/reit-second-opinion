@@ -264,3 +264,28 @@ class RefiCache(Base):
     # 계산에 쓴 기준금리와 차입 목록. 화면에서 "이 가정으로 계산했다"를 보여 주는 근거다.
     assumptions: Mapped[dict[str, Any]] = mapped_column(JSONB)
     computed_at: Mapped[datetime] = _created_at()
+
+
+class DebtExtraction(Base):
+    """자금차입 공시 1건에서 LLM이 읽어 낸 차입 조건(금리, 차입기관 등)과 그 검증 결과. 사람이 확인하기 전에는 debt에 쓰지 않는다."""
+
+    __tablename__ = "debt_extraction"
+    __table_args__ = (
+        UniqueConstraint("disclosure_id"),
+        CheckConstraint("status IN ('pending', 'approved', 'rejected', 'failed')", name="status"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    disclosure_id: Mapped[int] = mapped_column(ForeignKey("disclosure.id", ondelete="CASCADE"))
+    reit_id: Mapped[int] = mapped_column(ForeignKey("reit.id", ondelete="CASCADE"), index=True)
+    status: Mapped[str] = mapped_column(String(10), server_default=text("'pending'"))
+    model: Mapped[str] = mapped_column(String(60))
+    prompt_version: Mapped[str] = mapped_column(String(20))
+    source_text: Mapped[str] = mapped_column(Text)  # 모델에 준 공시 원문. 근거 문장을 이 글에서 찾는다
+    result: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))  # 읽어 낸 차입(들)과 근거 문장
+    checks: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))  # 근거 문장이 원문에 있는지, 숫자가 맞는지
+    usage: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))  # 토큰 사용량
+    error: Mapped[str | None] = mapped_column(Text)
+    review_note: Mapped[str | None] = mapped_column(Text)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = _created_at()

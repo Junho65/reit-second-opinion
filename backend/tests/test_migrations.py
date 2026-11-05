@@ -19,6 +19,7 @@ EXPECTED_TABLES = {
     "refi_cache",
     "benchmark_rate",
     "reit_market",
+    "debt_extraction",
 }
 
 
