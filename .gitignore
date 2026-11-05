@@ -12,6 +12,8 @@ data/
 artifacts/
 # 단, 가치 모델이 읽는 참조 데이터(backend/app/model/data)는 코드와 함께 올린다
 !backend/app/model/data/
+# 지분 그래프에서 공시로 확인해 손으로 적은 구조(근거 구절 포함)도 코드와 함께 올린다
+!backend/app/ownership/data/
 
 # 운영 설정과 DB 백업
 .env.*

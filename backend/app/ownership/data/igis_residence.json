@@ -1,0 +1,239 @@
+{
+  "reit": "이지스레지던스리츠",
+  "note": "사람이 공시 원문에서 확인해 옮긴 구조다. 근거 줄(evidence)은 `python -m app.ownership verify`가 공시 원문에서 다시 찾아 대조한다. 지분율은 사업보고서와 같은 기준(펀드 전체 좌수 기준)이며, 종류가 다른 좌수는 권리가 달라 경제적 지분과 같지 않을 수 있다.",
+  "sources": {
+    "annual": {"rcept_no": "20260911000326", "title": "사업보고서(정정) 2026.06 결산"},
+    "prospectus": {"rcept_no": "20200703000618", "title": "투자설명서(기재정정) 2020.07"},
+    "acquisition": {"rcept_no": "20211129001203", "title": "주요사항보고서(유형자산양수결정) 2021.11"}
+  },
+  "entities": [
+    {
+      "id": "sub",
+      "name": "주식회사 이지스글로벌레지던스위탁관리부동산투자회사",
+      "label": "자리츠(이지스글로벌레지던스)",
+      "kind": "subsidiary",
+      "source": "annual",
+      "financials": {
+        "as_of": "2026-06-30",
+        "total_assets_thousand_krw": 191561900,
+        "liabilities_thousand_krw": 50483020,
+        "evidence": "(주)이지스글로벌레지던스위탁관리부동산투자회사|191,561,900|50,483,020"
+      }
+    },
+    {
+      "id": "f151",
+      "name": "이지스제151호전문투자형사모부동산투자유한회사",
+      "label": "이지스 151호",
+      "kind": "fund",
+      "source": "annual",
+      "debt_match": ["이지스151호 제1종", "이지스151호 제3종", "이지스166호 제에이종"],
+      "financials": {
+        "as_of": "2026-06-30",
+        "total_assets_thousand_krw": 1800555990,
+        "liabilities_thousand_krw": 832472804,
+        "evidence": "이지스151호 (주1)|1,800,555,990|832,472,804"
+      }
+    },
+    {
+      "id": "f166",
+      "name": "이지스임대주택일반사모부동산투자신탁166호(재간접형)",
+      "label": "이지스 166호(재간접)",
+      "kind": "fund",
+      "source": "annual",
+      "financials": {
+        "as_of": "2026-06-30",
+        "total_assets_thousand_krw": 17110904,
+        "liabilities_thousand_krw": 293,
+        "evidence": "이지스166호 (주1)|17,110,904|293"
+      }
+    },
+    {
+      "id": "f200",
+      "name": "이지스제200호일반사모부동산투자유한회사",
+      "label": "이지스 200호",
+      "kind": "fund",
+      "source": "annual",
+      "debt_match": ["이지스200호 제2종", "이지스411호"],
+      "financials": {
+        "as_of": "2026-06-30",
+        "total_assets_thousand_krw": 204570630,
+        "liabilities_thousand_krw": 119728624,
+        "evidence": "이지스200호 (주1)|204,570,630|119,728,624"
+      }
+    },
+    {
+      "id": "f411",
+      "name": "이지스일반사모부동산투자신탁제411호(재간접형)",
+      "label": "이지스 411호(재간접)",
+      "kind": "fund",
+      "source": "annual",
+      "financials": {
+        "as_of": "2026-06-30",
+        "total_assets_thousand_krw": 72639391,
+        "liabilities_thousand_krw": 48075,
+        "evidence": "이지스411호 (주1)|72,639,391|48,075"
+      }
+    },
+    {
+      "id": "f97",
+      "name": "이지스일반사모부동산투자신탁97호",
+      "label": "이지스 97호",
+      "kind": "fund",
+      "source": "annual",
+      "financials": {
+        "as_of": "2026-06-30",
+        "total_assets_thousand_krw": 472474069,
+        "liabilities_thousand_krw": 219828775,
+        "evidence": "이지스97호 (주1)|472,474,069|219,828,775"
+      }
+    },
+    {
+      "id": "f25",
+      "name": "이지스일반사모부동산투자신탁25호",
+      "label": "이지스 25호",
+      "kind": "fund",
+      "source": "annual",
+      "financials": {
+        "as_of": "2026-06-30",
+        "total_assets_thousand_krw": 688284514,
+        "liabilities_thousand_krw": 429981331,
+        "evidence": "이지스25호 (주1)|688,284,514|429,981,331"
+      }
+    },
+    {
+      "id": "f427",
+      "name": "이지스글로벌일반사모부동산투자신탁427호",
+      "label": "이지스 427호",
+      "kind": "fund",
+      "source": "annual",
+      "financials": {
+        "as_of": "2026-06-30",
+        "total_assets_thousand_krw": 72792032,
+        "liabilities_thousand_krw": 7321710,
+        "evidence": "이지스427호(주1)|72,792,032|7,321,710"
+      }
+    },
+    {
+      "id": "f458",
+      "name": "이지스USCore일반사모부동산투자신탁458호",
+      "label": "이지스 458호",
+      "kind": "fund",
+      "source": "annual",
+      "financials": {
+        "as_of": "2026-06-30",
+        "total_assets_thousand_krw": 80604297,
+        "liabilities_thousand_krw": 171491,
+        "evidence": "이지스458호(주1)|80,604,297|171,491"
+      }
+    },
+    {
+      "id": "f580",
+      "name": "이지스글로벌부동산일반사모투자회사580호",
+      "label": "이지스 580호",
+      "kind": "fund",
+      "source": "annual",
+      "financials": {
+        "as_of": "2026-06-30",
+        "total_assets_thousand_krw": 43689969,
+        "liabilities_thousand_krw": 36097,
+        "evidence": "이지스 580호(주2)|43,689,969|36,097"
+      }
+    },
+    {
+      "id": "a151",
+      "name": "더샵 부평센트럴시티",
+      "label": "더샵 부평센트럴시티(인천)",
+      "kind": "asset",
+      "source": "annual"
+    },
+    {
+      "id": "a200",
+      "name": "디어스 판교",
+      "label": "디어스 판교(성남)",
+      "kind": "asset",
+      "source": "annual"
+    },
+    {
+      "id": "a427",
+      "name": "Spring Creek Towers",
+      "label": "Spring Creek Towers(뉴욕)",
+      "kind": "asset",
+      "source": "annual",
+      "debt_match": ["이지스427호"],
+      "note": "차입은 펀드가 지분을 가진 해외 법인의 것이라 펀드의 부채총계에는 잡히지 않고, 공시의 비연결 look-through 차입으로만 나온다."
+    },
+    {
+      "id": "a458",
+      "name": "Illini Tower",
+      "label": "Illini Tower(일리노이)",
+      "kind": "asset",
+      "source": "annual",
+      "debt_match": ["이지스458호"],
+      "note": "차입은 펀드가 지분을 가진 해외 법인의 것이라 펀드의 부채총계에는 잡히지 않고, 공시의 비연결 look-through 차입으로만 나온다."
+    },
+    {
+      "id": "a580",
+      "name": "Chauncey Square",
+      "label": "Chauncey Square(인디애나)",
+      "kind": "asset",
+      "source": "annual"
+    },
+    {
+      "id": "a97",
+      "name": "태평로빌딩",
+      "label": "태평로빌딩(서울)",
+      "kind": "asset",
+      "source": "annual"
+    },
+    {
+      "id": "a25",
+      "name": "트윈트리 타워",
+      "label": "트윈트리타워(서울)",
+      "kind": "asset",
+      "source": "annual"
+    }
+  ],
+  "edges": [
+    {"owner": "@reit", "owned": "f151", "share_pct": [38.34, 7.91], "basis": "units", "as_of": "2026-06-30", "source": "annual",
+     "evidence": ["이지스151호 제1종 (주1)|대한민국|38.34|63백만좌", "이지스151호 제3종 (주1)|대한민국|7.91|13백만좌"],
+     "note": "제1종 38.34% + 제3종 7.91%"},
+    {"owner": "@reit", "owned": "f166", "share_pct": 41.18, "basis": "units", "as_of": "2026-06-30", "source": "annual",
+     "evidence": ["이지스166호 제에이종 (주1)|대한민국|41.18|7,000백만좌"]},
+    {"owner": "f166", "owned": "f151", "share_pct": 10.35, "basis": "units", "as_of": "2020-07-03", "source": "prospectus",
+     "evidence": ["이지스166호는 이지스151호의 제1종 지분증권을 투자대상자산으로 하는 재간접형 펀드임", "투자신탁재산 원본액은 170억원임"],
+     "note": "166호가 가진 151호 제1종 17백만좌(원본 170억 원 전액) ÷ 151호 전체 약 164.3백만좌(제1종 63백만좌 ÷ 38.34%). 투자설명서 기준이라 지금은 달라졌을 수 있다."},
+    {"owner": "@reit", "owned": "f200", "share_pct": 1.53, "basis": "units", "as_of": "2026-06-30", "source": "annual",
+     "evidence": ["이지스200호 제2종|대한민국|1.53|623천좌"]},
+    {"owner": "@reit", "owned": "f411", "share_pct": 99.20, "basis": "units", "as_of": "2026-06-30", "source": "annual",
+     "evidence": ["이지스411호|대한민국|99.20|37,040백만좌"]},
+    {"owner": "f411", "owned": "f200", "share_pct": 87.7, "basis": "units", "as_of": "2021-11-29", "source": "acquisition",
+     "evidence": ["가 발행한 지분증권의 약 87.7%를 투자하고 있는 이지스411호 수익증권"],
+     "note": "주요사항보고서(2021.11) 기준이라 지금은 달라졌을 수 있다."},
+    {"owner": "@reit", "owned": "sub", "share_pct": 100, "basis": "shares", "as_of": "2026-06-30", "source": "annual",
+     "evidence": ["(주)이지스글로벌레지던스위탁관리부동산투자회사 지분 취득(3억원, 지분율 100%)"]},
+    {"owner": "sub", "owned": "f427", "share_pct": 99.98, "basis": "units", "as_of": "2026-06-30", "source": "annual",
+     "evidence": ["이지스427호 (주2)|대한민국|99.98|42,157백만좌"]},
+    {"owner": "sub", "owned": "f458", "share_pct": 99.98, "basis": "units", "as_of": "2026-06-30", "source": "annual",
+     "evidence": ["이지스458호 (주2)|대한민국|99.98|69,697백만좌"]},
+    {"owner": "sub", "owned": "f580", "share_pct": 99.90, "basis": "units", "as_of": "2026-06-30", "source": "annual",
+     "evidence": ["이지스580호|대한민국|99.90|44백만좌"]},
+    {"owner": "@reit", "owned": "f97", "share_pct": 0.04, "basis": "units", "as_of": "2026-06-30", "source": "annual",
+     "evidence": ["이지스97호 C2 제3종|대한민국|0.04|74백만좌"]},
+    {"owner": "@reit", "owned": "f25", "share_pct": 0.27, "basis": "units", "as_of": "2026-06-30", "source": "annual",
+     "evidence": ["이지스25호 제2종|대한민국|0.27|500백만좌"]},
+    {"owner": "f151", "owned": "a151", "share_pct": 100, "basis": "asset", "as_of": "2026-06-30", "source": "annual",
+     "evidence": ["이지스제151호전문투자형사모부동산투자유한회사 제1종 지분증권|630억원|더샵 부평센트럴시티"]},
+    {"owner": "f200", "owned": "a200", "share_pct": 100, "basis": "asset", "as_of": "2026-06-30", "source": "annual",
+     "evidence": ["이지스제200호일반사모부동산투자유한회사 제2종 지분증권|5억원|디어스 판교"]},
+    {"owner": "f427", "owned": "a427", "share_pct": 100, "basis": "asset", "as_of": "2026-06-30", "source": "annual",
+     "evidence": ["427호수익증권(Spring Creek Towers)"]},
+    {"owner": "f458", "owned": "a458", "share_pct": 100, "basis": "asset", "as_of": "2026-06-30", "source": "annual",
+     "evidence": ["458호수익증권(Illini Tower)"]},
+    {"owner": "f580", "owned": "a580", "share_pct": 100, "basis": "asset", "as_of": "2026-06-30", "source": "annual",
+     "evidence": ["580호지분증권(Chauncey Square)"]},
+    {"owner": "f97", "owned": "a97", "share_pct": 100, "basis": "asset", "as_of": "2026-06-30", "source": "annual",
+     "evidence": ["이지스일반사모부동산투자신탁97호 C2(제3종) 수익증권|1억원|태평로빌딩"]},
+    {"owner": "f25", "owned": "a25", "share_pct": 100, "basis": "asset", "as_of": "2026-06-30", "source": "annual",
+     "evidence": ["이지스일반사모부동산투자신탁25호 제2종 수익증권|5억원|트윈트리 타워"]}
+  ]
+}
