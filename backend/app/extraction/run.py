@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 from app.extraction.backends import DEFAULT_CLI_MODEL, Fatal, Transient, make_backend
 from app.extraction.checks import verify
 from app.extraction.prompt import PROMPT_VERSION, SYSTEM, user_message
+from app.extraction.schema import Extraction
 from app.models import Debt, DebtExtraction, Disclosure, Reit
 from app.sources import opendart
 from app.sources.http import Fetch, SourceError, fetch
@@ -127,6 +128,23 @@ def extract_all(
     return run
 
 
+def recheck(session: Session, *, names: Sequence[str] | None = None) -> tuple[int, int]:
+    """저장해 둔 결과를 현재의 검증 규칙으로 다시 대조한다(모델을 부르지 않으므로 비용이 없다). 확인 대기(pending) 건만 바꾼다.
+    돌려주는 값: (다시 본 건수, 검증 결과가 달라진 건수)."""
+    query = select(DebtExtraction, Disclosure).join(Disclosure, Disclosure.id == DebtExtraction.disclosure_id).where(DebtExtraction.status == "pending")
+    if names:
+        query = query.join(Reit, Reit.id == DebtExtraction.reit_id).where(Reit.name.in_(names))
+    seen = changed = 0
+    for row, disclosure in session.execute(query):
+        checks = verify(Extraction.model_validate(row.result), row.source_text, disclosure.parsed)
+        seen += 1
+        if checks != row.checks:
+            row.checks = checks
+            changed += 1
+    session.commit()
+    return seen, changed
+
+
 def describe(row: DebtExtraction, reit: str, filed_at: Any) -> list[str]:
     """한 건을 읽기 쉽게 줄로 만든다."""
     head = f"[{row.id}] {reit} {filed_at} {row.status} ({row.model})"
@@ -161,10 +179,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--all", action="store_true", help="차입 목록 기준일보다 오래된 공시도 읽는다")
     parser.add_argument("--dry-run", action="store_true", help="모델을 부르지 않고 읽을 공시만 센다")
     parser.add_argument("--show", action="store_true", help="모델을 부르지 않고 저장된 결과를 보여 준다(--reit로 좁힐 수 있다)")
+    parser.add_argument("--recheck", action="store_true", help="모델을 부르지 않고 저장된 결과(확인 대기)를 현재의 검증 규칙으로 다시 대조한다")
     args = parser.parse_args(argv)
 
     engine = make_engine()
     with Session(engine) as session:
+        if args.recheck:
+            seen, changed = recheck(session, names=args.reit)
+            print(f"다시 대조 {seen}건, 검증 결과가 달라진 것 {changed}건")
+            return 0
         if args.show:
             query = (
                 select(DebtExtraction, Reit.name, Disclosure.filed_at)

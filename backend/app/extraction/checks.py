@@ -31,6 +31,30 @@ def _has(values: list[float], target: float, tol: float = 1e-6) -> bool:
     return any(abs(v - target) <= tol * max(1.0, abs(target)) for v in values)
 
 
+# 2026.03.18 / 2026-03-18 / 2026. 3. 18. / 2026년 3월 18일 / '26. 3. 18. / 20260318. 숫자를 따로 뽑으면 2026.03이 소수로 읽히므로 날짜는 모양째 읽는다.
+_DATE = re.compile(r"(?<!\d)(\d{4}|\d{2})\s*[.\-/년]\s*(\d{1,2})\s*[.\-/월]\s*(\d{1,2})(?!\d)|(?<!\d)(\d{4})(\d{2})(\d{2})(?!\d)")
+
+
+def dates_in(text: str) -> set[date]:
+    found: set[date] = set()
+    for match in _DATE.finditer(unicodedata.normalize("NFKC", text)):
+        year, month, day = match.group(1, 2, 3) if match.group(1) else match.group(4, 5, 6)
+        try:
+            found.add(date(int(year) + (2000 if int(year) < 100 else 0), int(month), int(day)))
+        except ValueError:
+            continue
+    return found
+
+
+def _months_between(start: str | None, end: str | None) -> int | None:
+    """차입일과 만기일 사이의 달 수(일은 보지 않는다). 둘 중 하나라도 없거나 읽을 수 없으면 None."""
+    try:
+        first, last = date.fromisoformat(start or ""), date.fromisoformat(end or "")
+    except ValueError:
+        return None
+    return (last.year - first.year) * 12 + (last.month - first.month)
+
+
 def _issue(level: str, tranche: int | None, field: str, message: str) -> dict[str, Any]:
     return {"level": level, "tranche": tranche, "field": field, "message": message}
 
@@ -49,8 +73,8 @@ _VALUE_EVIDENCE = (
 )
 
 
-def _quote_supports(field: str, tranche: Tranche, quote_numbers: list[float]) -> str | None:
-    """근거 문장 숫자가 값과 맞으면 None, 안 맞으면 이유."""
+def _quote_supports(field: str, tranche: Tranche, quote_numbers: list[float], quote_text: str) -> str | None:
+    """근거 문장이 값을 뒷받침하면 None, 아니면 이유. quote_numbers/quote_text는 이 필드의 근거 문장들을 합친 것."""
     if field == "amount" and tranche.amount_krw is not None:
         # 원, 만원, 백만원, 억원, 조원으로 쓴 숫자 어느 것이든 맞으면 된다
         if not any(_has(quote_numbers, tranche.amount_krw / unit) for unit in (1, 1e4, 1e6, 1e8, 1e12)):
@@ -69,12 +93,14 @@ def _quote_supports(field: str, tranche: Tranche, quote_numbers: list[float]) ->
                 day = date.fromisoformat(value)
             except ValueError:
                 return f"날짜 형식이 올바르지 않다({value})"
-            has_year = _has(quote_numbers, day.year) or _has(quote_numbers, day.year % 100)
-            if not (has_year and _has(quote_numbers, day.month) and _has(quote_numbers, day.day)):
-                return f"날짜 {value}의 연, 월, 일이 근거 문장에 없다"
+            if day not in dates_in(quote_text):
+                return f"날짜 {value}이 근거 문장에 날짜로 쓰여 있지 않다"
     elif field == "term" and tranche.term_months is not None:
         months = tranche.term_months
-        if not (_has(quote_numbers, months) or (months % 12 == 0 and _has(quote_numbers, months // 12))):
+        if _has(quote_numbers, months) or (months % 12 == 0 and _has(quote_numbers, months // 12)):
+            return None
+        # 문장에 기간이 없고 날짜만 있는 공시: 차입일과 만기일(따로 대조한다)에서 계산한 달 수와 같으면 인정
+        if _months_between(tranche.drawdown_date, tranche.maturity_date) != months:
             return f"기간 {months}개월에 해당하는 숫자가 근거 문장에 없다"
     return None
 
@@ -97,7 +123,7 @@ def check_tranche(index: int, tranche: Tranche, source: str) -> list[dict[str, A
             issues.append(_issue("error", index, name, "값은 있는데 근거 문장이 없다"))
     for name, quotes in by_field.items():
         quote_numbers = [n for quote in quotes for n in numbers(quote)]
-        reason = _quote_supports(name, tranche, quote_numbers)
+        reason = _quote_supports(name, tranche, quote_numbers, "\n".join(quotes))
         if reason:
             issues.append(_issue("error", index, name, reason))
     for lender in tranche.lenders:

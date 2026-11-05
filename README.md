@@ -99,10 +99,11 @@ cd backend
 .venv/Scripts/python -m app.extraction --reit 롯데리츠 --limit 3
 .venv/Scripts/python -m app.extraction                  # 전부. 한 건씩 저장하므로 멈췄다 이어서 해도 된다
 .venv/Scripts/python -m app.extraction --show           # 저장된 결과를 줄로 본다
+.venv/Scripts/python -m app.extraction --recheck        # 모델을 부르지 않고(무료) 저장된 결과를 현재의 검증 규칙으로 다시 대조한다
 ```
 
-- 모델 호출은 두 가지다. 기본 `api`는 `.env`의 `ANTHROPIC_API_KEY`로 Anthropic API를 직접 부르고 콘솔 크레딧이 차감된다(공시 한 건에 입력 약 4천, 출력 약 900 토큰, opus-5-5로 3~4센트). `--backend claude-code`는 `claude -p`를 하위 프로세스로 실행해 Claude 구독 사용량으로 처리한다(도구, 설정, MCP를 모두 끄고 JSON으로만 답하게 한다). 이쪽은 `claude setup-token`으로 만든 토큰을 `.env`의 `CLAUDE_CODE_OAUTH_TOKEN`에 넣어야 쓸 수 있다. 모델은 `--model`이나 `EXTRACTION_MODEL`(api 기본 `claude-opus-5-5`, claude-code 기본 `sonnet`)
-- 모델은 정해진 모양(차입 덩어리마다 금액, 날짜, 금리 종류, 고정금리, 기준금리와 가산금리, 기관, 담보, 차환 대상)으로만 답하고, 값마다 공시 원문에서 글자 그대로 옮긴 근거 문장을 붙인다. 코드가 그 문장이 원문에 있는지, 값의 숫자(억원 단위, bp, 두 자리 연도 포함)가 문장 안에 있는지, 금리가 정해지지 않았다면서 값을 넣지 않았는지 다시 확인하고 `checks`에 남긴다. 오류가 있으면 "확인 필요"다
+- 모델 호출은 두 가지다. 기본 `api`는 `.env`의 `ANTHROPIC_API_KEY`로 Anthropic API를 직접 부르고 콘솔 크레딧이 차감된다(공시 한 건에 입력 약 4천, 출력 약 1천 토큰, opus-5-5로 3~4센트. 81건 전체는 입력 33만, 출력 8.8만 토큰). `--backend claude-code`는 `claude -p`를 하위 프로세스로 실행해 Claude 구독 사용량으로 처리한다(도구, 설정, MCP를 모두 끄고 JSON으로만 답하게 한다). 이쪽은 `claude setup-token`으로 만든 토큰을 `.env`의 `CLAUDE_CODE_OAUTH_TOKEN`에 넣어야 쓸 수 있다. 모델은 `--model`이나 `EXTRACTION_MODEL`(api 기본 `claude-opus-5-5`, claude-code 기본 `sonnet`)
+- 모델은 정해진 모양(차입 덩어리마다 금액, 날짜, 금리 종류, 고정금리, 기준금리와 가산금리, 기관, 담보, 차환 대상)으로만 답하고, 값마다 공시 원문에서 글자 그대로 옮긴 근거 문장을 붙인다. 코드가 그 문장이 원문에 있는지, 값의 숫자(억원 단위, bp)가 문장 안에 있는지, 날짜(`2026.03.18`, `2026년 3월 18일`, `'26. 3. 18.` 등)가 문장에 날짜로 쓰여 있는지(기간이 문장에 없으면 차입일과 만기일에서 계산한 달 수와 같을 때만 인정), 금리가 정해지지 않았다면서 값을 넣지 않았는지 다시 확인하고 `checks`에 남긴다. 오류가 있으면 "확인 필요"다. 검증 규칙을 고친 뒤에는 `--recheck`로 이미 쌓은 결과를 다시 대조한다
 - 금리가 "협의 후 결정"처럼 확정되지 않은 공시는 `undetermined`로 두고 값을 채우지 않는다. 정정 공시는 정정 후 내용만 읽는다
 - 모델이 키나 로그인 문제, 사용량 한도로 실패하면 실행을 멈추고, 그 공시만 실패한 경우(연결 끊김, 시간 초과)는 `failed`로 남겨 다음 실행에서 다시 읽는다. 어느 모델로 읽었는지는 `debt_extraction.model`에 남는다
 

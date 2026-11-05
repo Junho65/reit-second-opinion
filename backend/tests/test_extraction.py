@@ -10,9 +10,9 @@ import subprocess
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.extraction.checks import normalize, numbers, verify
+from app.extraction.checks import dates_in, normalize, numbers, verify
 from app.extraction.backends import ApiBackend, ClaudeCodeBackend, Fatal, find_claude
-from app.extraction.run import candidates, describe, extract_all
+from app.extraction.run import candidates, describe, extract_all, recheck
 from app.extraction.schema import Evidence, Extraction, Tranche
 from app.models import Debt, DebtExtraction, Disclosure, Reit
 from test_filing_parsers import BORROWING_KORAMCO
@@ -114,6 +114,58 @@ def test_amount_and_maturity_that_differ_from_the_standard_form_are_warnings_not
 
 def test_no_tranches_is_an_error():
     assert verify(Extraction(tranches=[], notes=None), SOURCE)["ok"] is False
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "발행일:2026.03.18",  # 점으로 구분한 날짜는 2026.03 같은 소수로 읽히면 안 된다
+        "(2026.03.18~2027.03.18)",
+        "2026-03-18",
+        "2026. 3. 18.",
+        "2026년 3월 18일",
+        "발행기간 : '26. 3. 18. ~ '27. 3. 18.",
+        "20260318",
+        "(예정) 2026.03.18(예정)",
+    ],
+)
+def test_dates_are_read_in_every_format_the_filings_use(text):
+    assert date(2026, 3, 18) in dates_in(text)
+
+
+def test_dates_do_not_come_from_amounts_or_other_numbers():
+    assert dates_in("차입금액 14,000,000,000원, 금리 4.361%, 제9-1회, 3개월") == set()
+    assert dates_in("2026.13.40") == set()  # 있을 수 없는 날짜
+
+
+def test_a_date_range_in_one_quote_supports_both_dates_but_not_a_third():
+    text = "- 제9-1회: 2026.08.14~2027.08.13"
+    base = dict(
+        amount_krw=None, fixed_rate_pct=None, rate_type="undetermined", lenders=[],
+        drawdown_date="2026-08-14", maturity_date="2027-08-13",
+        evidence=[
+            Evidence(field="drawdown_date", quote="- 제9-1회: 2026.08.14~2027.08.13"),
+            Evidence(field="maturity_date", quote="- 제9-1회: 2026.08.14~2027.08.13"),
+            Evidence(field="rate_type", quote="- 제9-1회: 2026.08.14~2027.08.13"),
+        ],
+    )
+    assert verify(extraction(tranche(**base)), text) == {"ok": True, "issues": []}
+    off = verify(extraction(tranche(**{**base, "maturity_date": "2027-08-14"})), text)
+    assert [f for f, _ in errors(off)] == ["maturity_date"]
+
+
+def test_a_term_that_is_not_written_is_accepted_only_when_the_verified_dates_give_it():
+    text = "2) 발행기간 : '26. 9. 8. ~ '26. 12. 8."
+    base = dict(
+        amount_krw=None, fixed_rate_pct=None, rate_type="undetermined", lenders=[],
+        drawdown_date="2026-09-08", maturity_date="2026-12-08", term_months=3,
+        evidence=[Evidence(field=name, quote="2) 발행기간 : '26. 9. 8. ~ '26. 12. 8.") for name in ("drawdown_date", "maturity_date", "term", "rate_type")],
+    )
+    assert verify(extraction(tranche(**base)), text) == {"ok": True, "issues": []}
+    wrong = verify(extraction(tranche(**{**base, "term_months": 6})), text)
+    assert [f for f, _ in errors(wrong)] == ["term"]
+    no_dates = verify(extraction(tranche(**{**base, "drawdown_date": None, "evidence": [e for e in base["evidence"] if e.field != "drawdown_date"]})), text)
+    assert [f for f, _ in errors(no_dates)] == ["term"]  # 차입일이 없으면 계산할 수 없다
 
 
 # --- 저장과 흐름 ---------------------------------------------------------------
@@ -225,6 +277,25 @@ def test_describe_summarizes_tranches_and_issues(seeded):
         text = "\n".join(describe(row, "테스트리츠", date(2026, 10, 16)))
     assert "확인 필요" in text and "140억" in text
     assert "고정 6.5%" in text and "삼성증권(주)" in text and "! error fixed_rate" in text
+
+
+def test_recheck_applies_the_current_rules_to_stored_pending_rows_without_calling_the_model(seeded):
+    with Session(seeded) as session:
+        extract_all(session, ApiBackend(fake_client(reply(extraction()), reply(extraction()))), fetcher=documents("NEW1", "NEW3"), key="K", log=lambda *_: None)
+        assert recheck(session) == (2, 0)  # 규칙이 그대로면 아무것도 바뀌지 않는다
+
+        # 예전 규칙으로 틀리게 저장된 것처럼 만든다: 검증 결과를 일부러 오류로 바꿔 둔다
+        row = session.scalars(select(DebtExtraction).order_by(DebtExtraction.id)).first()
+        row.checks = {"ok": False, "issues": [{"level": "error", "tranche": 0, "field": "drawdown_date", "message": "예전 규칙의 오류"}]}
+        session.commit()
+        assert recheck(session) == (2, 1)
+        assert session.get(DebtExtraction, row.id).checks == {"ok": True, "issues": []}
+
+        # 사람이 이미 처리한 행은 건드리지 않는다
+        row.status = "rejected"
+        row.checks = {"ok": False, "issues": []}
+        session.commit()
+        assert recheck(session) == (1, 0) and session.get(DebtExtraction, row.id).checks == {"ok": False, "issues": []}
 
 
 # --- claude -p (구독 사용량) ----------------------------------------------------
