@@ -109,3 +109,97 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+.cards {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+  text-align: left;
+}
+
+.card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+
+.card.review {
+  border-color: #d97706;
+}
+
+.card .sub,
+.card .meta {
+  font-size: 14px;
+}
+
+.range {
+  position: relative;
+  height: 28px;
+  margin: 24px 4px 20px;
+  border-bottom: 2px solid var(--border);
+}
+
+.range-band {
+  position: absolute;
+  top: 6px;
+  height: 16px;
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  border-radius: 4px;
+}
+
+.mark {
+  position: absolute;
+  top: 2px;
+  width: 4px;
+  height: 24px;
+  margin-left: -2px;
+  border-radius: 2px;
+}
+
+.mark.estimate {
+  background: var(--accent);
+}
+
+.mark.purchase {
+  background: var(--text-h);
+}
+
+.mark.appraisal {
+  background: transparent;
+  border: 2px solid var(--text);
+  width: 0;
+}
+
+.card dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.card dt {
+  font-size: 14px;
+}
+
+.card dd {
+  margin: 0;
+  color: var(--text-h);
+  font-size: 20px;
+}
+
+.card dd small {
+  display: block;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.verdict {
+  margin-top: 12px;
+}
+
+.verdict.warn {
+  color: #d97706;
+  font-weight: 600;
+}

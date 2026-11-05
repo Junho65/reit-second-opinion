@@ -1,8 +1,10 @@
 import os
+from functools import lru_cache
+from typing import Iterator
 
 from sqlalchemy import MetaData, create_engine
 from sqlalchemy.engine import Engine
-from sqlalchemy.orm import DeclarativeBase
+from sqlalchemy.orm import DeclarativeBase, Session
 
 # docker-compose.yml의 기본값과 같다. 다른 값을 쓰면 DATABASE_URL로 덮어쓴다.
 DEFAULT_DATABASE_URL = "postgresql+psycopg://reit:reit_dev_password@localhost:5433/reit"
@@ -27,3 +29,14 @@ def get_database_url() -> str:
 
 def make_engine(url: str | None = None) -> Engine:
     return create_engine(url or get_database_url())
+
+
+@lru_cache(maxsize=1)
+def get_engine() -> Engine:
+    return make_engine()
+
+
+def get_session() -> Iterator[Session]:
+    """FastAPI 의존성: 요청마다 세션을 열고 닫는다."""
+    with Session(get_engine()) as session:
+        yield session
