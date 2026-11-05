@@ -1,0 +1,90 @@
+# 운영용(EC2 한 대에서 전부). 개발용은 docker-compose.yml.
+#   cp .env.prod.example .env.prod   # 값을 채운다
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+# DB와 API는 밖으로 열지 않고, 바깥에서는 web(Caddy)의 80과 443만 보인다.
+name: reit-second-opinion-prod
+
+x-database-url: &database-url postgresql+psycopg://${POSTGRES_USER:-reit}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-reit}
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-reit}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?.env.prod에 POSTGRES_PASSWORD를 넣는다(특수문자 없이)}
+      POSTGRES_DB: ${POSTGRES_DB:-reit}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-reit}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # 테이블을 만들거나 고친다(alembic). 끝나면 종료하고, 백엔드는 이게 성공한 뒤에 뜬다.
+  migrate:
+    build:
+      context: ./backend
+      target: api
+    image: reit-second-opinion-api:latest
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      DATABASE_URL: *database-url
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  backend:
+    build:
+      context: ./backend
+      target: api
+    image: reit-second-opinion-api:latest
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: *database-url
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports:
+      - "${WEB_PORT:-80}:80"
+      - "${WEB_TLS_PORT:-443}:443"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  # 번들로 편입 자산의 추정 가치를 계산한다(필요할 때만, 보통은 로컬에서 계산해 DB를 올린다):
+  #   BUNDLE=kr-2026-11-05.json docker compose -f docker-compose.prod.yml --env-file .env.prod --profile batch run --rm valuation-batch
+  valuation-batch:
+    profiles: ["batch"]
+    build:
+      context: ./backend
+      target: batch
+    environment:
+      DATABASE_URL: *database-url
+    volumes:
+      - ./backend/artifacts:/srv/artifacts:ro
+    command: ["--bundle", "/srv/artifacts/${BUNDLE:-bundle.json}"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

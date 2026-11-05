@@ -1,0 +1,15 @@
+# SITE_ADDRESS가 ":80"이면 HTTP로만, 도메인(예: reit.example.com)이면 Caddy가 HTTPS 인증서를 받아 80과 443에서 서빙한다.
+{$SITE_ADDRESS::80} {
+	encode gzip zstd
+
+	# 개발 서버의 프록시와 같다: /api/health -> 백엔드의 /health
+	handle_path /api/* {
+		reverse_proxy backend:8000
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

@@ -65,6 +65,8 @@ cd backend
 - 컨테이너: `backend/Dockerfile`은 두 이미지다. `api`(310MB, 요청을 받는 서버, numpy와 pandas 없음)와 `batch`(931MB, 번들로 계산). `docker compose up -d backend`로 API를, `BUNDLE=kr-2026-11-05.json docker compose --profile batch run --rm valuation-batch`로 계산을 돌린다(번들은 `backend/artifacts/`에 둔다). 리눅스 컨테이너에서 계산해도 한화빌딩 추정이 Windows와 같은 값(663,836,101,904.64원)으로 나온다
 - API: `GET /valuation`(리츠 이름으로 거르려면 `?reit=한화리츠`), `GET /valuation/{asset_id}`. 추정, 범위(추정 x exp(±FSD)), 편입가, 편입가의 위치, 범위 밖이면 "추가 확인 필요"
 
+운영 배포(EC2 한 대, compose): `docker-compose.prod.yml`과 `deploy/README.md`. Postgres, 마이그레이션, API, 화면(Caddy, 도메인을 주면 HTTPS)이 한 번에 뜨고 DB와 API는 밖에 열리지 않는다. 학습은 하지 않고 로컬에서 계산한 DB를 `deploy/backup.sh`, `deploy/restore.sh`로 올린다.
+
 프런트엔드:
 
 ```bash
