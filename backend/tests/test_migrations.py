@@ -17,6 +17,8 @@ EXPECTED_TABLES = {
     "debt",
     "valuation_cache",
     "refi_cache",
+    "benchmark_rate",
+    "reit_market",
 }
 
 

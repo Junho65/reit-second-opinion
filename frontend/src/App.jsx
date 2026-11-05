@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Refinancing from './Refinancing.jsx'
 import Valuation from './Valuation.jsx'
 
 export default function App() {
@@ -16,6 +17,7 @@ export default function App() {
       <h1>리츠 세컨드 오피니언</h1>
       <p>API 상태: {status}</p>
       <Valuation />
+      <Refinancing />
     </main>
   )
 }

@@ -203,3 +203,136 @@ code {
   color: #d97706;
   font-weight: 600;
 }
+
+.refi-select {
+  font-size: 16px;
+  color: var(--text-h);
+}
+
+.refi-select select {
+  font: inherit;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text-h);
+}
+
+.dps-bars {
+  margin: 20px 0 8px;
+}
+
+.dps-row {
+  display: grid;
+  grid-template-columns: 11em 1fr 7em;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.dps-track {
+  position: relative;
+  height: 28px;
+  border-bottom: 2px solid var(--border);
+}
+
+.dps-value {
+  color: var(--text-h);
+  text-align: right;
+}
+
+.legend {
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.swatch {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.swatch.band {
+  width: 18px;
+  height: 10px;
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  border-radius: 3px;
+}
+
+.swatch.line {
+  width: 3px;
+  height: 14px;
+  margin-left: 10px;
+  background: var(--text-h);
+}
+
+.dps-track .range-band {
+  min-width: 8px; /* 범위가 1원 안팎이어도 보이게 */
+  box-sizing: border-box;
+}
+
+.scenarios,
+.loans {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  margin: 12px 0;
+}
+
+.scenarios th,
+.scenarios td,
+.loans th,
+.loans td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.scenarios tr.base td {
+  color: var(--text-h);
+  font-weight: 600;
+}
+
+.loans small {
+  display: block;
+  color: var(--text);
+  font-size: 12px;
+}
+
+.card details {
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.card summary {
+  cursor: pointer;
+  color: var(--text-h);
+}
+
+.excluded {
+  margin: 8px 0;
+  padding-left: 20px;
+}
+
+.card .meta {
+  margin-top: 12px;
+}
+
+@media (max-width: 640px) {
+  .dps-row {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .dps-value {
+    text-align: left;
+  }
+  .loans {
+    display: block;
+    overflow-x: auto;
+  }
+}

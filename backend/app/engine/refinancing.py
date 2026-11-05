@@ -52,6 +52,17 @@ def _extra_interest(
     return total
 
 
+def extra_interest(
+    loans: Iterable[Loan], benchmarks: Mapping[str, float], shift_pct: float = 0.0
+) -> tuple[float, float]:
+    """차환했을 때 늘어나는 연간 이자의 (낮은 값, 높은 값). 주식 수, 배당, 주가가 없어도 계산된다."""
+    loans = list(loans)
+    return (
+        _extra_interest(loans, benchmarks, shift_pct, 0),
+        _extra_interest(loans, benchmarks, shift_pct, 1),
+    )
+
+
 def _validate(loans: list[Loan], shares: float, price: float, dps: float) -> None:
     if shares <= 0:
         raise ValueError("주식 수는 0보다 커야 합니다")
@@ -85,8 +96,7 @@ def refinance(
     loans = list(loans)
     _validate(loans, shares, price, dps)
 
-    extra_low = _extra_interest(loans, benchmarks, shift_pct, 0)
-    extra_high = _extra_interest(loans, benchmarks, shift_pct, 1)
+    extra_low, extra_high = extra_interest(loans, benchmarks, shift_pct)
 
     # 이자가 많이 늘수록 배당이 적으므로 높은 가산금리가 낮은 배당이 된다.
     dps_high = dps - extra_low / shares / periods_per_year

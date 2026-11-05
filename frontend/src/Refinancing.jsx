@@ -1,0 +1,223 @@
+import { useEffect, useMemo, useState } from 'react'
+
+const won = (v) => (v == null ? '-' : `${Math.round(v).toLocaleString('ko-KR')}원`)
+const eok = (v) => `${Math.round(v / 1e8).toLocaleString('ko-KR')}억 원`
+const signedEok = (v) => `${v > 0 ? '+' : ''}${Math.round(v / 1e8).toLocaleString('ko-KR')}억`
+const pct = (v) => `${v.toFixed(2)}%`
+const periodName = (n) => ({ 1: '연', 2: '반기', 4: '분기' })[n] ?? '1회'
+
+function scenarioLabel(shift) {
+  if (shift === 0) return '현재 금리'
+  return `금리 ${Math.abs(shift)}%p ${shift > 0 ? '추가 상승' : '하락'}`
+}
+
+// 시나리오마다 차환 후 배당 범위를 한 줄로, 현재 배당을 세로선으로 겹쳐 보여 준다.
+function DividendBars({ item }) {
+  const rows = item.scenarios.filter((s) => s.dps_low != null)
+  if (rows.length === 0 || item.current_dps == null) return null
+  const values = [item.current_dps, ...rows.flatMap((s) => [s.dps_low, s.dps_high])]
+  const lo = Math.min(...values) * 0.9
+  const hi = Math.max(...values) * 1.05
+  const at = (v) => `${((v - lo) / (hi - lo)) * 100}%`
+
+  return (
+    <div className="dps-bars" role="img" aria-label="현재 배당과 차환 후 배당 범위">
+      {rows.map((s) => (
+        <div className="dps-row" key={s.shift_pct}>
+          <span className="dps-label">{scenarioLabel(s.shift_pct)}</span>
+          <div className="dps-track">
+            <div className="range-band" style={{ left: at(s.dps_low), width: `calc(${at(s.dps_high)} - ${at(s.dps_low)})` }} />
+            <span className="mark purchase" style={{ left: at(item.current_dps) }} title="현재 배당" />
+          </div>
+          <span className="dps-value">
+            {Math.round(s.dps_low)}~{Math.round(s.dps_high)}원
+          </span>
+        </div>
+      ))}
+      <p className="legend">
+        <span className="swatch band" /> 차환 후 배당 범위 <span className="swatch line" /> 현재 배당 {won(item.current_dps)}
+      </p>
+    </div>
+  )
+}
+
+function Scenarios({ item }) {
+  const name = periodName(item.periods_per_year)
+  return (
+    <table className="scenarios">
+      <thead>
+        <tr>
+          <th>시나리오</th>
+          <th>연 이자 증가</th>
+          <th>{name} 주당 배당</th>
+          <th>주가 환산</th>
+        </tr>
+      </thead>
+      <tbody>
+        {item.scenarios.map((s) => (
+          <tr key={s.shift_pct} className={s.shift_pct === 0 ? 'base' : undefined}>
+            <td>{scenarioLabel(s.shift_pct)}</td>
+            <td>
+              {signedEok(s.extra_interest_low)} ~ {signedEok(s.extra_interest_high)}
+            </td>
+            <td>{s.dps_low == null ? '-' : `${Math.round(s.dps_low)} ~ ${Math.round(s.dps_high)}원`}</td>
+            <td>{s.price_low == null ? '-' : `${Math.round(s.price_low).toLocaleString('ko-KR')} ~ ${Math.round(s.price_high).toLocaleString('ko-KR')}원`}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+function Card({ item }) {
+  const total = item.loans.reduce((sum, l) => sum + l.principal_krw, 0)
+  const base = item.scenarios.find((s) => s.shift_pct === 0) ?? item.scenarios[0]
+  const bench = Object.entries(item.benchmarks)
+  const labels = { CD_91D: 'CD 91일', KTB_3Y: '국고채 3년', KTB_5Y: '국고채 5년' }
+
+  return (
+    <article className="card">
+      <h2>{item.reit}</h2>
+      <p className="sub">
+        차입 공시 기준일 {item.snapshot_as_of} · 기준금리 {item.as_of}
+      </p>
+
+      <dl>
+        <div>
+          <dt>현재 {periodName(item.periods_per_year)} 배당</dt>
+          <dd>
+            {item.current_dps == null ? '-' : won(item.current_dps)}
+            {item.dps_period_end && <small>{item.dps_period_end} 결산</small>}
+          </dd>
+        </div>
+        <div>
+          <dt>차환 후 {periodName(item.periods_per_year)} 배당</dt>
+          <dd>
+            {base.dps_low == null ? '계산하지 않음' : `${Math.round(base.dps_low)} ~ ${Math.round(base.dps_high)}원`}
+            <small>현재 금리 기준</small>
+          </dd>
+        </div>
+        <div>
+          <dt>연 이자 증가</dt>
+          <dd>
+            {signedEok(base.extra_interest_low)} ~ {signedEok(base.extra_interest_high)}
+            <small>
+              1년 안에 만기인 차입 {item.loans.length}건 · {eok(total)}
+            </small>
+          </dd>
+        </div>
+      </dl>
+
+      <DividendBars item={item} />
+      <Scenarios item={item} />
+
+      {item.notes.map((note) => (
+        <p className="verdict warn" key={note}>
+          {note}
+        </p>
+      ))}
+
+      <p className="meta">
+        가정: 만기 차입을 {bench.map(([code, b]) => `${labels[code] ?? code} ${pct(b.value_pct)}`).join(', ')} 기준에 가산금리를 더한 금리로 재조달.
+        가산금리는 공시 값, 없으면 같은 유형 공시 차입의 16~84% 분위. 추정치이며 확정이 아니다.
+      </p>
+
+      <details>
+        <summary>계산에 넣은 차입 {item.loans.length}건</summary>
+        <table className="loans">
+          <thead>
+            <tr>
+              <th>차입</th>
+              <th>금액</th>
+              <th>현재 금리</th>
+              <th>차환 금리</th>
+              <th>만기</th>
+            </tr>
+          </thead>
+          <tbody>
+            {item.loans.map((l, i) => {
+              const base = item.benchmarks[l.benchmark]?.value_pct
+              const spread = l.spread_low_pct === l.spread_high_pct ? pct(l.spread_low_pct) : `${pct(l.spread_low_pct)}~${pct(l.spread_high_pct)}`
+              return (
+                <tr key={i}>
+                  <td>
+                    {l.name}
+                    <small>
+                      {l.rate_basis} · 가산금리: {l.spread_basis}
+                    </small>
+                  </td>
+                  <td>{eok(l.principal_krw)}</td>
+                  <td>{pct(l.current_rate_pct)}</td>
+                  <td>
+                    {labels[l.benchmark] ?? l.benchmark} {base == null ? '' : pct(base)} + {spread}
+                  </td>
+                  <td>{l.maturity_date}</td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </details>
+
+      {(item.excluded.length > 0 || item.not_due > 0 || item.already_matured > 0) && (
+        <details>
+          <summary>
+            계산에서 뺀 차입 {item.excluded.length}건 · 1년보다 먼 만기 {item.not_due}건 · 이미 만기가 지난 {item.already_matured}건
+          </summary>
+          {item.excluded.length > 0 && (
+            <ul className="excluded">
+              {item.excluded.map((e, i) => (
+                <li key={i}>
+                  {e.name}
+                  {e.principal_krw != null && ` (${eok(e.principal_krw)})`}: {e.reason}
+                </li>
+              ))}
+            </ul>
+          )}
+          {item.already_matured > 0 && <p className="meta">이미 만기가 지난 차입은 공시 이후 갈아탔을 수 있어 넣지 않았다.</p>}
+        </details>
+      )}
+    </article>
+  )
+}
+
+export default function Refinancing() {
+  const [items, setItems] = useState(null)
+  const [error, setError] = useState(null)
+  const [selected, setSelected] = useState(null)
+
+  useEffect(() => {
+    fetch('/api/refinancing')
+      .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
+      .then((body) => {
+        setItems(body)
+        // 배당 환산이 되는 리츠 중 첫 번째를 먼저 보여 준다.
+        const first = body.find((b) => b.scenarios.some((s) => s.dps_low != null)) ?? body[0]
+        setSelected(first?.reit_id ?? null)
+      })
+      .catch((e) => setError(String(e)))
+  }, [])
+
+  const item = useMemo(() => items?.find((b) => b.reit_id === selected), [items, selected])
+
+  if (error) return <p>차환 후 배당을 불러오지 못했다({error})</p>
+  if (items === null) return <p>불러오는 중</p>
+  if (items.length === 0) return <p>아직 계산된 차환 후 배당이 없다</p>
+
+  return (
+    <section className="cards">
+      <h2>차환 후 배당 전망</h2>
+      <label className="refi-select">
+        리츠{' '}
+        <select value={selected ?? ''} onChange={(e) => setSelected(Number(e.target.value))}>
+          {items.map((b) => (
+            <option key={b.reit_id} value={b.reit_id}>
+              {b.reit}
+            </option>
+          ))}
+        </select>
+      </label>
+      {item && <Card item={item} />}
+    </section>
+  )
+}

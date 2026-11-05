@@ -208,8 +208,43 @@ class ValuationCache(Base):
     computed_at: Mapped[datetime] = _created_at()
 
 
+class BenchmarkRate(Base):
+    """기준금리의 일별 값(한국은행 ECOS). 차환 금리의 기준이고, 고정금리 차입의 가산금리를 거꾸로 구할 때도 쓴다."""
+
+    __tablename__ = "benchmark_rate"
+    __table_args__ = (UniqueConstraint("code", "as_of"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str] = mapped_column(String(20))  # CD_91D, KTB_3Y, KTB_5Y
+    as_of: Mapped[date] = mapped_column(Date)
+    value_pct: Mapped[Decimal] = mapped_column(RATE)
+    source: Mapped[str] = mapped_column(String(40))
+    fetched_at: Mapped[datetime] = _created_at()
+
+
+class ReitMarket(Base):
+    """리츠별 시장 입력(종가, 상장주식수, 최근 1회 주당 배당). 차환 후 배당을 주당·주가로 환산할 때 쓴다."""
+
+    __tablename__ = "reit_market"
+    __table_args__ = (UniqueConstraint("reit_id", "as_of"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    reit_id: Mapped[int] = mapped_column(ForeignKey("reit.id", ondelete="CASCADE"), index=True)
+    as_of: Mapped[date] = mapped_column(Date)  # 종가 기준일
+    price: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
+    shares: Mapped[int | None] = mapped_column(BigInteger)
+    dps: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))  # 최근 1회(한 기) 보통주 주당 배당
+    dps_period_end: Mapped[date | None] = mapped_column(Date)  # 그 배당의 결산일
+    periods_per_year: Mapped[int | None] = mapped_column(Integer)  # 연간 배당 횟수(결산일 간격으로 추정)
+    sources: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default=text("'{}'::jsonb"))
+    fetched_at: Mapped[datetime] = _created_at()
+
+
 class RefiCache(Base):
-    """리츠별 차환 후 배당 범위. 금리 충격(shift_pct)별로 미리 계산해 둔다."""
+    """리츠별 차환 후 배당 범위. 금리 충격(shift_pct)별로 미리 계산해 둔다.
+
+    배당과 주가 환산은 주식 수, 주가, 최근 배당이 있어야 계산되므로 비어 있을 수 있다. 연간 이자 증가는 항상 채운다.
+    """
 
     __tablename__ = "refi_cache"
     __table_args__ = (UniqueConstraint("reit_id", "as_of", "shift_pct"),)
@@ -220,10 +255,10 @@ class RefiCache(Base):
     shift_pct: Mapped[Decimal] = mapped_column(Numeric(5, 2), server_default=text("0"))
     extra_interest_low: Mapped[Decimal] = mapped_column(MONEY)
     extra_interest_high: Mapped[Decimal] = mapped_column(MONEY)
-    dps_low: Mapped[Decimal] = mapped_column(Numeric(14, 2))
-    dps_high: Mapped[Decimal] = mapped_column(Numeric(14, 2))
-    price_low: Mapped[Decimal] = mapped_column(Numeric(14, 2))
-    price_high: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    dps_low: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
+    dps_high: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
+    price_low: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
+    price_high: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
     # 계산에 쓴 기준금리와 차입 목록. 화면에서 "이 가정으로 계산했다"를 보여 주는 근거다.
     assumptions: Mapped[dict[str, Any]] = mapped_column(JSONB)
     computed_at: Mapped[datetime] = _created_at()
