@@ -1,7 +1,9 @@
 """OpenDART: 종목코드 -> 고유번호, 주당 현금배당금."""
 from __future__ import annotations
 
+import html
 import io
+import json
 import re
 import xml.etree.ElementTree as ET
 import zipfile
@@ -111,3 +113,61 @@ def latest_dividend(
     days = sorted(history, reverse=True)
     periods = periods_between(days[0], days[1]) if len(days) >= 2 else None
     return DividendInfo(period_end=days[0], dps=history[days[0]], periods_per_year=periods, history=history)
+
+
+def list_filings(
+    corp_code: str, begin: date, end: date, *, key: str | None = None, fetcher: Fetch = fetch
+) -> list[dict]:
+    """begin~end에 접수된 공시 전부(정기, 주요사항, 거래소 공시 포함). 접수번호(rcept_no), 보고서명(report_nm), 접수일(rcept_dt) 등."""
+    key = key or get_key("OPENDART_API_KEY")
+    rows: list[dict] = []
+    page = 1
+    while True:
+        body = fetch_json(
+            fetcher,
+            f"{BASE}/list.json",
+            {
+                "crtfc_key": key,
+                "corp_code": corp_code,
+                "bgn_de": f"{begin:%Y%m%d}",
+                "end_de": f"{end:%Y%m%d}",
+                "page_no": page,
+                "page_count": 100,
+            },
+        )
+        status = body.get("status")
+        if status == NO_DATA:
+            break
+        if status != OK:
+            raise SourceError(f"OpenDART 오류 {status}: {body.get('message', '')}")
+        rows.extend(body.get("list", []))
+        if page >= int(body.get("total_page", 1)):
+            break
+        page += 1
+    return rows
+
+
+_FORM_TITLE = re.compile(r".+/.+/\(\d{4}\.\d{2}\.\d{2}\)")
+
+
+def document_lines(rcept_no: str, *, key: str | None = None, fetcher: Fetch = fetch) -> list[str]:
+    """공시 원문을 한 줄씩의 글로 바꾼다. 표의 칸은 ' | '로, 행과 문단은 줄바꿈으로 나눈다.
+
+    표준 서식(거래소 공시)은 서식 머리의 스타일 문구가 앞에 붙어 있어 제목 줄(회사/서식명/(날짜)) 앞은 버린다.
+    """
+    raw = fetcher(f"{BASE}/document.xml", {"crtfc_key": key or get_key("OPENDART_API_KEY"), "rcept_no": rcept_no})
+    try:
+        archive = zipfile.ZipFile(io.BytesIO(raw))
+        xml = archive.read(archive.namelist()[0]).decode("utf-8", "ignore")
+    except (zipfile.BadZipFile, IndexError):
+        try:
+            message = json.loads(raw).get("message", "")
+        except ValueError:
+            message = ""
+        raise SourceError(f"OpenDART 원문을 받지 못했다 {message}".strip()) from None
+    xml = re.sub(r"</(TD|TH|TE|TU)>", " | ", xml)
+    xml = re.sub(r"</(TR|P|TITLE|SECTION-\d)>", "\n", xml)
+    text = html.unescape(re.sub(r"<[^>]+>", "", xml))
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    start = next((i for i, line in enumerate(lines) if _FORM_TITLE.match(line)), 0)
+    return lines[start:]

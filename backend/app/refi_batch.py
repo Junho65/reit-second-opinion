@@ -17,7 +17,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.engine.refinancing import extra_interest, refinance
-from app.models import BenchmarkRate, Debt, RefiCache, Reit, ReitMarket
+from app.models import BenchmarkRate, Debt, Disclosure, RefiCache, Reit, ReitMarket
 from app.refi_inputs import (
     BOND_BENCHMARK,
     HORIZON_DAYS,
@@ -114,6 +114,34 @@ def resolve_market(market: ReitMarket | None) -> tuple[dict[str, Any], list[str]
     return shown, notes
 
 
+def newer_borrowings(session: Session, reit_id: int, snapshot: date) -> list[dict[str, Any]]:
+    """차입 목록의 공시 기준일 뒤에 접수된 자금차입 공시(표준 서식에서 읽은 항목과 원문 링크)."""
+    rows = session.scalars(
+        select(Disclosure)
+        .where(Disclosure.reit_id == reit_id, Disclosure.kind == "borrowing", Disclosure.filed_at > snapshot)
+        .order_by(Disclosure.filed_at, Disclosure.rcept_no)
+    )
+    out = []
+    for disclosure in rows:
+        parsed = disclosure.parsed or {}
+        ok = parsed and "error" not in parsed
+        out.append(
+            {
+                "filed_at": disclosure.filed_at.isoformat(),
+                "report_name": disclosure.report_name,
+                "url": disclosure.url,
+                "amount_krw": parsed.get("amount_krw") if ok else None,
+                "drawdown_date": parsed.get("drawdown_date") if ok else None,
+                "maturity_date": parsed.get("maturity_date") if ok else None,
+                "purpose": parsed.get("purpose") if ok else None,
+                "term_hint": parsed.get("term_hint") if ok else None,
+                "rate_hint": parsed.get("rate_hint") if ok else None,
+                "correction": bool(parsed.get("correction")) if ok else None,
+            }
+        )
+    return out
+
+
 def compute_refinancing(
     session: Session, *, today: date, shifts: Sequence[float] = SHIFTS, reit_names: Sequence[str] | None = None
 ) -> Run:
@@ -148,10 +176,19 @@ def compute_refinancing(
         )
         market, notes = resolve_market(market_row)
 
+        snapshot = max(d.snapshot_as_of for d in reit_debts)
+        newer = newer_borrowings(session, reit.id, snapshot)
+        if newer:
+            notes.append(
+                f"차입 목록의 공시 기준일({snapshot}) 이후 자금차입 공시가 {len(newer)}건 있다(정정 포함). "
+                "아직 차입 목록에 반영하지 못해 이 계산이 최신이 아닐 수 있다"
+            )
+
         assumptions = {
             "benchmarks": shown_benchmarks,
             "horizon": {"from": today.isoformat(), "to": (today + timedelta(days=HORIZON_DAYS)).isoformat()},
-            "snapshot_as_of": max(d.snapshot_as_of for d in reit_debts).isoformat(),
+            "snapshot_as_of": snapshot.isoformat(),
+            "newer_borrowings": newer,
             "loans": plan.included,
             "excluded": plan.excluded,
             "not_due": plan.not_due,

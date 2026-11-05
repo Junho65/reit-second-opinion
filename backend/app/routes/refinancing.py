@@ -33,6 +33,7 @@ class Refinancing(BaseModel):
     horizon_from: str | None
     horizon_to: str | None
     benchmarks: dict[str, Any]  # 코드 -> {value_pct, as_of}
+    newer_borrowings: list[dict[str, Any]]  # 차입 목록의 공시 기준일 이후 나온 자금차입 공시(계산에는 아직 반영하지 못함)
     loans: list[dict[str, Any]]  # 계산에 넣은 차입과 근거
     excluded: list[dict[str, Any]]  # 뺀 차입과 이유
     not_due: int

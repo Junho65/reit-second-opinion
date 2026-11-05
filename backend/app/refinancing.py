@@ -39,6 +39,7 @@ def latest_refinancing(session: Session, *, reit_name: str | None = None, reit_i
                 "horizon_from": assumptions.get("horizon", {}).get("from"),
                 "horizon_to": assumptions.get("horizon", {}).get("to"),
                 "benchmarks": assumptions.get("benchmarks", {}),
+                "newer_borrowings": assumptions.get("newer_borrowings", []),
                 "loans": assumptions.get("loans", []),
                 "excluded": assumptions.get("excluded", []),
                 "not_due": assumptions.get("not_due", 0),

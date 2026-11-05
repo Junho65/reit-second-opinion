@@ -67,6 +67,8 @@ class Disclosure(Base):
     kind: Mapped[str | None] = mapped_column(String(30))
     filed_at: Mapped[date | None] = mapped_column(Date)
     url: Mapped[str | None] = mapped_column(Text)
+    # 표준 서식 공시(자금차입, 부동산취득, 금전배당결정)에서 읽은 항목. 읽지 못하면 {"error": 이유}. 아직 안 읽었으면 null.
+    parsed: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
     fetched_at: Mapped[datetime] = _created_at()
 
 

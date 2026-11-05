@@ -117,6 +117,28 @@ function Card({ item }) {
         </p>
       ))}
 
+      {item.newer_borrowings.length > 0 && (
+        <details>
+          <summary>
+            차입 목록 이후 새로 공시된 자금차입 {item.newer_borrowings.length}건 (아직 계산에 반영하지 못함)
+          </summary>
+          <ul className="excluded">
+            {item.newer_borrowings.map((b, i) => (
+              <li key={i}>
+                <a href={b.url} target="_blank" rel="noreferrer">
+                  {b.filed_at}
+                </a>{' '}
+                {b.amount_krw != null ? eok(b.amount_krw) : '금액 미확인'}
+                {b.maturity_date ? `, 만기 ${b.maturity_date}` : b.term_hint ? `, 공시 문구: ${b.term_hint}` : ', 만기 미정'}
+                {b.purpose && ` · ${b.purpose}`}
+                {b.rate_hint && ` · 공시 문구: ${b.rate_hint}`}
+                {b.correction && ' (정정)'}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+
       <p className="meta">
         가정: 만기 차입을 {bench.map(([code, b]) => `${labels[code] ?? code} ${pct(b.value_pct)}`).join(', ')} 기준에 가산금리를 더한 금리로 재조달.
         가산금리는 공시 값, 없으면 같은 유형 공시 차입의 16~84% 분위. 추정치이며 확정이 아니다.
