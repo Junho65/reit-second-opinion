@@ -22,6 +22,7 @@ from sqlalchemy import (
     Index,
     Integer,
     Numeric,
+    SmallInteger,
     String,
     Text,
     UniqueConstraint,
@@ -140,6 +141,7 @@ class Debt(Base):
         CheckConstraint(
             "rate_type IS NULL OR rate_type IN ('fixed', 'floating', 'discount')", name="rate_type"
         ),
+        UniqueConstraint("extraction_id", "extraction_tranche"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -187,6 +189,11 @@ class Debt(Base):
     # 일괄 적재 출처(예: "milleans:한화리츠_secured_loan.json"). 같은 출처 행은 다시 적재할 때 통째로 교체한다.
     import_source: Mapped[str | None] = mapped_column(Text)
     disclosure_id: Mapped[int | None] = mapped_column(ForeignKey("disclosure.id"))
+    # 공시 추출을 사람이 승인해 만든 행이면 어느 추출의 몇 번째 차입인지. 일괄 적재 행은 비어 있다.
+    extraction_id: Mapped[int | None] = mapped_column(ForeignKey("debt_extraction.id", ondelete="SET NULL"))
+    extraction_tranche: Mapped[int | None] = mapped_column(SmallInteger)
+    # 이 차입을 갚았거나 정정으로 바뀌어 더는 남아 있지 않다고 본 경우, 그것을 대체한 새 행. 비어 있으면 아직 남아 있는 차입이다.
+    superseded_by_id: Mapped[int | None] = mapped_column(ForeignKey("debt.id", ondelete="SET NULL"), index=True)
     created_at: Mapped[datetime] = _created_at()
 
 

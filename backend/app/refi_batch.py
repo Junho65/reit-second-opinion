@@ -16,8 +16,9 @@ from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from app.current_debts import load_debt_view
 from app.engine.refinancing import extra_interest, refinance
-from app.models import BenchmarkRate, Debt, Disclosure, RefiCache, Reit, ReitMarket
+from app.models import BenchmarkRate, Debt, DebtExtraction, Disclosure, RefiCache, Reit, ReitMarket
 from app.refi_inputs import (
     BOND_BENCHMARK,
     HORIZON_DAYS,
@@ -25,6 +26,7 @@ from app.refi_inputs import (
     SUPPORTED_BENCHMARKS,
     BenchmarkHistory,
     instrument_samples,
+    label,
     plan_loans,
     spread_samples,
 )
@@ -114,13 +116,13 @@ def resolve_market(market: ReitMarket | None) -> tuple[dict[str, Any], list[str]
     return shown, notes
 
 
-def newer_borrowings(session: Session, reit_id: int, snapshot: date) -> list[dict[str, Any]]:
-    """차입 목록의 공시 기준일 뒤에 접수된 자금차입 공시(표준 서식에서 읽은 항목과 원문 링크)."""
-    rows = session.scalars(
-        select(Disclosure)
-        .where(Disclosure.reit_id == reit_id, Disclosure.kind == "borrowing", Disclosure.filed_at > snapshot)
-        .order_by(Disclosure.filed_at, Disclosure.rcept_no)
-    )
+def newer_borrowings(session: Session, reit_id: int, snapshot: date | None) -> list[dict[str, Any]]:
+    """차입 목록의 공시 기준일 뒤에 접수됐고 아직 사람이 처리(승인 또는 거절)하지 않은 자금차입 공시(표준 서식에서 읽은 항목과 원문 링크)."""
+    handled = select(DebtExtraction.disclosure_id).where(DebtExtraction.status.in_(("approved", "rejected")))
+    query = select(Disclosure).where(Disclosure.reit_id == reit_id, Disclosure.kind == "borrowing", Disclosure.id.not_in(handled))
+    if snapshot is not None:
+        query = query.where(Disclosure.filed_at > snapshot)
+    rows = session.scalars(query.order_by(Disclosure.filed_at, Disclosure.rcept_no))
     out = []
     for disclosure in rows:
         parsed = disclosure.parsed or {}
@@ -142,6 +144,45 @@ def newer_borrowings(session: Session, reit_id: int, snapshot: date) -> list[dic
     return out
 
 
+def applied_updates(session: Session, reit_id: int, debts: Sequence[Debt], snapshot: date | None) -> dict[str, list[dict[str, Any]]]:
+    """승인한 공시가 차입 목록을 어떻게 바꿨는지(화면에 보여 줄 근거): 덧붙인 차입과, 그 때문에 뺀 기존 차입."""
+    added = [
+        {
+            "name": label(debt),
+            "principal_krw": float(debt.amount_million_krw) * 1e6 if debt.amount_million_krw is not None else None,
+            "maturity_date": debt.maturity_date.isoformat() if debt.maturity_date else None,
+            "filed_at": debt.snapshot_as_of.isoformat(),
+            "url": debt.source_document,
+            "rate_pct": float(debt.rate_pct) if debt.rate_pct is not None else None,
+            "benchmark": debt.benchmark_index,
+            "spread_pct": float(debt.spread_pct) if debt.spread_pct is not None else None,
+        }
+        for debt in debts
+        if debt.extraction_id is not None
+    ]
+    replaced: list[dict[str, Any]] = []
+    if snapshot is not None:
+        old_rows = session.scalars(
+            select(Debt).where(
+                Debt.reit_id == reit_id, Debt.extraction_id.is_(None), Debt.snapshot_as_of == snapshot, Debt.superseded_by_id.is_not(None)
+            ).order_by(Debt.id)
+        ).all()
+        newer = {d.id: d for d in session.scalars(select(Debt).where(Debt.id.in_([o.superseded_by_id for o in old_rows])))} if old_rows else {}
+        for old in old_rows:
+            new = newer.get(old.superseded_by_id)
+            replaced.append(
+                {
+                    "name": label(old),
+                    "principal_krw": float(old.amount_million_krw) * 1e6 if old.amount_million_krw is not None else None,
+                    "maturity_date": old.maturity_date.isoformat() if old.maturity_date else None,
+                    "replaced_by": label(new) if new else None,
+                    "filed_at": new.snapshot_as_of.isoformat() if new else None,
+                    "url": new.source_document if new else None,
+                }
+            )
+    return {"added": added, "replaced": replaced}
+
+
 def compute_refinancing(
     session: Session, *, today: date, shifts: Sequence[float] = SHIFTS, reit_names: Sequence[str] | None = None
 ) -> Run:
@@ -149,46 +190,53 @@ def compute_refinancing(
     history = load_history(session)
     as_of, benchmarks, shown_benchmarks = current_benchmarks(history)
 
-    # 리츠마다 가장 최근 공시 기준일의 차입만 쓴다(기준일마다 행이 쌓이므로).
-    latest = select(Debt.reit_id, func.max(Debt.snapshot_as_of).label("snapshot")).group_by(Debt.reit_id).subquery()
-    debts = session.scalars(
-        select(Debt).join(latest, (Debt.reit_id == latest.c.reit_id) & (Debt.snapshot_as_of == latest.c.snapshot)).order_by(Debt.id)
-    ).all()
-    by_reit: dict[int, list[Debt]] = {}
-    for debt in debts:
-        by_reit.setdefault(debt.reit_id, []).append(debt)
-    type_samples = spread_samples(debts, history)
+    # 리츠마다 가장 최근 공시 기준일의 차입 목록에, 그 뒤 승인한 공시의 차입을 덧붙이고 대체된 것을 뺀 것이 지금의 차입이다(current_debts.py).
+    # 가산금리 표본은 일괄 적재 목록(대체된 행 포함)으로만 만든다. 새로 덧붙인 단기사채 같은 행이 유형별 분포를 흔들지 않게 하려는 것이다.
+    view = load_debt_view(session)
+    base_by_reit: dict[int, list[Debt]] = {}
+    for debt in view.base:
+        base_by_reit.setdefault(debt.reit_id, []).append(debt)
+    type_samples = spread_samples(view.base, history)
 
     query = select(Reit).order_by(Reit.name)
     if reit_names:
         query = query.where(Reit.name.in_(reit_names))
     for reit in session.scalars(query):
-        reit_debts = by_reit.get(reit.id)
+        reit_debts = view.current.get(reit.id)
         if not reit_debts:
             run.skipped[reit.name] = "공시 차입 자료가 없다"
             continue
 
         plan = plan_loans(
-            reit_debts, today=today, history=history, type_samples=type_samples, own_samples=instrument_samples(reit_debts, history)
+            reit_debts, today=today, history=history, type_samples=type_samples,
+            own_samples=instrument_samples(base_by_reit.get(reit.id, []), history),
         )
         market_row = session.scalar(
             select(ReitMarket).where(ReitMarket.reit_id == reit.id).order_by(ReitMarket.as_of.desc()).limit(1)
         )
         market, notes = resolve_market(market_row)
 
-        snapshot = max(d.snapshot_as_of for d in reit_debts)
+        snapshot = view.snapshot.get(reit.id)  # 일괄 적재 목록이 없고 승인한 공시만 있는 리츠는 None
         newer = newer_borrowings(session, reit.id, snapshot)
-        if newer:
+        applied = applied_updates(session, reit.id, reit_debts, snapshot)
+        if applied["added"]:
             notes.append(
-                f"차입 목록의 공시 기준일({snapshot}) 이후 자금차입 공시가 {len(newer)}건 있다(정정 포함). "
+                f"차입 목록의 공시 기준일({snapshot}) 이후 자금차입 공시 중 확인해 반영한 차입이 {len(applied['added'])}건, "
+                f"그 때문에 뺀 기존 차입이 {len(applied['replaced'])}건 있다"
+            )
+        if newer:
+            since = f"공시 기준일({snapshot}) 이후" if snapshot else "확인 전"
+            notes.append(
+                f"차입 목록의 {since} 자금차입 공시가 {len(newer)}건 있다(정정 포함). "
                 "아직 차입 목록에 반영하지 못해 이 계산이 최신이 아닐 수 있다"
             )
 
         assumptions = {
             "benchmarks": shown_benchmarks,
             "horizon": {"from": today.isoformat(), "to": (today + timedelta(days=HORIZON_DAYS)).isoformat()},
-            "snapshot_as_of": snapshot.isoformat(),
+            "snapshot_as_of": snapshot.isoformat() if snapshot else None,
             "newer_borrowings": newer,
+            "applied": applied,
             "loans": plan.included,
             "excluded": plan.excluded,
             "not_due": plan.not_due,

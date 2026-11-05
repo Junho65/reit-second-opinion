@@ -69,6 +69,46 @@ function Scenarios({ item }) {
   )
 }
 
+function rateText(a) {
+  if (a.rate_pct != null) return `금리 ${pct(a.rate_pct)}`
+  if (a.benchmark && a.spread_pct != null) return `${a.benchmark} + ${pct(a.spread_pct)}`
+  return '금리 미확정'
+}
+
+// 공시를 사람이 확인해 차입 목록에 반영한 내용: 덧붙인 차입과, 그 때문에 뺀 기존 차입.
+function AppliedUpdates({ applied }) {
+  const added = applied?.added ?? []
+  const replaced = applied?.replaced ?? []
+  if (added.length === 0 && replaced.length === 0) return null
+  return (
+    <details>
+      <summary>
+        공시를 확인해 반영한 차입 {added.length}건 · 그 때문에 뺀 기존 차입 {replaced.length}건
+      </summary>
+      <ul className="excluded">
+        {added.map((a, i) => (
+          <li key={`add-${i}`}>
+            추가:{' '}
+            <a href={a.url} target="_blank" rel="noreferrer">
+              {a.filed_at}
+            </a>{' '}
+            {a.name} {a.principal_krw != null ? eok(a.principal_krw) : '금액 미확인'}, {rateText(a)}, 만기 {a.maturity_date ?? '미정'}
+          </li>
+        ))}
+        {replaced.map((r, i) => (
+          <li key={`rep-${i}`}>
+            뺌: {r.name} {r.principal_krw != null ? eok(r.principal_krw) : ''} (만기 {r.maturity_date ?? '미정'}) →{' '}
+            <a href={r.url} target="_blank" rel="noreferrer">
+              {r.filed_at} 공시
+            </a>
+            의 {r.replaced_by ?? '새 차입'}이 대체
+          </li>
+        ))}
+      </ul>
+    </details>
+  )
+}
+
 function Card({ item }) {
   const total = item.loans.reduce((sum, l) => sum + l.principal_krw, 0)
   const base = item.scenarios.find((s) => s.shift_pct === 0) ?? item.scenarios[0]
@@ -79,7 +119,7 @@ function Card({ item }) {
     <article className="card">
       <h2>{item.reit}</h2>
       <p className="sub">
-        차입 공시 기준일 {item.snapshot_as_of} · 기준금리 {item.as_of}
+        차입 공시 기준일 {item.snapshot_as_of ?? '없음(확인한 공시만)'} · 기준금리 {item.as_of}
       </p>
 
       <dl>
@@ -117,10 +157,12 @@ function Card({ item }) {
         </p>
       ))}
 
+      <AppliedUpdates applied={item.applied} />
+
       {item.newer_borrowings.length > 0 && (
         <details>
           <summary>
-            차입 목록 이후 새로 공시된 자금차입 {item.newer_borrowings.length}건 (아직 계산에 반영하지 못함)
+            차입 목록 이후 새로 공시된 자금차입 {item.newer_borrowings.length}건 (아직 확인하지 않아 계산에 반영하지 못함)
           </summary>
           <ul className="excluded">
             {item.newer_borrowings.map((b, i) => (

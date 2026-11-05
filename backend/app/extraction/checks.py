@@ -35,15 +35,20 @@ def _has(values: list[float], target: float, tol: float = 1e-6) -> bool:
 _DATE = re.compile(r"(?<!\d)(\d{4}|\d{2})\s*[.\-/년]\s*(\d{1,2})\s*[.\-/월]\s*(\d{1,2})(?!\d)|(?<!\d)(\d{4})(\d{2})(\d{2})(?!\d)")
 
 
-def dates_in(text: str) -> set[date]:
-    found: set[date] = set()
+def dates_at(text: str) -> list[tuple[int, date]]:
+    """글에 쓰인 날짜와 그 위치. 위치는 NFKC로 맞춘 글 기준이다(숫자와 단위가 바뀌는 글자가 없으면 원문과 같다)."""
+    found: list[tuple[int, date]] = []
     for match in _DATE.finditer(unicodedata.normalize("NFKC", text)):
         year, month, day = match.group(1, 2, 3) if match.group(1) else match.group(4, 5, 6)
         try:
-            found.add(date(int(year) + (2000 if int(year) < 100 else 0), int(month), int(day)))
+            found.append((match.start(), date(int(year) + (2000 if int(year) < 100 else 0), int(month), int(day))))
         except ValueError:
             continue
     return found
+
+
+def dates_in(text: str) -> set[date]:
+    return {day for _, day in dates_at(text)}
 
 
 def _months_between(start: str | None, end: str | None) -> int | None:
