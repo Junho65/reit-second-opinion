@@ -1,0 +1,597 @@
+/* 근거 Q&A. 색은 index.css의 변수를 쓰고, 경고와 오류 색만 여기서 정한다(어두운 화면용 값 포함). */
+.qa {
+  --qa-warn: #d97706;
+  --qa-err: #b91c1c;
+  --qa-ok: #15803d;
+}
+
+@media (prefers-color-scheme: dark) {
+  .qa {
+    --qa-warn: #f59e0b;
+    --qa-err: #f87171;
+    --qa-ok: #4ade80;
+  }
+}
+
+.qa .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.qa :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.qa-intro,
+.qa-notready {
+  font-size: 14px;
+}
+
+.qa-notready {
+  padding: 8px 12px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+}
+
+.qa-panel {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* 대화 영역: 높이를 고정해, 답이 늘어도 아래 입력창이 밀려 내려가지 않게 한다. */
+.qa-log {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  height: clamp(260px, 56vh, 540px);
+  padding: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--social-bg);
+}
+
+.qa-empty {
+  margin: auto;
+  max-width: 30em;
+  text-align: center;
+  font-size: 14px;
+}
+
+.qa-turn {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.qa-q {
+  display: grid;
+  gap: 2px;
+  justify-self: end;
+  max-width: min(36em, 90%);
+}
+
+.qa-scope {
+  justify-self: end;
+  font-size: 12px;
+}
+
+.qa-q p {
+  padding: 8px 12px;
+  border: 1px solid var(--accent-border);
+  border-radius: 12px 12px 2px 12px;
+  background: var(--accent-bg);
+  color: var(--text-h);
+  font-size: 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.qa-a {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px 12px 12px 2px;
+  background: var(--bg);
+}
+
+/* 도구 단계 */
+.qa-steps {
+  display: grid;
+  gap: 3px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.qa-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.qa-step-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--qa-ok);
+}
+
+.qa-step.failed .qa-step-dot {
+  background: var(--qa-warn);
+}
+
+.qa-step.running .qa-step-dot {
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  background: none;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  animation: qa-spin 0.8s linear infinite;
+}
+
+.qa-step-label {
+  flex: none;
+  color: var(--text-h);
+}
+
+.qa-step-sum {
+  flex: none;
+}
+
+.qa-step-detail {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.8;
+}
+
+@keyframes qa-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes qa-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* 답 */
+.qa-text {
+  color: var(--text-h);
+  font-size: 16px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.qa-text strong {
+  font-weight: 650;
+}
+
+.qa-wait {
+  font-size: 14px;
+  animation: qa-pulse 1.4s ease-in-out infinite;
+}
+
+.qa-muted-line,
+.qa-notice {
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.qa-notice {
+  font-size: 12px;
+}
+
+/* 근거 칩 */
+.qa-cite {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 1.5em;
+  height: 1.5em;
+  margin-left: 3px;
+  padding: 0 0.35em;
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  background: var(--accent-bg);
+  color: var(--text-h);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1;
+  vertical-align: 0.45em;
+  cursor: pointer;
+}
+
+.qa-cite::after {
+  content: '';
+  position: absolute;
+  inset: -6px -3px;
+}
+
+.qa-cite:hover {
+  border-color: var(--accent);
+}
+
+.qa-cite.pending {
+  background: none;
+  cursor: default;
+  opacity: 0.65;
+}
+
+/* 근거 목록 */
+.qa-sources {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.qa-sources h3 {
+  margin: 0 0 6px;
+  color: var(--text-h);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.qa-sources ol,
+.qa-sources-plain {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qa-src {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  transition:
+    background-color 0.6s,
+    border-color 0.6s;
+}
+
+.qa-src.plain {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.qa-src.flash {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  transition: none;
+}
+
+.qa-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  background: var(--accent-bg);
+  color: var(--text-h);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.qa-src-body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.qa-src-title {
+  color: var(--text-h);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.qa-src-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.qa-kind {
+  padding: 1px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-h);
+}
+
+.qa-kind.own {
+  border-color: var(--accent-border);
+  background: var(--accent-bg);
+}
+
+.qa-src blockquote {
+  margin: 0;
+  padding-left: 10px;
+  border-left: 3px solid var(--border);
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* 긴 인용은 3줄까지만 보인다. 실제로 잘렸을 때(clipped)만 끝을 흐리게 한다. */
+.qa-src blockquote.clamp {
+  max-height: 4.5em;
+  overflow: hidden;
+}
+
+.qa-src blockquote.clamp.clipped {
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+
+.qa-link {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.qa-src-link {
+  justify-self: start;
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.qa-src-own {
+  font-size: 12px;
+}
+
+.qa-more {
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.qa-more summary {
+  cursor: pointer;
+}
+
+.qa-more ul {
+  margin-top: 8px;
+}
+
+/* 경고, 답하지 않음, 오류 */
+.qa-warn,
+.qa-blocked,
+.qa-error {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border: 1px solid;
+  border-radius: 8px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.qa-body > :first-child {
+  margin-top: 0;
+}
+
+.qa-blocked {
+  margin-bottom: 4px;
+  border-color: var(--border);
+  border-left: 4px solid var(--accent);
+  background: var(--code-bg);
+  color: var(--text);
+}
+
+.qa-blocked strong,
+.qa-error strong,
+.qa-warn strong {
+  color: var(--text-h);
+}
+
+.qa-warn {
+  border-color: var(--qa-warn);
+  background: color-mix(in srgb, var(--qa-warn) 12%, transparent);
+}
+
+.qa-warn ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.qa-error {
+  border-color: var(--qa-err);
+  background: color-mix(in srgb, var(--qa-err) 10%, transparent);
+}
+
+.qa-error strong {
+  color: var(--qa-err);
+}
+
+/* 한도에 도달한 경우는 고장이 아니므로 오류보다 차분한 색으로 보여 준다. */
+.qa-error.limit {
+  border-color: var(--qa-warn);
+  background: color-mix(in srgb, var(--qa-warn) 10%, transparent);
+}
+
+.qa-error.limit strong {
+  color: var(--text-h);
+}
+
+/* 입력 */
+.qa-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.qa-chip {
+  max-width: 100%;
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text-h);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+.qa-chip:hover:not(:disabled) {
+  border-color: var(--accent-border);
+  background: var(--accent-bg);
+}
+
+.qa-chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.qa-form {
+  display: grid;
+  gap: 8px;
+}
+
+.qa-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 3.4em;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text-h);
+  font: inherit;
+  font-size: 16px;
+  resize: vertical;
+}
+
+.qa-form textarea:disabled {
+  opacity: 0.6;
+}
+
+.qa-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.qa-reit {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.qa-reit select {
+  max-width: 100%;
+}
+
+.qa-spacer {
+  flex: 1 1 0;
+}
+
+.qa-btn {
+  min-height: 36px;
+  padding: 6px 16px;
+  border: 1px solid var(--text-h);
+  border-radius: 8px;
+  background: var(--text-h);
+  color: var(--bg);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.qa-btn.ghost {
+  border-color: var(--border);
+  background: transparent;
+  color: var(--text-h);
+}
+
+.qa-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.qa-hint {
+  font-size: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qa-step.running .qa-step-dot,
+  .qa-wait {
+    animation: none;
+  }
+
+  .qa-src {
+    transition: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .qa.cards {
+    padding-inline: 16px;
+  }
+
+  .qa-panel {
+    padding: 14px;
+  }
+
+  .qa-q {
+    max-width: 94%;
+  }
+
+  .qa-a {
+    padding: 10px 12px;
+  }
+
+  .qa-reit {
+    flex: 1 1 100%;
+  }
+
+  .qa-spacer {
+    display: none;
+  }
+
+  .qa-actions .qa-btn {
+    flex: 1 1 auto;
+    min-height: 40px;
+  }
+}

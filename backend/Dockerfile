@@ -1,11 +1,13 @@
-# api: GET /valuation 등 요청을 받는 서버. 번들로 계산하는 배치(numpy, pandas, scipy)는 넣지 않아 이미지가 작다.
+# api: GET /valuation 등 요청을 받는 서버. 번들로 계산하는 배치(pandas, scipy)는 넣지 않아 이미지가 작다.
+# 근거 Q&A가 질문을 벡터로 바꾸려고 onnxruntime, tokenizers(와 numpy)만 더한다(requirements-qa.txt). 모델 파일은 이미지에 넣지 않고
+# QA_MODEL_DIR(compose에서는 ./backend/artifacts/bge-m3)로 붙인다.
 FROM python:3.12-slim AS api
 
 WORKDIR /srv
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+COPY requirements.txt requirements-qa.txt ./
+RUN pip install --no-cache-dir -r requirements.txt -r requirements-qa.txt
 
 COPY alembic.ini .
 COPY alembic ./alembic

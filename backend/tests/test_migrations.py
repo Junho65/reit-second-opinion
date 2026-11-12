@@ -22,6 +22,8 @@ EXPECTED_TABLES = {
     "debt_extraction",
     "ownership_entity",
     "ownership_edge",
+    "chunk",
+    "qa_log",
 }
 
 

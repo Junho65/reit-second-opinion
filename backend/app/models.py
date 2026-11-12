@@ -2,6 +2,7 @@
 
 - reit, disclosure, asset, debt, sample, ownership_entity, ownership_edge: 수집해 저장하는 원자료
 - valuation_cache, refi_cache: 오프라인에서 미리 계산한 결과. API는 이 표만 읽는다
+- chunk, qa_log: 근거 Q&A. chunk는 공시 원문 조각과 벡터(pgvector), qa_log는 질문마다의 기록
 - 금액 단위: sample.price, asset의 가격은 각 행의 currency 기준 원 단위(원, 달러 등),
   debt.amount_million_krw는 원화 환산 백만 원
 """
@@ -29,6 +30,7 @@ from sqlalchemy import (
     func,
     text,
 )
+from pgvector.sqlalchemy import Vector
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -355,3 +357,56 @@ class OwnershipEdge(Base):
     evidence: Mapped[str | None] = mapped_column(Text)  # 원문에서 가져온 근거 줄(여러 줄이면 줄바꿈으로 구분)
     note: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = _created_at()
+
+
+EMBEDDING_DIM = 1024  # BGE-M3 dense
+
+
+class Chunk(Base):
+    """공시 원문을 목차 단위 문단으로 자른 조각(근거 Q&A의 검색 대상). embedding은 BGE-M3 dense 벡터(정규화, 코사인 거리).
+
+    ordinal은 한 공시 안에서의 순서, section은 그 조각이 속한 목차 경로라서 원문 위치를 다시 찾을 수 있다.
+    """
+
+    __tablename__ = "chunk"
+    __table_args__ = (
+        UniqueConstraint("disclosure_id", "ordinal"),
+        Index("ix_chunk_embedding", "embedding", postgresql_using="hnsw", postgresql_with={"m": 16, "ef_construction": 64}, postgresql_ops={"embedding": "vector_cosine_ops"}),
+        Index("ix_chunk_text_trgm", "text", postgresql_using="gin", postgresql_ops={"text": "gin_trgm_ops"}),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    disclosure_id: Mapped[int] = mapped_column(ForeignKey("disclosure.id", ondelete="CASCADE"), index=True)
+    reit_id: Mapped[int] = mapped_column(ForeignKey("reit.id"), index=True)  # 검색을 리츠로 좁히려고 disclosure에서 옮겨 둔 값
+    ordinal: Mapped[int] = mapped_column(Integer)
+    section: Mapped[str | None] = mapped_column(Text)
+    text: Mapped[str] = mapped_column(Text)
+    embedding: Mapped[list[float] | None] = mapped_column(Vector(EMBEDDING_DIM))
+    embedding_model: Mapped[str | None] = mapped_column(String(60))
+    created_at: Mapped[datetime] = _created_at()
+
+
+class QaLog(Base):
+    """Q&A 한 번의 기록: 질문, 어떤 도구를 불렀는지, 답과 근거, 토큰과 비용. 하루 비용 상한과 평가(Faithfulness)에 쓴다."""
+
+    __tablename__ = "qa_log"
+    __table_args__ = (CheckConstraint("status IN ('ok', 'blocked', 'limit', 'error')", name="status"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    created_at: Mapped[datetime] = _created_at()
+    question: Mapped[str] = mapped_column(Text)
+    reit_id: Mapped[int | None] = mapped_column(ForeignKey("reit.id"))
+    status: Mapped[str] = mapped_column(String(8))  # ok, blocked(권유 요청 등 답하지 않음), limit(하루 한도), error
+    source: Mapped[str] = mapped_column(String(8), server_default=text("'app'"))  # app(화면, 터미널), eval(평가: 하루 비용 한도에 넣지 않는다)
+    answer: Mapped[str | None] = mapped_column(Text)
+    model: Mapped[str | None] = mapped_column(String(40))
+    steps: Mapped[int] = mapped_column(SmallInteger, server_default=text("0"))
+    input_tokens: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    output_tokens: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    cache_read_tokens: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    cache_write_tokens: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    cost_usd: Mapped[Decimal] = mapped_column(Numeric(10, 4), server_default=text("0"))
+    tools: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))
+    sources: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))
+    warnings: Mapped[list[str]] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))
+    error: Mapped[str | None] = mapped_column(Text)

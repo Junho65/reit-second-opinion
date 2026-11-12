@@ -36,6 +36,14 @@ services:
       NEO4J_URI: bolt://neo4j:7687
       NEO4J_USER: neo4j
       NEO4J_PASSWORD: ${NEO4J_PASSWORD:-reit_dev_password}
+      # 근거 Q&A: 키가 없으면 /qa가 꺼진다. 모델 폴더는 python -m app.qa.embedding download로 받은 것을 붙인다.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      QA_MODEL: ${QA_MODEL:-claude-opus-5-5}
+      QA_DAILY_COST_CAP_USD: ${QA_DAILY_COST_CAP_USD:-3}
+      QA_QUESTION_COST_CAP_USD: ${QA_QUESTION_COST_CAP_USD:-1}
+      QA_MODEL_DIR: /srv/artifacts/bge-m3
+    volumes:
+      - ./backend/artifacts/bge-m3:/srv/artifacts/bge-m3:ro
     ports:
       - "8000:8000"
     depends_on:

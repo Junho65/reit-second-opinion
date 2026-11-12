@@ -1,13 +1,26 @@
 # SITE_ADDRESS가 ":80"이면 HTTP로만, 도메인(예: reit.example.com)이면 Caddy가 HTTPS 인증서를 받아 80과 443에서 서빙한다.
 {$SITE_ADDRESS::80} {
-	encode gzip zstd
+	# 근거 Q&A(POST /api/qa)는 SSE라 압축하지 않고 쓰는 즉시 흘려 보낸다(압축 버퍼에 걸리면 답이 끝나야 보인다).
+	@qa path /api/qa /api/qa/*
+	handle @qa {
+		# 질문은 500자 이하다. 그보다 훨씬 큰 본문은 백엔드가 통째로 읽어 메모리에 올리기 전에 여기서 413으로 돌려보낸다.
+		request_body {
+			max_size 8KB
+		}
+		uri strip_prefix /api
+		reverse_proxy backend:8000 {
+			flush_interval -1
+		}
+	}
 
 	# 개발 서버의 프록시와 같다: /api/health -> 백엔드의 /health
 	handle_path /api/* {
+		encode gzip zstd
 		reverse_proxy backend:8000
 	}
 
 	handle {
+		encode gzip zstd
 		root * /srv
 		try_files {path} /index.html
 		file_server

@@ -44,6 +44,15 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: *database-url
+      # 근거 Q&A. 키를 비워 두면 /qa는 꺼진 채로 나머지 기능만 돈다. 하루 한도를 넘으면 그날은 답하지 않는다.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      QA_MODEL: ${QA_MODEL:-claude-opus-5-5}
+      QA_DAILY_COST_CAP_USD: ${QA_DAILY_COST_CAP_USD:-3}
+      QA_QUESTION_COST_CAP_USD: ${QA_QUESTION_COST_CAP_USD:-1}
+      QA_MODEL_DIR: /srv/artifacts/bge-m3
+    volumes:
+      # 질문을 벡터로 바꾸는 모델(약 570MB). 서버에서 `python -m app.qa.embedding download`로 받거나 로컬에서 복사한다. deploy/README.md 참고
+      - ./backend/artifacts/bge-m3:/srv/artifacts/bge-m3:ro
     depends_on:
       migrate:
         condition: service_completed_successfully

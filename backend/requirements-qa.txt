@@ -1,0 +1,6 @@
+# 근거 Q&A의 문단 벡터(BGE-M3 int8 ONNX, CPU)에만 필요하다. 질문을 벡터로 바꿀 때와 공시 색인(python -m app.qa index)에서 쓴다.
+# numpy는 requirements-model.txt와 같은 버전이다. tokenizers는 huggingface_hub, tqdm 같은 순수 파이썬 의존을 함께 가져온다.
+# 모델 파일(약 570MB)은 pip이 아니라 `python -m app.qa.embedding download`로 backend/artifacts/bge-m3/ 에 받는다.
+numpy==2.2.6
+onnxruntime==1.31.1
+tokenizers==0.23.3
