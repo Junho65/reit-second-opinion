@@ -1,8 +1,8 @@
 """편입 자산의 추정 가치를 미리 계산해 valuation_cache에 넣는다. 실행은 `python -m app.valuation_batch --bundle <번들.json>`.
 
 학습은 철도 데이터가 있는 PC에서 tools/train_bundle.py가 하고 번들을 만든다. 여기서는 번들로 추정만 한다. 대상은
-학습 표본에도 있는 자산(asset.sample_id)이고, 번들이 그 행을 학습에서 뺀 경우에만 추정한다. 학습에 들어간 행을
-추정하면 표본 안 값이라 검증이 되지 않는다.
+학습 표본에도 있는 자산(asset.sample_id; 연결은 app.asset_links)이고, 번들이 그 행을 학습에서 뺀 경우에만 추정한다.
+학습에 들어간 행을 추정하면 표본 안 값이라 검증이 되지 않는다.
 
 numpy, pandas, scipy가 필요해서 API(app.main)는 이 모듈을 import하지 않는다. API가 읽는 쪽은 app.valuation이다.
 """
@@ -11,8 +11,9 @@ from __future__ import annotations
 import argparse
 import math
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any, Mapping, Sequence
 
 import numpy as np
 import pandas as pd
@@ -46,8 +47,12 @@ TYPED_TO_SOURCE = {
 NUMERIC_TYPED = ("price", "gross_floor_area", "land_area", "completion_year", "latitude", "longitude", "is_strata")
 
 
-def sample_frame(samples: Sequence[Sample]) -> pd.DataFrame:
-    """sample 행 -> 모델 입력 표(적재 전 parquet 행과 같은 열 이름과 값)."""
+def sample_frame(samples: Sequence[Sample], as_of: Mapping[int, str] | None = None) -> pd.DataFrame:
+    """sample 행 -> 모델 입력 표(적재 전 parquet 행과 같은 열 이름과 값).
+
+    as_of(source_id -> 'YYYY-MM-DD')에 든 행은 날짜를 그 날로 바꾼다. 모델은 거래 연도를 시간 요인과 건물 나이(연도 - 준공연도)에
+    쓰므로, 표본 행이 옛 거래뿐인 건물을 편입일 기준으로 추정할 때 쓴다(번들이 같은 날짜로 철도 접근도를 저장해 두었다).
+    """
     records = []
     for sample in samples:
         record: dict[str, Any] = {}
@@ -57,6 +62,8 @@ def sample_frame(samples: Sequence[Sample]) -> pd.DataFrame:
                 value = math.nan if value is None else float(value)
             record[column] = value
         record.update(sample.features)
+        if as_of and sample.source_id in as_of:
+            record["contract_date"] = date.fromisoformat(as_of[sample.source_id])
         records.append(record)
     frame = pd.DataFrame(records)
     # 한 행짜리 표에서 값이 전부 비면 object(None)가 된다. 원본 표에서는 결측이 NaN이었다.
@@ -94,7 +101,7 @@ def compute_valuations(session: Session, bundle: Bundle, asset_ids: Sequence[int
     if not ready:
         return run
 
-    estimates = model_bundle.estimate(bundle, sample_frame([sample for _, sample in ready]))
+    estimates = model_bundle.estimate(bundle, sample_frame([sample for _, sample in ready], bundle.as_of))
     for (asset, sample), (_, parts) in zip(ready, estimates.iterrows()):
         total = parts["total"]
         if not math.isfinite(total) or total <= 0:

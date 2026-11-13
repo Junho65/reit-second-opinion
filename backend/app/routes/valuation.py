@@ -12,7 +12,7 @@ from app.valuation import latest_valuations
 
 router = APIRouter(prefix="/valuation", tags=["valuation"])
 
-NEEDS_REVIEW_NOTE = "추가 확인 필요: 편입가가 추정 범위를 벗어났다"
+NEEDS_REVIEW_NOTE = "추가 확인 필요: 편입가가 추정 범위보다 {direction}"  # 높다 | 낮다. 비싸게 샀다는 판정이 아니라 비교 결과다
 
 
 class Valuation(BaseModel):
@@ -41,7 +41,10 @@ class Valuation(BaseModel):
 
 def _present(row: dict) -> Valuation:
     outside = row["within_range"] is False
-    return Valuation(**row, needs_review=outside, note=NEEDS_REVIEW_NOTE if outside else None)
+    note = None
+    if outside:
+        note = NEEDS_REVIEW_NOTE.format(direction="높다" if row["acquisition_price"] > row["range_high"] else "낮다")
+    return Valuation(**row, needs_review=outside, note=note)
 
 
 @router.get("", response_model=list[Valuation])

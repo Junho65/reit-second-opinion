@@ -35,6 +35,12 @@ diff --strip-trailing-cr C:/pywork/milleans/investor_tools/modeling/builders_mod
 
 철도 접근 인구 항의 감쇠 모수(tau)는 `fit()`이 학습 중에 철도망과 인구로 매번 다시 계산하며 배운다. 그 데이터를 가져오지 않았으므로 이 복사본에서 한국 행이 있는 `fit()`은 `RailAccessError`로 멈춘다(항을 빼고 조용히 학습하지 않도록 일부러 그렇게 했다). 추정(`predict`, `predict_components`)은 학습된 spec이 있으면 된다. 행에 저장된 `rail_access`가 spec의 tau와 같고(`rail_access_tau`) 그 행의 월과 같은 달(`rail_access_month`)이어야 읽는다. 아니면 그 행은 NaN이라 가격이 나오지 않는다. milleans도 같은 방식으로 운영한다(서버는 모델을 돌리지 않고 로컬에서 계산한 값을 올린다).
 
+## 학습은 이 복사본으로, 데이터는 커밋된 파일로 (2026-11-13)
+
+`tools/train_bundle.py`는 milleans의 `builders_model`이 아니라 이 복사본(`app/model`)으로 학습하고, 철도 접근도 모듈만 milleans의 것을 끼운다(`tools/check_vendored_fit.py`와 같은 방식). 학습 데이터도 인자(`--dataset`)로 받는다. milleans의 작업 트리가 계속 바뀌기 때문이다. 2026-11-13에 보니 `builders_model.py`에 커밋되지 않은 변경(지하철 일자리 거점 접근도 항, 주택법 기준 주거 부분유형)이 있었고 학습 데이터도 국내 435행에서 470행으로 늘어 있었다. 그 모델로 학습한 spec을 이 복사본이 같은 값으로 추정한다고는 확인하지 않았다.
+
+그래서 번들은 복사본의 모델과 커밋된 데이터 파일로 만든다. 번들에 쓴 데이터는 `git -C C:/pywork/milleans show f40c95ec:data/datasets/price_pooled_training_dataset.parquet`로 꺼낸다(기존 번들의 `milleans_head`이고, 국내 행 435개가 번들의 철도 접근도 행과 id까지 같다). 번들에는 데이터 파일과 복사본 모델의 SHA-256이 남는다(`dataset`, `model_sha256`).
+
 ## 실행 환경
 
 원본 수치를 낸 환경과 같은 버전으로 고정했다(`requirements-model.txt`): numpy 2.2.6, pandas 2.2.2, scipy 1.13.1, shapely 2.1.2, pyarrow 24.0.0. pandas 3.x에서는 문자열 dtype과 복사 의미가 바뀌어, 같은 수치가 나온다고 확인하지 않았다.

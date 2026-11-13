@@ -42,8 +42,9 @@ curl http://localhost/api/health
 ## 로컬에서 계산하고 결과를 올리기(매달)
 
 ```bash
-# 이 PC: 학습(milleans venv) -> 번들 -> 개발 DB에 계산
-python backend/tools/train_bundle.py --out backend/artifacts/kr-2026-12-01.json --exclude-ids 624
+# 이 PC: 학습(milleans venv) -> 번들 -> 개발 DB에 계산. 데이터와 빼는 행은 README "편입가 검증"
+cd backend && .venv/Scripts/python -m app.asset_links && cd ..
+python backend/tools/train_bundle.py --dataset backend/artifacts/price_pooled_training_dataset-f40c95ec.parquet --out backend/artifacts/kr-2026-12-01.json $(cd backend && .venv/Scripts/python -m app.asset_links --train-args)
 cd backend && .venv/Scripts/python -m app.valuation_batch --bundle artifacts/kr-2026-12-01.json && cd ..
 
 # 개발 DB를 덤프해 서버로 옮기고 복원한다

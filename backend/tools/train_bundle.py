@@ -1,5 +1,6 @@
 # milleans PC only: run with the milleans venv (it needs the rail network and population downloads).
-#   python train_bundle.py --out <bundle.json> [--country "Republic of Korea"] [--exclude-ids 624] [--folds 5]
+#   python train_bundle.py --dataset <price_pooled_training_dataset.parquet> --out <bundle.json>
+#                          [--country "Republic of Korea"] [--exclude-ids 624 563 ...] [--as-of 815=2026-08-13] [--folds 5]
 # -*- coding: utf-8 -*-
 """Train one country's builder's model and write the bundle the API side prices from.
 
@@ -8,10 +9,21 @@ estimate its range and each purchase price its place in that range, and the rail
 at the learned tau (pricing without the rail downloads reads it from here).
 
 Rows in --exclude-ids are the target assets: left out of the fit and the calibration, then priced by the result. This
-is figures/loo_hanwha.py with all target assets left out in one fit instead of one fit per asset.
+is figures/loo_hanwha.py with all target assets left out in one fit instead of one fit per asset. A building that has
+several rows (two sales, two appraisals) must have every one of them in --exclude-ids, or the model has seen its price.
+
+--as-of ID=YYYY-MM-DD prices a held-out row at another date than its own (a building whose only row is an older sale,
+priced at the day the REIT bought it). The date moves the time factor, the building's age and the month the rail
+access is taken at; it is written into the bundle so the pricing side uses the same one.
+
+The model is the vendored copy in app/model, not milleans' own builders_model: that project's model and its dataset
+change with its work (uncommitted too), and a bundle trained by a newer model carries terms the pricing side cannot
+apply. Only the rail-access module, which needs the downloads and is not vendored, is milleans'. The dataset is a file
+argument for the same reason: pass a committed version (see README), never the working tree's.
 """
 import argparse
 import datetime as dt
+import hashlib
 import json
 import os
 import subprocess
@@ -19,14 +31,29 @@ import sys
 import time
 
 ROOT = r'C:\pywork\milleans'
+BACKEND = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 parser = argparse.ArgumentParser()
+parser.add_argument('--dataset', required=True, help='price_pooled_training_dataset.parquet to train on')
 parser.add_argument('--out', required=True)
 parser.add_argument('--country', default='Republic of Korea')
 parser.add_argument('--exclude-ids', type=int, nargs='*', default=[])
+parser.add_argument('--as-of', nargs='*', default=[], metavar='ID=YYYY-MM-DD')
 parser.add_argument('--folds', type=int, default=5)
 parser.add_argument('--version', default=None)
 args = parser.parse_args()
+args.dataset = os.path.abspath(args.dataset)  # the cwd moves to ROOT below
+args.out = os.path.abspath(args.out)
+
+as_of = {}
+for item in args.as_of:
+    source_id, _, day = item.partition('=')
+    try:
+        as_of[int(source_id)] = dt.date.fromisoformat(day).isoformat()
+    except ValueError:
+        raise SystemExit(f'--as-of wants ID=YYYY-MM-DD, got {item!r}')
+if set(as_of) - set(args.exclude_ids):
+    raise SystemExit(f'--as-of ids must be held-out rows (in --exclude-ids): {sorted(set(as_of) - set(args.exclude_ids))}')
 
 os.chdir(ROOT)
 sys.path.insert(0, ROOT)
@@ -40,11 +67,34 @@ import scipy  # noqa: E402
 from sklearn.model_selection import KFold  # noqa: E402
 
 from investor_tools import rail_access_kr  # noqa: E402
-from investor_tools.modeling import builders_model as bm  # noqa: E402
 
-df = pd.read_parquet('data/datasets/price_pooled_training_dataset.parquet')
+# The vendored model, with only milleans' rail-access module swapped in (the same way tools/check_vendored_fit.py does).
+sys.path.insert(0, BACKEND)
+import app.model  # noqa: E402
+
+sys.modules['app.model.rail_access_kr'] = rail_access_kr
+app.model.rail_access_kr = rail_access_kr
+from app.model import builders_model as bm  # noqa: E402
+assert bm.__file__.startswith(BACKEND), bm.__file__
+
+
+def sha256(path, normalise_newlines=False):
+    with open(path, 'rb') as handle:
+        data = handle.read()
+    return hashlib.sha256(data.replace(b'\r\n', b'\n') if normalise_newlines else data).hexdigest()
+
+
+provenance = {
+    'dataset': {'file': os.path.basename(args.dataset), 'sha256': sha256(args.dataset)},
+    'model_sha256': sha256(os.path.join(BACKEND, 'app', 'model', 'builders_model.py'), normalise_newlines=True),
+}
+df = pd.read_parquet(args.dataset)
+provenance['dataset']['rows'] = len(df)
 df = df[bm.usable_mask(df) & bm.builders_eligible(df)].reset_index(drop=True)
 country = df[df['country'].astype('string').str.strip() == args.country].reset_index(drop=True)
+for source_id, day in as_of.items():
+    # contract_date is read first by both the year and the rail month rules (transaction_year, frame_months).
+    country.loc[country['id'] == source_id, 'contract_date'] = day
 held_out = country[country['id'].isin(args.exclude_ids)].reset_index(drop=True)
 missing = sorted(set(args.exclude_ids) - set(held_out['id']))
 if missing:
@@ -89,9 +139,11 @@ bundle = {
     'country': args.country,
     'trained_at': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),
     'milleans_head': head,
+    **provenance,
     'stack': {'numpy': np.__version__, 'pandas': pd.__version__, 'scipy': scipy.__version__},
     'n_train': int(len(rest)),
     'excluded_source_ids': sorted(int(i) for i in args.exclude_ids),
+    'as_of': {str(i): day for i, day in sorted(as_of.items())},
     'spec': spec.to_dict(),
     'calibration': {
         'folds': args.folds,

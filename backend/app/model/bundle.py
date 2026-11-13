@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import json
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Tuple
 
@@ -36,6 +36,9 @@ class Bundle:
     fsd: float  # 68th percentile of |residual|: the half-width of the range, in log units
     mdape_pct: float
     rail_access: Dict[int, Tuple[float, str]]  # source id -> (people reachable, 'YYYY-MM')
+    # source id -> 'YYYY-MM-DD': a held-out row priced at this date instead of its own (its rail access above was taken
+    # at that month). For a building whose only row is an older sale.
+    as_of: Dict[int, str] = field(default_factory=dict)
 
     @property
     def rail_tau(self) -> float | None:
@@ -62,6 +65,7 @@ def load_bundle(path: str | Path) -> Bundle:
             fsd=float(calibration["fsd"]),
             mdape_pct=float(calibration["mdape_pct"]),
             rail_access={int(k): (float(v["value"]), str(v["month"])) for k, v in payload["rail_access"].items()},
+            as_of={int(k): str(v) for k, v in payload.get("as_of", {}).items()},
         )
     except KeyError as exc:
         raise BundleError(f"bundle {path} lacks {exc}") from exc

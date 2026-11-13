@@ -168,6 +168,48 @@ def test_an_asset_without_stored_rail_access_cannot_be_priced(seeded, target):
     assert not run.stored and "철도 접근도" in next(iter(run.skipped.values()))
 
 
+def test_sample_frame_moves_only_the_date_of_an_as_of_row(seeded):
+    with Session(seeded) as session:
+        row = session.scalar(select(Sample).where(Sample.source_id == SOURCE_ID))
+        plain = sample_frame([row])
+        moved = sample_frame([row], {SOURCE_ID: "2026-08-12", 999: "2000-01-01"})
+    assert plain["contract_date"].iloc[0] == date(2024, 8, 12)
+    assert moved["contract_date"].iloc[0] == date(2026, 8, 12)
+    assert plain.drop(columns="contract_date").equals(moved.drop(columns="contract_date"))
+
+
+def test_an_as_of_date_prices_the_row_at_that_date(seeded, target):
+    """당산처럼 표본 행이 옛 거래뿐인 건물은 편입일로 추정한다. 날짜는 시간 요인과 건물 나이로 들어가고, 번들의 철도 접근도는 그 달 것이다."""
+    bundle = make_bundle(target)
+    rail = bundle.rail_access[SOURCE_ID]
+    moved = Bundle(**{**bundle.__dict__, "as_of": {SOURCE_ID: "2026-08-12"}, "rail_access": {SOURCE_ID: (rail[0], "2026-08")}})
+    with Session(seeded) as session, session.begin():
+        sample = session.scalar(select(Sample).where(Sample.source_id == SOURCE_ID))
+        frame = sample_frame([sample])
+        # 이 spec은 한국에 시간 기울기가 있다. 없으면 아래 비교가 날짜를 보지 못한다.
+        assert bm.build_time_factor(sample_frame([sample], moved.as_of), bundle.spec)[0] != pytest.approx(
+            bm.build_time_factor(frame, bundle.spec)[0]
+        )
+        run = compute_valuations(session, moved)
+    assert run.stored and not run.skipped
+
+    frame["contract_date"] = date(2026, 8, 12)  # 같은 일을 손으로 한 값과 같아야 한다
+    by_hand = model_bundle.estimate(moved, frame).iloc[0]["total"]
+    with Session(seeded) as session:
+        stored = float(session.scalar(select(ValuationCache)).estimated_value)
+    assert stored == pytest.approx(by_hand, rel=1e-12)
+    assert stored != pytest.approx(ESTIMATE, rel=1e-3)  # 날짜가 추정을 실제로 움직였다
+
+
+def test_an_as_of_row_needs_rail_access_of_the_same_month(seeded, target):
+    """번들의 철도 접근도가 표본 행의 옛 달 것이면(날짜만 바꿨다면) 가격을 내지 않는다. 다른 달의 값을 조용히 쓰지 않는다."""
+    bundle = make_bundle(target)
+    stale = Bundle(**{**bundle.__dict__, "as_of": {SOURCE_ID: "2026-08-12"}})  # 철도 접근도는 2024-08 것 그대로
+    with Session(seeded) as session, session.begin():
+        run = compute_valuations(session, stale)
+    assert not run.stored and "철도 접근도" in next(iter(run.skipped.values()))
+
+
 def test_an_asset_not_linked_to_a_sample_is_reported(seeded, target):
     with Session(seeded) as session, session.begin():
         reit = session.scalar(select(Reit))
@@ -220,13 +262,14 @@ def test_get_valuation_of_an_asset_without_estimate_is_404(client):
     assert response.status_code == 404
 
 
-def test_an_outside_price_gets_the_review_note(seeded, target, client):
+@pytest.mark.parametrize("price, direction", [("1500000000000", "높다"), ("200000000000", "낮다")])
+def test_an_outside_price_gets_the_review_note_with_its_direction(seeded, target, client, price, direction):
     with Session(seeded) as session, session.begin():
-        session.scalar(select(Asset)).acquisition_price = Decimal("1500000000000")
+        session.scalar(select(Asset)).acquisition_price = Decimal(price)
         compute_valuations(session, make_bundle(target))
     item = client.get("/valuation").json()[0]
     assert item["within_range"] is False and item["needs_review"] is True
-    assert item["note"].startswith("추가 확인 필요")
+    assert item["note"] == f"추가 확인 필요: 편입가가 추정 범위보다 {direction}"
 
 
 def test_latest_valuation_wins_when_a_newer_bundle_exists(seeded, target):

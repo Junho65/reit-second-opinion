@@ -38,6 +38,11 @@ def test_bundle_loads_with_its_spec_calibration_and_rail_access(tmp_path):
     assert list(bundle.residuals) == [-0.2, 0.0, 0.1, 0.3]
 
 
+def test_as_of_dates_are_read_when_present_and_absent_in_an_older_bundle(tmp_path):
+    assert model_bundle.load_bundle(write_bundle(tmp_path)).as_of == {}
+    assert model_bundle.load_bundle(write_bundle(tmp_path, as_of={"815": "2026-08-13"})).as_of == {815: "2026-08-13"}
+
+
 def test_a_bundle_missing_a_part_or_without_residuals_is_refused(tmp_path):
     payload = json.loads(write_bundle(tmp_path).read_text(encoding="utf-8"))
     del payload["rail_access"]

@@ -31,6 +31,7 @@ function Card({ item }) {
       <h2>{item.asset_name}</h2>
       <p className="sub">
         {item.reit} · {item.address ?? '주소 없음'}
+        {item.acquired_at && ` · 편입 ${item.acquired_at}`}
       </p>
       <RangeBar item={item} />
       <dl>
