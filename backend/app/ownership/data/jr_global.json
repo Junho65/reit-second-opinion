@@ -1,0 +1,39 @@
+{
+  "reit": "제이알글로벌리츠",
+  "note": "사람이 공시 원문에서 확인해 옮긴 구조다. 근거 줄(evidence)은 `python -m app.ownership verify`가 공시 원문에서 다시 찾아 대조한다. 뉴욕 498 Seventh Avenue는 미국 현지 투자자와 함께 가진 공동기업(498/7 Owners, LLC)이 보유해 지분법으로만 잡히고, 그 차입은 리츠의 부채에 연결되지 않는다. 지분율은 공시의 연결회사 합산 지분율(49.9%)이다. 벨기에 Finance Tower는 연결 대상 종속기업이 가진 것이라 이 구조에 넣지 않았다(차입이 이미 리츠 차입으로 들어간다).",
+  "sources": {
+    "annual": {"rcept_no": "20260930000867", "title": "[기재정정]사업보고서 2026.06 결산"}
+  },
+  "entities": [
+    {
+      "id": "owners",
+      "name": "498/7 Owners, LLC",
+      "label": "498/7 Owners(뉴욕 공동기업)",
+      "kind": "company",
+      "source": "annual",
+      "debt_match": ["맨하튼 498 7th Avenue"],
+      "financials": {
+        "as_of": "2026-06-30",
+        "total_assets_thousand_krw": 1137452272,
+        "liabilities_thousand_krw": 640851798,
+        "evidence": "유동자산|160,821,351,856|145,772,003,259|비유동자산|976,630,920,327|901,563,257,407|유동부채|24,251,798,383|25,023,759,546|비유동부채|616,600,000,000|573,960,000,000"
+      },
+      "note": "총자산과 부채는 공시된 공동기업 요약재무정보의 유동과 비유동을 합한 값이다. 차입(미화 4억 달러)은 이 법인이 가진 건물을 담보로 한 것이라 리츠의 부채총계에는 잡히지 않고, 공시의 비연결 look-through 차입으로만 나온다."
+    },
+    {
+      "id": "a498",
+      "name": "498 Seventh Avenue",
+      "label": "498 Seventh Avenue(뉴욕)",
+      "kind": "asset",
+      "source": "annual"
+    }
+  ],
+  "edges": [
+    {"owner": "@reit", "owned": "owners", "share_pct": 49.9, "basis": "shares", "as_of": "2026-06-30", "source": "annual",
+     "evidence": ["498/7 Owners, LLC(주1)|49.9%|미국|2026.06.30|부동산투자|지분법", "(주1) 연결회사의 지분율은 49.9%이지만 공동기업 약정에 따라 50%의 의결권을 행사합니다."],
+     "note": "연결회사(리츠와 종속기업을 합친) 지분율이다. 리츠는 ㈜제이알제28호위탁관리부동산투자회사, 498 Seventh KOR Holdco L.P, 498 Seventh KOR LLC를 거쳐 보유하며 모두 연결 대상이다. 공동기업 약정상 의결권은 50%이고, 지분율에는 공동기업 약정의 배당 순위가 반영되어 있지 않다."},
+    {"owner": "owners", "owned": "a498", "share_pct": 100, "basis": "asset", "as_of": "2026-06-30", "source": "annual",
+     "evidence": ["공동투자파트너쉽(Joint Venture) 형태로 498 Seventh Avenue에 투자하고 있는"],
+     "note": "사업보고서가 이 건물 투자를 미국 현지 투자자와의 공동투자 형태라고 적고, 공시된 공동기업이 이 법인 하나뿐이라 연결했다. 공동기업이 건물을 가진다고 직접 적은 줄은 없다."}
+  ]
+}

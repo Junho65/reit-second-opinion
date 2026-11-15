@@ -8,7 +8,7 @@ from datetime import date
 import pytest
 
 from app.config import MissingKey, get_key, read_env_file
-from app.sources import datago, ecos, opendart
+from app.sources import datago, ecos, opendart, overseas
 from app.sources import http
 from app.sources.http import SourceError
 
@@ -62,23 +62,37 @@ def test_fetch_retries_transient_errors_and_never_leaks_the_url(monkeypatch):
         def read(self):
             return b"ok"
 
-    def flaky(url, timeout):
-        attempts.append(url)
+    def flaky(request, timeout):
+        attempts.append(request.full_url)
         if len(attempts) < 3:
-            raise urllib.error.HTTPError(url, 504, "Gateway Timeout", None, None)
+            raise urllib.error.HTTPError(request.full_url, 504, "Gateway Timeout", None, None)
         return Response()
 
     monkeypatch.setattr(http.urllib.request, "urlopen", flaky)
     assert http.fetch("https://example.test/api", {"serviceKey": "SECRET"}) == b"ok"
     assert len(attempts) == 3
 
-    def always_down(url, timeout):
-        raise urllib.error.URLError("boom " + url)
+    def always_down(request, timeout):
+        raise urllib.error.URLError("boom " + request.full_url)
 
     monkeypatch.setattr(http.urllib.request, "urlopen", always_down)
     with pytest.raises(SourceError) as error:
         http.fetch("https://example.test/api", {"serviceKey": "SECRET"})
     assert "SECRET" not in str(error.value) and "example.test" in str(error.value)
+
+
+def test_fetch_sends_a_generic_user_agent_and_reports_the_http_status(monkeypatch):
+    seen = []
+
+    def not_found(request, timeout):
+        seen.append(request.get_header("User-agent"))
+        raise urllib.error.HTTPError(request.full_url, 404, "Not Found", None, None)
+
+    monkeypatch.setattr(http.urllib.request, "urlopen", not_found)
+    with pytest.raises(SourceError) as error:
+        http.fetch("https://example.test/api")
+    assert seen == [http.USER_AGENT] and "@" not in http.USER_AGENT  # 연락처 같은 개인 정보는 싣지 않는다
+    assert error.value.status == 404
 
 
 # --- ECOS -----------------------------------------------------------------------------------------------
@@ -95,6 +109,75 @@ def test_ecos_daily_rates_parses_rows_and_skips_blank_values():
     assert rows == [(date(2026, 11, 2), 3.34), (date(2026, 11, 4), 3.35)]
     url = fetcher.calls[0][0]
     assert "/K/json/kr/" in url and "817Y002/D/20261101/20261105/010502000" in url
+
+
+def test_ecos_daily_fx_reads_the_exchange_rate_table():
+    body = {"StatisticSearch": {"row": [{"TIME": "20261112", "DATA_VALUE": "1336.7"}, {"TIME": "20261113", "DATA_VALUE": "1332.4"}]}}
+    fetcher = responder(body)
+    rows = ecos.daily_fx("USD", date(2026, 11, 10), date(2026, 11, 13), key="K", fetcher=fetcher)
+    assert rows == [(date(2026, 11, 12), 1336.7), (date(2026, 11, 13), 1332.4)]
+    assert "731Y001/D/20261110/20261113/0000001" in fetcher.calls[0][0]
+    ecos.daily_fx("EUR", date(2026, 11, 10), date(2026, 11, 13), key="K", fetcher=fetcher)
+    ecos.daily_fx("GBP", date(2026, 11, 10), date(2026, 11, 13), key="K", fetcher=fetcher)
+    assert [call[0].rsplit("/", 1)[1] for call in fetcher.calls] == ["0000001", "0000003", "0000012"]
+
+
+# --- 해외 기준금리 ---------------------------------------------------------------------------------------------
+
+
+def test_sofr_is_read_in_date_order_and_skips_blanks_and_other_types():
+    body = {"refRates": [
+        {"effectiveDate": "2026-11-12", "type": "SOFR", "percentRate": 3.90},
+        {"effectiveDate": "2026-11-10", "type": "SOFR", "percentRate": 3.89},
+        {"effectiveDate": "2026-11-09", "type": "SOFR", "percentRate": None},
+        {"effectiveDate": "2026-11-09", "type": "OTHER", "percentRate": 1.0},
+    ]}
+    fetcher = responder(body)
+    assert overseas.sofr(date(2026, 11, 9), date(2026, 11, 13), fetcher=fetcher) == [(date(2026, 11, 10), 3.89), (date(2026, 11, 12), 3.90)]
+    assert fetcher.calls[0] == (overseas.NYFED_URL, {"startDate": "2026-11-09", "endDate": "2026-11-13"})
+    with pytest.raises(SourceError, match="응답 형식"):
+        overseas.sofr(date(2026, 11, 9), date(2026, 11, 13), fetcher=responder({"unexpected": []}))
+
+
+def test_euribor_monthly_averages_are_dated_on_the_last_day_of_the_month():
+    csv = (b"KEY,FREQ,TIME_PERIOD,OBS_VALUE\n"
+           b"FM.M.U2.EUR.RT.MM.EURIBOR3MD_.HSTA,M,2024-02,3.9\n"
+           b"FM.M.U2.EUR.RT.MM.EURIBOR3MD_.HSTA,M,2026-10,2.6346818\n"
+           b"FM.M.U2.EUR.RT.MM.EURIBOR3MD_.HSTA,M,2026-11,\n")
+    fetcher = responder(csv)
+    rows = overseas.euribor_3m(date(2024, 1, 15), date(2026, 11, 14), fetcher=fetcher)
+    assert rows == [(date(2024, 2, 29), 3.9), (date(2026, 10, 31), 2.6346818)]  # 윤년 2월 말일, 값이 빈 달은 빠진다
+    assert fetcher.calls[0][1]["startPeriod"] == "2024-01" and fetcher.calls[0][1]["endPeriod"] == "2026-11"
+
+
+def test_euribor_without_data_is_empty_and_a_changed_format_is_reported():
+    assert overseas.euribor_3m(date(2026, 12, 1), date(2026, 12, 31), fetcher=responder(b"")) == []  # 값이 없는 기간은 빈 응답
+
+    def not_found(url, params):
+        raise SourceError("data-api.ecb.europa.eu 응답 오류 404", 404)
+
+    assert overseas.euribor_3m(date(2026, 12, 1), date(2026, 12, 31), fetcher=not_found) == []
+
+    def forbidden(url, params):
+        raise SourceError("data-api.ecb.europa.eu 응답 오류 403", 403)
+
+    with pytest.raises(SourceError, match="403"):
+        overseas.euribor_3m(date(2026, 1, 1), date(2026, 2, 1), fetcher=forbidden)
+    with pytest.raises(SourceError, match="응답 형식"):
+        overseas.euribor_3m(date(2026, 1, 1), date(2026, 2, 1), fetcher=responder(b"<html>Access Denied</html>"))
+
+
+def test_sonia_is_read_from_the_boe_csv_with_english_month_names():
+    fetcher = responder(b"DATE,IUDSOIA\n03 Nov 2026,3.7342\n04 Nov 2026,3.7335\n05 Dec 2025,\n")
+    rows = overseas.sonia(date(2026, 11, 3), date(2026, 11, 4), fetcher=fetcher)
+    assert rows == [(date(2026, 11, 3), 3.7342), (date(2026, 11, 4), 3.7335)]
+    params = fetcher.calls[0][1]
+    assert (params["Datefrom"], params["Dateto"], params["SeriesCodes"]) == ("03/Nov/2026", "04/Nov/2026", "IUDSOIA")
+    assert overseas.sonia(date(2026, 11, 3), date(2026, 11, 4), fetcher=responder(b"DATE,IUDSOIA\n")) == []
+    with pytest.raises(SourceError, match="응답 형식"):
+        overseas.sonia(date(2026, 11, 3), date(2026, 11, 4), fetcher=responder(b"<HTML>Access Denied</HTML>"))
+    with pytest.raises(SourceError, match="읽지 못했다"):
+        overseas.sonia(date(2026, 11, 3), date(2026, 11, 4), fetcher=responder(b"DATE,IUDSOIA\n03 Nox 2026,3.7\n"))
 
 
 def test_ecos_no_data_is_empty_but_other_errors_raise():

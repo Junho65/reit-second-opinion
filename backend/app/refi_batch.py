@@ -1,8 +1,9 @@
 """리츠별 차환 후 배당 범위를 미리 계산해 refi_cache에 넣는다. 실행은 `python -m app.refi_batch`.
 
-입력은 DB에 있는 것뿐이다: 공시 차입(debt), 기준금리(benchmark_rate, python -m app.benchmarks), 시장 입력(reit_market,
-python -m app.market). 금리 충격(shift)별로 한 줄씩 저장하고, 계산에 쓴 기준금리와 차입 목록, 뺀 차입과 그 이유를
-assumptions에 함께 넣어 화면이 "이 가정으로 계산했다"를 보여 줄 수 있게 한다. 같은 (리츠, 기준일, 충격)은 덮어쓴다.
+입력은 DB에 있는 것뿐이다: 공시 차입(debt), 기준금리(benchmark_rate)와 환율(fx_rate, python -m app.benchmarks), 시장 입력(reit_market,
+python -m app.market), 지분 구조(ownership_entity, ownership_edge). 금리 충격(shift)별로 한 줄씩 저장하고, 계산에 쓴 기준금리와 환율,
+차입 목록, 뺀 차입과 그 이유를 assumptions에 함께 넣어 화면이 "이 가정으로 계산했다"를 보여 줄 수 있게 한다. 같은 (리츠, 기준일, 충격)은 덮어쓴다.
+기준일은 원화 기준금리(CD, 국고채 3년)를 읽은 가장 최근 날이고, 외화 기준금리와 환율은 그 날 또는 직전 값을 쓴다.
 """
 from __future__ import annotations
 
@@ -18,14 +19,17 @@ from sqlalchemy.orm import Session
 
 from app.current_debts import load_debt_view
 from app.engine.refinancing import extra_interest, refinance
-from app.models import BenchmarkRate, Debt, DebtExtraction, Disclosure, RefiCache, Reit, ReitMarket
+from app.models import BenchmarkRate, Debt, DebtExtraction, Disclosure, FxRate, RefiCache, Reit, ReitMarket
+from app.ownership.attribution import lookthrough_attributions
 from app.refi_inputs import (
     BOND_BENCHMARK,
+    CURRENCY_BENCHMARK,
     HORIZON_DAYS,
     LOAN_BENCHMARK,
     SUPPORTED_BENCHMARKS,
     BenchmarkHistory,
     instrument_samples,
+    is_krw,
     label,
     plan_loans,
     spread_samples,
@@ -34,6 +38,7 @@ from app.refi_inputs import (
 SHIFTS = (-1.0, 0.0, 1.0)  # 기준금리가 더 움직이는 폭(%p)
 SPIKE_RATIO = 3.0  # 최근 배당이 직전 기 배당의 이 배수를 넘으면 일회성으로 본다
 HIGH_YIELD_PCT = 20.0  # 연 환산 배당수익률이 이보다 높으면 경고한다
+MONTHLY_AVERAGE = ("EURIBOR_3M",)  # 값이 한 달 평균이라 그 달 말 날짜에 들어 있는 기준금리
 
 
 class MissingBenchmarks(RuntimeError):
@@ -53,8 +58,20 @@ def load_history(session: Session) -> BenchmarkHistory:
     return BenchmarkHistory(series)
 
 
+def load_fx(session: Session) -> BenchmarkHistory:
+    """통화별 환율(원, 1단위당)의 날짜별 값. 기준금리와 같은 방식으로 직전 값을 읽는다."""
+    series: dict[str, dict[date, float]] = {}
+    for currency, day, value in session.execute(select(FxRate.currency, FxRate.as_of, FxRate.krw_per_unit)):
+        series.setdefault(currency, {})[day] = float(value)
+    return BenchmarkHistory(series)
+
+
 def current_benchmarks(history: BenchmarkHistory) -> tuple[date, dict[str, float], dict[str, dict[str, Any]]]:
-    """(기준일, 엔진에 넘길 기준금리, 화면에 보여 줄 근거). CD와 국고채 3년이 모두 있는 가장 최근 날을 기준일로 한다."""
+    """(기준일, 엔진에 넘길 기준금리, 화면에 보여 줄 근거). CD와 국고채 3년이 모두 있는 가장 최근 날을 기준일로 한다.
+
+    외화 기준금리는 기준일 또는 그 직전 값을 쓰며, 값이 없거나 너무 오래됐으면(기준금리마다 허용하는 일수가 다르다) 빠진다.
+    그 기준금리를 쓰는 차입은 계산에서 이유와 함께 빠진다.
+    """
     latest = {code: history.latest(code) for code in (LOAN_BENCHMARK, BOND_BENCHMARK)}
     if any(value is None for value in latest.values()):
         raise MissingBenchmarks("기준금리가 없다. 먼저 python -m app.benchmarks 를 실행해 달라")
@@ -62,11 +79,26 @@ def current_benchmarks(history: BenchmarkHistory) -> tuple[date, dict[str, float
     values: dict[str, float] = {}
     shown: dict[str, dict[str, Any]] = {}
     for code in SUPPORTED_BENCHMARKS:
-        value = history.at(code, as_of)
-        if value is not None:
+        found = history.observed(code, as_of)
+        if found is not None:
+            day, value = found
             values[code] = value
-            shown[code] = {"value_pct": value, "as_of": as_of.isoformat()}
+            shown[code] = {"value_pct": value, "as_of": day.isoformat()}
+            if code in MONTHLY_AVERAGE:
+                shown[code]["monthly_average"] = True
     return as_of, values, shown
+
+
+def current_fx(fx: BenchmarkHistory, as_of: date) -> tuple[dict[str, float], dict[str, dict[str, Any]]]:
+    """(엔진 입력용 통화별 환율, 화면에 보여 줄 근거). 기준일 또는 그 직전 값."""
+    values: dict[str, float] = {}
+    shown: dict[str, dict[str, Any]] = {}
+    for currency in CURRENCY_BENCHMARK:
+        found = fx.observed(currency, as_of)
+        if found is not None:
+            values[currency] = found[1]
+            shown[currency] = {"krw_per_unit": found[1], "as_of": found[0].isoformat()}
+    return values, shown
 
 
 def resolve_market(market: ReitMarket | None) -> tuple[dict[str, Any], list[str]]:
@@ -189,14 +221,19 @@ def compute_refinancing(
     run = Run()
     history = load_history(session)
     as_of, benchmarks, shown_benchmarks = current_benchmarks(history)
+    fx, shown_fx = current_fx(load_fx(session), as_of)
 
     # 리츠마다 가장 최근 공시 기준일의 차입 목록에, 그 뒤 승인한 공시의 차입을 덧붙이고 대체된 것을 뺀 것이 지금의 차입이다(current_debts.py).
-    # 가산금리 표본은 일괄 적재 목록(대체된 행 포함)으로만 만든다. 새로 덧붙인 단기사채 같은 행이 유형별 분포를 흔들지 않게 하려는 것이다.
+    # 원화 가산금리 표본은 일괄 적재 목록(대체된 행 포함)으로만 만든다. 새로 덧붙인 단기사채 같은 행이 유형별 분포를 흔들지 않게 하려는 것이다.
+    # 외화는 표본이 몇 건뿐이라 승인한 새 공시의 외화 차입도 표본에 넣는다(최근 시장 조건이 가장 가까운 근거다).
     view = load_debt_view(session)
     base_by_reit: dict[int, list[Debt]] = {}
     for debt in view.base:
         base_by_reit.setdefault(debt.reit_id, []).append(debt)
-    type_samples = spread_samples(view.base, history)
+    approved_foreign = [d for rows in view.current.values() for d in rows if d.extraction_id is not None and not is_krw(d)]
+    type_samples = spread_samples([*view.base, *approved_foreign], history)
+    # 연결 대상이 아닌 차입이 리츠에 귀속되는 몫(지분 그래프의 실질 지분)
+    attributions = lookthrough_attributions(session, view)
 
     query = select(Reit).order_by(Reit.name)
     if reit_names:
@@ -210,6 +247,7 @@ def compute_refinancing(
         plan = plan_loans(
             reit_debts, today=today, history=history, type_samples=type_samples,
             own_samples=instrument_samples(base_by_reit.get(reit.id, []), history),
+            fx=fx, attributions=attributions, current=benchmarks,
         )
         market_row = session.scalar(
             select(ReitMarket).where(ReitMarket.reit_id == reit.id).order_by(ReitMarket.as_of.desc()).limit(1)
@@ -231,8 +269,31 @@ def compute_refinancing(
                 "아직 차입 목록에 반영하지 못해 이 계산이 최신이 아닐 수 있다"
             )
 
+        foreign = [loan for loan in plan.included if loan["currency"] != "KRW"]
+        if foreign:
+            notes.append(
+                f"외화 차입 {len(foreign)}건은 그 통화의 기준금리({', '.join(sorted({l['benchmark'] for l in foreign}))})와 기준일 환율로 계산했다. "
+                "환율이 바뀌면 원화 이자도 달라지고, 환위험 회피와 금리 헤지(스왑)는 반영하지 못했다"
+            )
+            if any(loan["rate_basis"] == "공시된 금리" for loan in foreign):
+                notes.append(
+                    "외화 고정금리 차입은 공시된 금리를 총금리로 봤다. 공시가 가산금리만 적었거나 금리 헤지 때문에 실제 부담이 다르면 이자 증가도 달라진다"
+                )
+        partial = [loan for loan in plan.included if loan["share"] < 1.0]
+        if partial:
+            notes.append(
+                f"연결 대상이 아닌 차입 {len(partial)}건은 지분 구조의 실질 지분만큼만 넣었다. "
+                "지분율은 공시의 좌수·주식 수 기준이라 배당을 받는 권리가 다르면 경제적 몫과 다를 수 있다"
+            )
+        if plan.excluded:
+            known = [e["principal_krw"] for e in plan.excluded if e["principal_krw"]]
+            amount = f"원금 합계 {sum(known) / 1e8:,.0f}억 원" + ("" if len(known) == len(plan.excluded) else ", 금액을 모르는 차입 포함")
+            notes.append(
+                f"1년 안에 만기가 오는 차입 {len(plan.excluded)}건({amount})은 아래 이유로 계산에서 뺐다. 이 결과에는 들어가 있지 않다"
+            )
         assumptions = {
             "benchmarks": shown_benchmarks,
+            "fx": shown_fx,
             "horizon": {"from": today.isoformat(), "to": (today + timedelta(days=HORIZON_DAYS)).isoformat()},
             "snapshot_as_of": snapshot.isoformat() if snapshot else None,
             "newer_borrowings": newer,

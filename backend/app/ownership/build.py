@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import date, timedelta
+from typing import Mapping, Sequence
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -16,7 +17,7 @@ from sqlalchemy.orm import Session
 from app.current_debts import load_debt_view
 from app.models import Debt, OwnershipEdge, OwnershipEntity
 from app.ownership.graph import Edge, Node, assert_acyclic, longest_path, MAX_DEPTH
-from app.refi_inputs import HORIZON_DAYS
+from app.refi_inputs import HORIZON_DAYS, is_lookthrough
 
 
 @dataclass
@@ -27,8 +28,16 @@ class Built:
     without_structure: int = 0  # 구조를 적지 않은 리츠의 look-through 차입 수(붙일 점이 없어 그래프에 나오지 않는다)
 
 
-def is_lookthrough(debt: Debt) -> bool:
-    return bool(debt.lookthrough_only) or debt.consolidation_scope == "non_consolidated_lookthrough"
+def lookthrough_claims(entities: Sequence[OwnershipEntity], lookthrough: Mapping[int, Sequence[Debt]]) -> dict[int, list[int]]:
+    """look-through 차입(debt.id)이 붙고 싶어 하는 점(entity.id)들. 점의 debt_match가 차입의 matched_assets와 겹치면 붙고 싶어 한다."""
+    claims: dict[int, list[int]] = {}
+    for entity in entities:
+        if entity.reit_id is None and entity.debt_match and entity.debt_reit_id is not None:
+            wanted = set(entity.debt_match)
+            for debt in lookthrough.get(entity.debt_reit_id, []):
+                if wanted & set(debt.matched_assets or []):
+                    claims.setdefault(debt.id, []).append(entity.id)
+    return claims
 
 
 def _won(debt: Debt) -> int | None:
@@ -54,14 +63,8 @@ def build_graph(session: Session, *, today: date | None = None) -> Built:
     view = load_debt_view(session)
 
     # look-through 차입이 어느 점에 붙는지
-    claims: dict[int, list[int]] = {}  # debt.id -> 붙고 싶어 하는 점 id들
     lookthrough = {r: [d for d in rows if is_lookthrough(d)] for r, rows in view.current.items()}
-    for entity in entities:
-        if entity.reit_id is None and entity.debt_match and entity.debt_reit_id is not None:
-            wanted = set(entity.debt_match)
-            for debt in lookthrough.get(entity.debt_reit_id, []):
-                if wanted & set(debt.matched_assets or []):
-                    claims.setdefault(debt.id, []).append(entity.id)
+    claims = lookthrough_claims(entities, lookthrough)  # debt.id -> 붙고 싶어 하는 점 id들
 
     structured = {e.debt_reit_id for e in entities if e.debt_reit_id is not None}
     unmapped = []

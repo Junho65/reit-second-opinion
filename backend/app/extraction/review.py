@@ -28,7 +28,7 @@ from sqlalchemy.orm import Session
 from app.current_debts import load_debt_view
 from app.extraction.checks import dates_at, normalize
 from app.models import Debt, DebtExtraction, Disclosure, Reit
-from app.refi_inputs import label
+from app.refi_inputs import CURRENCY_BENCHMARK, label
 
 _UNITS = {"조": 1e12, "억": 1e8, "만": 1e4}
 _AMOUNT = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*(조|억|만)\s*(?:원)?")
@@ -186,8 +186,9 @@ def build_plan(session: Session, extraction_id: int, *, today: date | None = Non
             tp.warnings.append("금리가 확정되지 않았다(계산에서 빠진다)")
         if tranche.get("benchmark") == "OTHER":
             tp.warnings.append("지원하지 않는 기준금리라 계산에서 빠진다")
-        if tranche.get("currency") not in (None, "KRW"):
-            tp.warnings.append(f"외화({tranche['currency']}) 차입이라 계산에서 빠진다")
+        currency = tranche.get("currency")
+        if currency not in (None, "KRW") and currency not in CURRENCY_BENCHMARK:
+            tp.warnings.append(f"{currency} 차입은 환율과 기준금리를 아직 연결하지 않아 계산에서 빠진다")
         plan.tranches.append(tp)
 
     # 같은 리츠의 다른 대기 공시 중 같은 차입을 다시 공시한 것(정정, 재공시)과, 먼저 처리해야 할 것

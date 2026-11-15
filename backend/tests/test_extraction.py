@@ -11,6 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.extraction.checks import dates_in, normalize, numbers, verify
+from app.extraction.prompt import PROMPT_VERSION
 from app.extraction.backends import ApiBackend, ClaudeCodeBackend, Fatal, find_claude
 from app.extraction.run import candidates, describe, extract_all, recheck
 from app.extraction.schema import Evidence, Extraction, Tranche
@@ -236,7 +237,7 @@ def test_extract_all_stores_pending_rows_with_checks_and_tokens_and_does_not_rep
         by_rcept = {d.rcept_no: rows[d.id] for d in session.scalars(select(Disclosure)) if d.id in rows}
         assert by_rcept["NEW1"].status == "pending" and by_rcept["NEW1"].checks["ok"] is True
         assert by_rcept["NEW1"].result["tranches"][0]["fixed_rate_pct"] == 6.0 and "발행금리" in by_rcept["NEW1"].source_text
-        assert by_rcept["NEW3"].checks["ok"] is False and by_rcept["NEW3"].prompt_version == "v1" and by_rcept["NEW3"].model == "api:m-test"
+        assert by_rcept["NEW3"].checks["ok"] is False and by_rcept["NEW3"].prompt_version == PROMPT_VERSION and by_rcept["NEW3"].model == "api:m-test"
         again = extract_all(session, ApiBackend(fake_client()), fetcher=documents(), key="K", log=lambda *_: None)
     assert again.stored == 0  # 이미 읽은 공시는 다시 읽지 않는다
 

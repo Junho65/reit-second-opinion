@@ -220,15 +220,30 @@ class ValuationCache(Base):
 
 
 class BenchmarkRate(Base):
-    """기준금리의 일별 값(한국은행 ECOS). 차환 금리의 기준이고, 고정금리 차입의 가산금리를 거꾸로 구할 때도 쓴다."""
+    """기준금리의 값. 원화는 한국은행 ECOS 일별, 외화는 SOFR(뉴욕 연준), EURIBOR 3개월(유럽중앙은행 월평균, 월말 날짜), SONIA(영란은행).
+    차환 금리의 기준이고, 고정금리 차입의 가산금리를 거꾸로 구할 때도 쓴다."""
 
     __tablename__ = "benchmark_rate"
     __table_args__ = (UniqueConstraint("code", "as_of"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    code: Mapped[str] = mapped_column(String(20))  # CD_91D, KTB_3Y, KTB_5Y
+    code: Mapped[str] = mapped_column(String(20))  # CD_91D, KTB_3Y, KTB_5Y, SOFR, EURIBOR_3M, SONIA
     as_of: Mapped[date] = mapped_column(Date)
     value_pct: Mapped[Decimal] = mapped_column(RATE)
+    source: Mapped[str] = mapped_column(String(40))
+    fetched_at: Mapped[datetime] = _created_at()
+
+
+class FxRate(Base):
+    """통화별 원화 환율의 일별 값(한국은행 ECOS 매매기준율, 1단위당 원). 외화 차입의 원금을 지금 환율로 원화로 바꿀 때 쓴다."""
+
+    __tablename__ = "fx_rate"
+    __table_args__ = (UniqueConstraint("currency", "as_of"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    currency: Mapped[str] = mapped_column(String(3))  # USD, EUR, GBP
+    as_of: Mapped[date] = mapped_column(Date)
+    krw_per_unit: Mapped[Decimal] = mapped_column(Numeric(14, 4))
     source: Mapped[str] = mapped_column(String(40))
     fetched_at: Mapped[datetime] = _created_at()
 

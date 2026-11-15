@@ -32,10 +32,11 @@ class Refinancing(BaseModel):
     snapshot_as_of: str | None  # 차입 목록의 공시 기준일
     horizon_from: str | None
     horizon_to: str | None
-    benchmarks: dict[str, Any]  # 코드 -> {value_pct, as_of}
+    benchmarks: dict[str, Any]  # 코드 -> {value_pct, as_of, monthly_average(월평균 값이면 true)}
+    fx: dict[str, Any]  # 통화 -> {krw_per_unit, as_of}. 외화 차입 원금을 원화로 바꿀 때 쓴 환율
     newer_borrowings: list[dict[str, Any]]  # 차입 목록의 공시 기준일 이후 나왔고 아직 사람이 확인하지 않은 자금차입 공시(계산에는 반영하지 못함)
     applied: dict[str, list[dict[str, Any]]]  # 확인해 반영한 공시: added(덧붙인 차입), replaced(그 때문에 뺀 기존 차입)
-    loans: list[dict[str, Any]]  # 계산에 넣은 차입과 근거
+    loans: list[dict[str, Any]]  # 계산에 넣은 차입과 근거(통화, 환율, 리츠 귀속 지분 포함)
     excluded: list[dict[str, Any]]  # 뺀 차입과 이유
     not_due: int
     already_matured: int

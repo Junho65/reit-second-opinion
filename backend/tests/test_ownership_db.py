@@ -12,10 +12,12 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.current_debts import load_debt_view
 from app.db import get_session
 from app.main import app
 from app.models import Debt, OwnershipEdge, OwnershipEntity, Reit
 from app.ownership import curated, dart, repo
+from app.ownership.attribution import lookthrough_attributions
 from app.ownership.build import build_graph
 from app.ownership.graph import CycleError, effective_shares, neighborhood
 from app.ownership.names import entity_key, reit_key
@@ -25,6 +27,7 @@ from app.sources.http import SourceError
 
 TODAY = date(2026, 11, 5)
 IGIS_JSON = Path(curated.DATA_DIR) / "igis_residence.json"
+JR_JSON = Path(curated.DATA_DIR) / "jr_global.json"
 
 
 # --- 가짜 OpenDART ---------------------------------------------------------------------------------------------
@@ -229,6 +232,30 @@ def test_collection_never_overwrites_a_curated_stake(migrated_engine):
         edge = edge_share(session, reit_key("01436628"), entity_key("주식회사 이지스글로벌레지던스위탁관리부동산투자회사"))
         assert edge.share == Decimal("1.000000") and edge.origin == "curated"
         assert len(session.scalars(select(OwnershipEdge).where(OwnershipEdge.origin == "curated")).all()) == 19  # 지워지지도 않는다
+
+
+def test_the_curated_jr_structure_attributes_the_498_seventh_loan_by_the_disclosed_share(migrated_engine):
+    with Session(migrated_engine) as session, session.begin():
+        reit = add_reit(session, "제이알글로벌리츠", "01415892")
+        result = curated.load_file(session, JR_JSON)
+        session.add(
+            Debt(
+                reit_id=reit.id, instrument="loan", lender="현지 대주단", original_currency="USD", amount_original=400_000_000,
+                amount_million_krw=616600, rate_type="fixed", rate_pct=3.75, maturity_date=date(2027, 5, 1), snapshot_as_of=date(2026, 6, 30),
+                lookthrough_only=True, consolidation_scope="non_consolidated_lookthrough", matched_assets=["맨하튼 498 7th Avenue"],
+            )
+        )
+    assert (result.entities, result.edges, result.removed) == (2, 2, 0)
+
+    with Session(migrated_engine) as session:
+        built = build_graph(session, today=TODAY)
+        share = effective_shares(built.edges, reit_key("01415892"))
+        assert share[entity_key("498/7 Owners, LLC")] == pytest.approx(0.499)
+        assert share[entity_key("498 Seventh Avenue")] == pytest.approx(0.499)
+        assert built.unmapped == []  # 차입이 붙을 점이 있다
+        attributions = lookthrough_attributions(session, load_debt_view(session))
+    (attribution,) = attributions.values()
+    assert attribution.share == pytest.approx(0.499) and "498/7 Owners(뉴욕 공동기업)의 실질 지분 49.90%" in attribution.basis
 
 
 def test_evidence_lines_are_checked_against_the_filing_text(tmp_path):

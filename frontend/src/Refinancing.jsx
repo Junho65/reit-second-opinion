@@ -4,7 +4,26 @@ const won = (v) => (v == null ? '-' : `${Math.round(v).toLocaleString('ko-KR')}�
 const eok = (v) => `${Math.round(v / 1e8).toLocaleString('ko-KR')}억 원`
 const signedEok = (v) => `${v > 0 ? '+' : ''}${Math.round(v / 1e8).toLocaleString('ko-KR')}억`
 const pct = (v) => `${v.toFixed(2)}%`
+const rate2 = (v) => v.toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const periodName = (n) => ({ 1: '연', 2: '반기', 4: '분기' })[n] ?? '1회'
+
+const KRW_BENCHMARKS = ['CD_91D', 'KTB_3Y', 'KTB_5Y']
+const labels = {
+  CD_91D: 'CD 91일',
+  KTB_3Y: '국고채 3년',
+  KTB_5Y: '국고채 5년',
+  SOFR: 'SOFR',
+  EURIBOR_3M: 'EURIBOR 3개월',
+  SONIA: 'SONIA',
+}
+
+// 기준금리 값과 읽은 날. 월평균 값(EURIBOR)은 어느 달 평균인지, 기준일보다 앞선 값은 그 날짜를 같이 보여 준다.
+function benchText(code, b, asOf) {
+  const name = labels[code] ?? code
+  if (b.monthly_average) return `${name} ${pct(b.value_pct)}(${b.as_of.slice(0, 7)} 월평균)`
+  if (b.as_of !== asOf) return `${name} ${pct(b.value_pct)}(${b.as_of.slice(5)} 기준)`
+  return `${name} ${pct(b.value_pct)}`
+}
 
 function scenarioLabel(shift) {
   if (shift === 0) return '현재 금리'
@@ -110,10 +129,15 @@ function AppliedUpdates({ applied }) {
 }
 
 function Card({ item }) {
-  const total = item.loans.reduce((sum, l) => sum + l.principal_krw, 0)
+  // 연결 대상이 아닌 차입은 리츠 귀속 지분만큼만 계산에 들어가므로, 합계도 같은 기준으로 센다.
+  const total = item.loans.reduce((sum, l) => sum + l.principal_krw * (l.share ?? 1), 0)
+  const partial = item.loans.some((l) => l.share != null && l.share < 1)
   const base = item.scenarios.find((s) => s.shift_pct === 0) ?? item.scenarios[0]
-  const bench = Object.entries(item.benchmarks)
-  const labels = { CD_91D: 'CD 91일', KTB_3Y: '국고채 3년', KTB_5Y: '국고채 5년' }
+  // 원화 기준금리는 늘 보여 주고, 외화 기준금리와 환율은 계산에 넣은 차입이 쓴 것만 보여 준다.
+  const usedBenchmarks = new Set(item.loans.map((l) => l.benchmark))
+  const bench = Object.entries(item.benchmarks).filter(([code]) => KRW_BENCHMARKS.includes(code) || usedBenchmarks.has(code))
+  const usedCurrencies = new Set(item.loans.map((l) => l.currency).filter((c) => c && c !== 'KRW'))
+  const fx = Object.entries(item.fx ?? {}).filter(([currency]) => usedCurrencies.has(currency))
 
   return (
     <article className="card">
@@ -143,6 +167,7 @@ function Card({ item }) {
             {signedEok(base.extra_interest_low)} ~ {signedEok(base.extra_interest_high)}
             <small>
               1년 안에 만기인 차입 {item.loans.length}건 · {eok(total)}
+              {partial && ' (연결 대상이 아닌 차입은 리츠 귀속 지분만큼만)'}
             </small>
           </dd>
         </div>
@@ -182,8 +207,10 @@ function Card({ item }) {
       )}
 
       <p className="meta">
-        가정: 만기 차입을 {bench.map(([code, b]) => `${labels[code] ?? code} ${pct(b.value_pct)}`).join(', ')} 기준에 가산금리를 더한 금리로 재조달.
-        가산금리는 공시 값, 없으면 같은 유형 공시 차입의 16~84% 분위. 추정치이며 확정이 아니다.
+        가정: 만기 차입을 {bench.map(([code, b]) => benchText(code, b, item.as_of)).join(', ')} 기준에 가산금리를 더한 금리로 재조달.
+        가산금리는 공시 값, 없으면 같은 유형 공시 차입의 16~84% 분위(외화 차입은 같은 통화의 공시 가산금리 분포). 추정치이며 확정이 아니다.
+        {fx.length > 0 &&
+          ` 외화 차입은 ${fx.map(([currency, f]) => `${currency} ${rate2(f.krw_per_unit)}원`).join(', ')}(${fx[0][1].as_of.slice(5)} 기준) 환율로 원화로 바꿨고, 환위험 회피와 금리 헤지(스왑)는 반영하지 못했다.`}
       </p>
 
       <details>
@@ -200,8 +227,10 @@ function Card({ item }) {
           </thead>
           <tbody>
             {item.loans.map((l, i) => {
-              const base = item.benchmarks[l.benchmark]?.value_pct
+              const bm = item.benchmarks[l.benchmark]
               const spread = l.spread_low_pct === l.spread_high_pct ? pct(l.spread_low_pct) : `${pct(l.spread_low_pct)}~${pct(l.spread_high_pct)}`
+              const foreign = l.currency && l.currency !== 'KRW'
+              const attributed = l.share != null && l.share < 1
               return (
                 <tr key={i}>
                   <td>
@@ -209,11 +238,22 @@ function Card({ item }) {
                     <small>
                       {l.rate_basis} · 가산금리: {l.spread_basis}
                     </small>
+                    {l.benchmark_basis && l.benchmark_basis !== '공시된 기준금리' && <small>기준금리: {l.benchmark_basis}</small>}
+                    {attributed && l.share_basis && <small>{l.share_basis}</small>}
                   </td>
-                  <td>{eok(l.principal_krw)}</td>
+                  <td>
+                    {eok(l.principal_krw)}
+                    {foreign && l.principal_basis && <small>{l.principal_basis}</small>}
+                    {attributed && (
+                      <small>
+                        리츠 귀속 {pct(l.share * 100)} → {eok(l.principal_krw * l.share)}
+                      </small>
+                    )}
+                  </td>
                   <td>{pct(l.current_rate_pct)}</td>
                   <td>
-                    {labels[l.benchmark] ?? l.benchmark} {base == null ? '' : pct(base)} + {spread}
+                    {labels[l.benchmark] ?? l.benchmark} {bm == null ? '' : pct(bm.value_pct)}
+                    {bm?.monthly_average ? '(월평균)' : ''} + {spread}
                   </td>
                   <td>{l.maturity_date}</td>
                 </tr>
