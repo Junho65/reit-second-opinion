@@ -4,6 +4,7 @@
 #   deploy/restore.sh backups/reit-20261105-120000.dump --yes    # 확인 없이
 #   deploy/restore.sh backups/reit-20261105-120000.dump --qa-log-from-dump   # 질문 기록도 덤프의 것으로(운영 DB의 백업을 되살릴 때)
 # 개발 DB를 덤프해 운영 DB에 올리는 것이 "로컬에서 계산하고 결과만 올리는" 방법이다.
+# 복원이 끝나면 지분 그래프(Neo4j)도 Postgres에서 다시 만든다(backend와 neo4j가 떠 있을 때).
 #
 # qa_log는 이 DB에서 쌓인 사용자 질문과 비용 기록이고, 하루 비용 한도(QA_DAILY_COST_CAP_USD)도 이 표의 오늘 비용으로 센다.
 # 개발 PC의 덤프를 그대로 덮어쓰면 운영의 질문 기록이 사라지고 그날 쓴 비용이 0으로 돌아가 한도가 풀린다(개발 중 시험 질문이 대신 들어오기도 한다).
@@ -67,5 +68,22 @@ if [ "$qa_from_dump" != 1 ]; then
   elif [ -n "$keep" ]; then
     echo "복원한 덤프에 qa_log 표가 없다. 이전 질문 기록은 이 파일에 있다. 마이그레이션 뒤에 올린다: $keep" >&2
   fi
+fi
+# 지분 그래프(Neo4j)는 Postgres의 사본이다. 복원한 데이터로 다시 만들지 않으면 지난 그래프가 남는다.
+# backend와 neo4j가 둘 다 떠 있을 때만 한다(없으면 어떻게 하는지만 알려 준다).
+running=$("${compose[@]}" ps --status running --services 2>/dev/null || true)
+graph_cmd="${compose[*]} exec backend python -m app.ownership load"
+if grep -qx neo4j <<<"$running" && grep -qx backend <<<"$running"; then
+  ready=0
+  for _ in $(seq 1 12); do   # neo4j가 막 떴으면 연결될 때까지 기다린다(최대 1분)
+    if "${compose[@]}" exec -T backend python -c "from app.ownership.store import Neo4jStore, connect; Neo4jStore(connect()).ping()" >/dev/null 2>&1; then ready=1; break; fi
+    sleep 5
+  done
+  if [ "$ready" != 1 ] || ! "${compose[@]}" exec -T backend python -m app.ownership load; then
+    echo "복원은 끝났지만 지분 그래프를 다시 올리지 못했다. neo4j가 뜬 뒤 다시 실행한다: $graph_cmd" >&2
+    exit 1
+  fi
+else
+  echo "neo4j나 backend가 떠 있지 않아 지분 그래프는 다시 올리지 않았다. 띄운 뒤: $graph_cmd"
 fi
 echo "복원 완료: $dump"

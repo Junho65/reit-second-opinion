@@ -41,6 +41,11 @@ def _errors():
     return Neo4jError, ServiceUnavailable
 
 
+def _unresolvable(exc: Exception) -> bool:
+    """주소의 이름을 찾지 못할 때(neo4j 컨테이너가 없거나 내려갔을 때) 드라이버는 ServiceUnavailable이 아니라 ValueError를 낸다."""
+    return isinstance(exc, ValueError) and str(exc).startswith("Cannot resolve address")
+
+
 def connect() -> "Driver":
     from neo4j import GraphDatabase
 
@@ -77,6 +82,10 @@ class Neo4jStore:
             if exc.code and "Security" in exc.code:
                 raise GraphUnavailable("그래프 데이터베이스(Neo4j) 인증에 실패했다") from exc
             raise
+        except ValueError as exc:
+            if _unresolvable(exc):
+                raise GraphUnavailable("그래프 데이터베이스(Neo4j)에 연결하지 못했다") from exc
+            raise
 
     def ping(self) -> None:
         try:
@@ -109,6 +118,10 @@ class Neo4jStore:
                 session.execute_write(work)
         except (ServiceUnavailable, OSError) as exc:
             raise GraphUnavailable("그래프 데이터베이스(Neo4j)에 연결하지 못했다") from exc
+        except ValueError as exc:
+            if _unresolvable(exc):
+                raise GraphUnavailable("그래프 데이터베이스(Neo4j)에 연결하지 못했다") from exc
+            raise
 
     # --- 읽기 -----------------------------------------------------------------------------------------------
 

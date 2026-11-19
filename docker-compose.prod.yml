@@ -1,7 +1,7 @@
 # 운영용(EC2 한 대에서 전부). 개발용은 docker-compose.yml.
 #   cp .env.prod.example .env.prod   # 값을 채운다
 #   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
-# DB와 API는 밖으로 열지 않고, 바깥에서는 web(Caddy)의 80과 443만 보인다.
+# DB, 그래프 DB, API는 밖으로 열지 않고, 바깥에서는 web(Caddy)의 80과 443만 보인다.
 name: reit-second-opinion-prod
 
 x-database-url: &database-url postgresql+psycopg://${POSTGRES_USER:-reit}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-reit}
@@ -21,6 +21,27 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  # 지분 그래프(GET /graph/{id})가 읽는 사본. 원본은 Postgres라 이 볼륨은 백업하지 않고, 데이터를 올린 뒤
+  # `python -m app.ownership load`로 다시 만든다(deploy/restore.sh가 해 준다). 밖으로 열지 않는다.
+  # 그래프는 작아서(점 백여 개) 메모리를 작게 묶는다. 백엔드는 이게 안 떠도 뜨고 그래프 화면만 503 안내를 낸다.
+  neo4j:
+    image: neo4j:5
+    restart: unless-stopped
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?.env.prod에 NEO4J_PASSWORD를 넣는다(8자 이상, 영문자와 숫자만)}
+      NEO4J_server_memory_heap_initial__size: 256m
+      NEO4J_server_memory_heap_max__size: 256m
+      NEO4J_server_memory_pagecache_size: 64m
+    volumes:
+      - neo4jdata:/data
+    healthcheck:
+      # bolt 포트가 열렸는지만 본다(암호 없이 되고, 점검마다 JVM을 새로 띄우지 않는다)
+      test: ["CMD-SHELL", "bash -c ': </dev/tcp/127.0.0.1/7687'"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 20s
 
   # 테이블을 만들거나 고친다(alembic). 끝나면 종료하고, 백엔드는 이게 성공한 뒤에 뜬다.
   migrate:
@@ -44,6 +65,9 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: *database-url
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USER: neo4j
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:?.env.prod에 NEO4J_PASSWORD를 넣는다(8자 이상, 영문자와 숫자만)}
       # 근거 Q&A. 키를 비워 두면 /qa는 꺼진 채로 나머지 기능만 돈다. 하루 한도를 넘으면 그날은 답하지 않는다.
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       QA_MODEL: ${QA_MODEL:-claude-opus-5-5}
@@ -95,5 +119,6 @@ services:
 
 volumes:
   pgdata:
+  neo4jdata:
   caddy_data:
   caddy_config:

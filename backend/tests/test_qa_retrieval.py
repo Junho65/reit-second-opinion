@@ -27,6 +27,13 @@ EMBEDDER = HashEmbedder()
 OTHER = "other-model"
 
 
+@pytest.fixture(autouse=True)
+def opendart_key(monkeypatch):
+    """fetch_document는 가짜 fetcher를 쓸 때도 OpenDART 키를 먼저 읽는다. 키가 없는 CI에서도 .env가 있는 PC에서도 똑같이
+    돌도록 더미 값을 환경 변수로 넣는다(환경 변수가 .env보다 먼저라 실제 키는 읽지도 보내지도 않는다)."""
+    monkeypatch.setenv("OPENDART_API_KEY", "test-opendart-key")
+
+
 @pytest.fixture(scope="module")
 def qa_engine():
     base = make_url(get_database_url())

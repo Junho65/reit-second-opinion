@@ -105,6 +105,19 @@ def test_an_unreachable_server_is_reported_as_graph_unavailable():
         driver.close()
 
 
+def test_a_host_name_that_does_not_resolve_is_reported_as_graph_unavailable():
+    """neo4j 컨테이너가 없거나 내려가면 이름을 못 찾는다. 드라이버가 ValueError를 내므로 500이 아니라 503이 되게 따로 받는다(.invalid는 항상 찾지 못한다)."""
+    driver = GraphDatabase.driver("bolt://neo4j.invalid:7687", auth=("neo4j", "x"), connection_timeout=1, max_transaction_retry_time=0)
+    try:
+        store = Neo4jStore(driver, label=LABEL)
+        with pytest.raises(GraphUnavailable):
+            store.neighborhood("R")
+        with pytest.raises(GraphUnavailable):
+            store.replace_all([Node(key="X", name="X", kind="company")], [])
+    finally:
+        driver.close()
+
+
 def test_a_label_that_could_inject_cypher_is_refused():
     with pytest.raises(ValueError):
         Neo4jStore(None, label="Entity) DETACH DELETE (n")
