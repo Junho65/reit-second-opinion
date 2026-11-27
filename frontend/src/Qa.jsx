@@ -533,9 +533,7 @@ export default function Qa() {
   const prefix = reitName ? `${reitName}의 ` : ''
 
   return (
-    <section className="cards qa">
-      <h2>근거 Q&A</h2>
-      <p className="qa-intro">공시 원문과 이 서비스의 계산 결과에서 근거를 찾아 답하고, 답마다 근거 번호를 붙인다.</p>
+    <div className="qa stack">
       {notReady && (
         <p className="qa-notready" role="status">
           근거 Q&A 색인이 아직 준비되지 않았다. 준비되면 질문할 수 있다.
@@ -586,8 +584,8 @@ export default function Qa() {
             onKeyDown={onKeyDown}
           />
           <div className="qa-actions">
-            <label className="refi-select qa-reit">
-              리츠{' '}
+            <label className="field qa-reit">
+              리츠
               <select aria-label="질문할 리츠" value={reitId ?? ''} disabled={notReady} onChange={(e) => setReitId(e.target.value === '' ? null : Number(e.target.value))}>
                 <option value="">전체</option>
                 {reitList.map((r) => (
@@ -620,6 +618,6 @@ export default function Qa() {
           </p>
         </form>
       </article>
-    </section>
+    </div>
   )
 }
