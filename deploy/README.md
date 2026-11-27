@@ -50,7 +50,14 @@ curl http://localhost/api/health
 
 ```bash
 # 이 PC: 학습(milleans venv) -> 번들 -> 개발 DB에 계산. 데이터와 빼는 행은 README "편입가 검증"
-cd backend && .venv/Scripts/python -m app.asset_links && cd ..
+cd backend && .venv/Scripts/python -m app.asset_links && .venv/Scripts/python -m app.appraisals && cd ..
+# 차입을 다시 적재했거나 공시를 승인했으면: 공시 원문 고침을 다시 적용하고 차환 후 배당을 다시 계산한다(README "차환 후 배당")
+# debt_corrections가 1로 끝나면 표의 행을 찾지 못했거나 대체 관계가 충돌한 것이다(출력에 그 행이 나온다). 나머지 고침은 적용됐으니
+# 출력을 확인한 뒤 refi_batch를 돌린다
+cd backend
+.venv/Scripts/python -m app.debt_corrections
+.venv/Scripts/python -m app.refi_batch
+cd ..
 python backend/tools/train_bundle.py --dataset backend/artifacts/price_pooled_training_dataset-f40c95ec.parquet --out backend/artifacts/kr-2026-12-01.json $(cd backend && .venv/Scripts/python -m app.asset_links --train-args)
 cd backend && .venv/Scripts/python -m app.valuation_batch --bundle artifacts/kr-2026-12-01.json && cd ..
 
@@ -59,6 +66,8 @@ COMPOSE_FILE=docker-compose.yml ENV_FILE= deploy/backup.sh          # backups/re
 scp backups/reit-....dump ec2:~/reit-second-opinion/backups/
 ssh ec2 'cd reit-second-opinion && deploy/restore.sh backups/reit-....dump --yes'
 ```
+
+코드도 바뀌었으면(특히 마이그레이션이 늘었으면) 서버 코드를 먼저 올린다(`git pull` 뒤 위 `up -d --build`, migrate가 새 마이그레이션까지 적용한다). 덤프에는 스키마 버전(`alembic_version`)도 들어 있어서, 서버 코드보다 앞선 덤프를 먼저 복원하면 다음 `up` 때 migrate가 모르는 버전이라며 멈춘다.
 
 덤프는 약 34MB다(DB 117MB 중 99MB가 근거 Q&A 색인 6,195문단이다). 통째로 덮어쓰고 끝나면 지분 그래프도 다시 만들지만, 서버에서 쌓이는 질문 기록(`qa_log`)만은 `restore.sh`가 지금 것을 그대로 두고 덤프 안의 것은 버린다. 이 표는 사용자 질문이고 하루 비용 한도를 세는 근거이기도 해서, 덮어쓰면 그날 쓴 비용이 0으로 돌아가 한도가 풀리기 때문이다. 복원 전에 떠 둔 기록은 되돌린 뒤에 지우고, 되돌리지 못하면 `backups/`에 남긴다. 운영 DB의 백업으로 새 서버를 되살릴 때는 `--qa-log-from-dump`를 붙여 덤프 안의 질문 기록을 그대로 쓴다. 서버에서 직접 쌓는 데이터가 더 생기면(수집 에이전트 등) 이 방식은 바꿔야 한다.
 

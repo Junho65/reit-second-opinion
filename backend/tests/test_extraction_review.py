@@ -261,6 +261,14 @@ def test_a_tentative_filing_split_into_issues_later_can_be_linked_by_hand(world)
         with pytest.raises(ApprovalError, match="대체된 적이 없다"):
             unsupersede(session, old.id)
 
+        # 공시로 갚았다고 확인한 차입(app.debt_corrections)은 대체하지도, 대신하게 하지도 않는다
+        new[0].repaid_on = date(2026, 9, 30)
+        with pytest.raises(ApprovalError, match="갚았다고"):
+            supersede(session, new[0].id, new[1].id)
+        with pytest.raises(ApprovalError, match="갚아 남아 있지 않다"):
+            supersede(session, old.id, new[0].id)
+        assert old.superseded_by_id is None and new[0].superseded_by_id is None
+
 
 def test_tranche_kinds_map_to_debt_instruments_and_unsupported_ones_are_refused(world):
     engine, ids = world

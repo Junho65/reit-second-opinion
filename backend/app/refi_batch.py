@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import Any, Sequence
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -215,6 +215,27 @@ def applied_updates(session: Session, reit_id: int, debts: Sequence[Debt], snaps
     return {"added": added, "replaced": replaced}
 
 
+def corrected_debts(session: Session, reit_id: int, snapshot: date | None) -> list[dict[str, Any]]:
+    """공시 원문을 다시 읽어 고친 차입(app.debt_corrections)과 고친 내용, 근거. 지금 차입 목록을 이루는 층(일괄 적재 기준일의 행과
+    그 뒤 승인한 공시의 행)에서 고친 기록이 있는 행만 본다. 대체되거나 갚은 행도 넣는다(그 자체가 고친 내용이다)."""
+    approved = Debt.extraction_id.is_not(None)
+    scope = approved if snapshot is None else or_(
+        and_(Debt.extraction_id.is_(None), Debt.snapshot_as_of == snapshot),
+        and_(approved, Debt.snapshot_as_of > snapshot),
+    )
+    rows = session.scalars(select(Debt).where(Debt.reit_id == reit_id, Debt.corrections.is_not(None), scope).order_by(Debt.id))
+    return [
+        {
+            "name": label(debt),
+            "principal_krw": float(debt.amount_million_krw) * 1e6 if debt.amount_million_krw is not None else None,
+            "maturity_date": debt.maturity_date.isoformat() if debt.maturity_date else None,
+            "state": "repaid" if debt.repaid_on else "replaced" if debt.superseded_by_id else "current",
+            "corrections": debt.corrections,
+        }
+        for debt in rows
+    ]
+
+
 def compute_refinancing(
     session: Session, *, today: date, shifts: Sequence[float] = SHIFTS, reit_names: Sequence[str] | None = None
 ) -> Run:
@@ -257,6 +278,18 @@ def compute_refinancing(
         snapshot = view.snapshot.get(reit.id)  # 일괄 적재 목록이 없고 승인한 공시만 있는 리츠는 None
         newer = newer_borrowings(session, reit.id, snapshot)
         applied = applied_updates(session, reit.id, reit_debts, snapshot)
+        corrected = corrected_debts(session, reit.id, snapshot)
+        # 값 없이 근거만 남긴 고침(원문 확인)은 "고쳤다"고 세지 않는다
+        changed = [d for d in corrected if any(c["kind"] != "fill" or c["fields"] for c in d["corrections"])]
+        if changed:
+            notes.append(
+                f"차입 {len(changed)}건은 공시 원문(사업보고서·분기보고서의 차입금 주석, 자금차입 정정 공시)을 다시 읽어 빠진 만기·금리를 채우거나 "
+                "갚았는지, 연장됐는지를 고쳤다. 고친 내용과 근거 공시는 '공시 원문으로 다시 읽은 차입'에 있다"
+            )
+        if len(changed) < len(corrected):
+            notes.append(
+                f"차입 {len(corrected) - len(changed)}건은 공시 원문을 다시 확인했고 값은 그대로 뒀다. 확인한 내용은 '공시 원문으로 다시 읽은 차입'에 있다"
+            )
         if applied["added"]:
             notes.append(
                 f"차입 목록의 공시 기준일({snapshot}) 이후 자금차입 공시 중 확인해 반영한 차입이 {len(applied['added'])}건, "
@@ -298,6 +331,7 @@ def compute_refinancing(
             "snapshot_as_of": snapshot.isoformat() if snapshot else None,
             "newer_borrowings": newer,
             "applied": applied,
+            "corrected": corrected,
             "loans": plan.included,
             "excluded": plan.excluded,
             "not_due": plan.not_due,

@@ -143,6 +143,50 @@ def test_valuation_lists_every_asset_and_numbers_only_estimated_ones(session, re
     assert box.evidence == [result.content]
 
 
+def test_valuation_shows_the_appraisal_with_its_basis_and_a_dart_source(session, reits, monkeypatch):
+    han = reits[0]
+    asset = session.query(Asset).filter_by(reit_id=han.id, name="한화빌딩").one()
+    asset.appraisal_value = Decimal("322000000000")
+    asset.appraisal_detail = {
+        "method": "mean",
+        "opinions": [
+            {"firm": "가감정평가법인", "value": 321000000000, "as_of": "2025-01-10", "side": "매수자 측"},
+            {"firm": "나감정평가법인", "value": 323000000000, "as_of": "2025-01-10", "side": None},
+        ],
+        "source": {
+            "title": "한화리츠 투자설명서",
+            "rcept_no": "20250201000001",
+            "filed_at": "2025-02-01",
+            "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250201000001",
+            "asset_name": "한화 본사빌딩",
+            "evidence": ["감정평가액|321,000백만원(2025.01.10, 가감정평가법인)323,000백만원(2025.01.10, 나감정평가법인)"],
+        },
+        "note": None,
+    }
+    session.commit()
+    row = valuation_row(asset.id, appraisal_percentile=38.0, appraisal_within_range=True)
+    monkeypatch.setattr(tools, "latest_valuations", lambda s, reit_name=None: [row])
+    box = tools.Toolbox(session, None, reit_id=han.id)
+
+    result = box.run("get_valuation", {})
+
+    assert result.ok
+    assert (
+        "편입 시점 감정가: 3,220억 원 (2곳의 평균(이 서비스가 계산) - 가감정평가법인(매수자 측) 3,210억 원, 기준일 2025-01-10; "
+        "나감정평가법인 3,230억 원, 기준일 2025-01-10), 원문 이름 '한화 본사빌딩', 출처 한화리츠 투자설명서 [S1]"
+    ) in result.content
+    assert "감정가의 위치: 추정 분포에서 상위 38.0%, 추정 범위 안" in result.content
+    appraisal, valuation = box.sources["S1"], box.sources["S2"]
+    assert appraisal.kind == "disclosure" and appraisal.rcept_no == "20250201000001" and appraisal.url.endswith("20250201000001")
+    # 공시 근거의 인용은 원문 그대로다. 서비스가 낸 평균(3,220억)은 넣지 않는다
+    assert appraisal.quote == "감정평가액 | 321,000백만원(2025.01.10, 가감정평가법인)323,000백만원(2025.01.10, 나감정평가법인)"
+    assert "3,220" not in appraisal.quote
+    # 서비스 계산 근거에는 편입가와 감정가의 위치를 각각 이름을 붙여 적는다
+    assert valuation.kind == "valuation"
+    assert "편입가의 위치 추정 분포에서 상위 42.5%, 추정 범위 안" in valuation.quote
+    assert "감정가 3,220억 원, 감정가의 위치 추정 분포에서 상위 38.0%, 추정 범위 안" in valuation.quote
+
+
 def test_refinancing_text_has_assumptions_exclusions_and_a_source(session, reits, monkeypatch):
     han = reits[0]
     monkeypatch.setattr(tools, "latest_refinancing", lambda s, reit_id=None: [refinancing_row()])

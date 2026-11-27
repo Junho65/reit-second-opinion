@@ -72,6 +72,12 @@ def sample_frame(samples: Sequence[Sample], as_of: Mapping[int, str] | None = No
     return frame
 
 
+def _positive(value: Any) -> float | None:
+    """편입가나 감정가를 추정과 비교할 수 있는 수로. 없거나 0 이하면 None(위치를 계산하지 않는다)."""
+    number = to_float(value)
+    return number if number is not None and number > 0 else None
+
+
 @dataclass
 class Run:
     stored: list[int] = field(default_factory=list)
@@ -79,7 +85,7 @@ class Run:
 
 
 def compute_valuations(session: Session, bundle: Bundle, asset_ids: Sequence[int] | None = None) -> Run:
-    """번들로 추정 가능한 자산의 추정 가치와 범위, 편입가의 위치를 valuation_cache에 넣는다(같은 번들 버전은 덮어쓴다)."""
+    """번들로 추정 가능한 자산의 추정 가치와 범위, 편입가와 감정가의 위치를 valuation_cache에 넣는다(같은 번들 버전은 덮어쓴다)."""
     run = Run()
     query = select(Asset, Sample).join(Sample, Asset.sample_id == Sample.id).order_by(Asset.id)
     if asset_ids is not None:
@@ -108,8 +114,9 @@ def compute_valuations(session: Session, bundle: Bundle, asset_ids: Sequence[int
             run.skipped[asset.id] = "추정할 수 없다(번들에 이 행의 철도 접근도가 없다)"
             continue
         low, high = model_bundle.value_range(total, bundle.fsd)
-        price = float(asset.acquisition_price) if asset.acquisition_price is not None else None
-        comparable = price is not None and price > 0 and (asset.currency or sample.currency) == sample.currency
+        same_currency = (asset.currency or sample.currency) == sample.currency
+        price = _positive(asset.acquisition_price) if same_currency else None
+        appraisal = _positive(asset.appraisal_value) if same_currency else None
         values = {
             "asset_id": asset.id,
             "model_version": bundle.version,
@@ -119,8 +126,9 @@ def compute_valuations(session: Session, bundle: Bundle, asset_ids: Sequence[int
             "fsd": bundle.fsd,
             "range_low": low,
             "range_high": high,
-            "purchase_percentile": model_bundle.upper_share_pct(bundle, price, total) if comparable else None,
-            "within_range": bool(low <= price <= high) if comparable else None,
+            "purchase_percentile": model_bundle.upper_share_pct(bundle, price, total) if price is not None else None,
+            "within_range": bool(low <= price <= high) if price is not None else None,
+            "appraisal_percentile": model_bundle.upper_share_pct(bundle, appraisal, total) if appraisal is not None else None,
         }
         statement = insert(ValuationCache).values(**values)
         update = {key: statement.excluded[key] for key in values if key not in ("asset_id", "model_version")}

@@ -15,6 +15,29 @@ router = APIRouter(prefix="/valuation", tags=["valuation"])
 NEEDS_REVIEW_NOTE = "추가 확인 필요: 편입가가 추정 범위보다 {direction}"  # 높다 | 낮다. 비싸게 샀다는 판정이 아니라 비교 결과다
 
 
+class AppraisalOpinion(BaseModel):
+    firm: str  # 감정평가법인
+    value: float  # 원
+    as_of: date  # 가격 기준일
+    side: str | None  # 매수자 측 | 매도자 측
+
+
+class AppraisalSource(BaseModel):
+    title: str
+    rcept_no: str
+    filed_at: date
+    url: str  # DART 원문
+    asset_name: str | None = None  # 원문에 적힌 자산 이름
+    evidence: list[str] = []  # 원문에서 그대로 가져온 근거 줄(표의 칸은 '|')
+
+
+class AppraisalDetail(BaseModel):
+    method: str  # mean(평가가 여럿이라 평균) | single
+    opinions: list[AppraisalOpinion]
+    source: AppraisalSource
+    note: str | None
+
+
 class Valuation(BaseModel):
     asset_id: int
     asset_name: str
@@ -24,7 +47,8 @@ class Valuation(BaseModel):
     acquired_at: date | None
     currency: str | None
     acquisition_price: float | None  # 편입가
-    appraisal_value: float | None
+    appraisal_value: float | None  # 감정가. 평가가 여럿이면 평균
+    appraisal_detail: AppraisalDetail | None  # 기관별 값과 출처
     estimated_value: float
     land_value: float | None
     building_value: float | None
@@ -33,6 +57,8 @@ class Valuation(BaseModel):
     fsd: float
     purchase_percentile: float | None  # 편입가가 이 추정에서 상위 몇 %에 해당하는지
     within_range: bool | None  # 편입가가 추정 범위 안인지(편입가가 없으면 null)
+    appraisal_percentile: float | None  # 감정가가 이 추정에서 상위 몇 %에 해당하는지
+    appraisal_within_range: bool | None  # 감정가가 추정 범위 안인지(감정가가 없으면 null)
     needs_review: bool
     note: str | None
     model_version: str

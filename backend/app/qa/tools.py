@@ -85,7 +85,8 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
         "name": "get_valuation",
         "description": (
             "편입가 검증 결과를 읽는다. 리츠가 산 자산마다 가치 모델의 추정(토지와 건물 구분), 추정 범위, "
-            "편입가가 추정 분포에서 상위 몇 %인지, 범위 안인지를 돌려준다. 가치 모델은 수도권 오피스와 미국 상업용 부동산만 추정하므로 추정이 없는 자산도 있고, "
+            "편입가가 추정 분포에서 상위 몇 %인지, 범위 안인지를 돌려준다. 편입 시점 감정가(투자설명서의 감정평가 표. 두 곳이면 서비스가 낸 평균과 "
+            "기관별 값, 기준일)와 감정가의 위치도 함께 나오고, 감정가의 출처 문서가 근거 번호로 붙는다. 가치 모델은 수도권 오피스와 미국 상업용 부동산만 추정하므로 추정이 없는 자산도 있고, "
             "그 이유가 함께 나온다. 이 값은 미리 계산된 것이니 직접 계산하지 말고 그대로 인용한다."
         ),
         "input_schema": {
@@ -164,6 +165,18 @@ def money(value: float | None, currency: str | None) -> str:
 
 def _won(value: float | None) -> str:
     return "알 수 없음" if value is None else f"{value:,.0f}원"
+
+
+def appraisal_facts(detail: dict[str, Any] | None, currency: str | None) -> str | None:
+    """감정가의 근거 한 줄: 기관별 값과 기준일. 평가가 여럿이면 그 평균은 이 서비스가 낸 값이라고 적는다."""
+    if not detail or not detail.get("opinions"):
+        return None
+    parts = []
+    for opinion in detail["opinions"]:
+        side = f"({opinion['side']})" if opinion.get("side") else ""
+        parts.append(f"{opinion['firm']}{side} {money(opinion['value'], currency)}, 기준일 {opinion['as_of']}")
+    opinions = "; ".join(parts)
+    return f"{len(parts)}곳의 평균(이 서비스가 계산) - {opinions}" if detail.get("method") == "mean" else opinions
 
 
 def _trim(text: str, limit: int) -> str:
@@ -266,6 +279,9 @@ class Toolbox:
             lines.append(head + (f" ({', '.join(facts)})" if facts else ""))
             price = float(asset.acquisition_price) if asset.acquisition_price is not None else None
             lines.append(f"  편입가: {money(price, asset.currency)}")
+            appraisal = float(asset.appraisal_value) if asset.appraisal_value is not None else None
+            if appraisal is not None:
+                lines.append(self._appraisal_line(reit, asset, appraisal))
             if row is None:
                 lines.append("  가치 모델 추정 없음: 학습 표본과 연결된 입력 자료가 없거나 모델 범위(수도권 오피스, 미국 상업용 부동산) 밖이라 추정하지 않았다.")
                 continue
@@ -277,12 +293,20 @@ class Toolbox:
             place = f"추정 분포에서 상위 {row['purchase_percentile']:.1f}%" if row["purchase_percentile"] is not None else "위치 계산 없음"
             verdict = "추정 범위 안" if row["within_range"] else "추정 범위 밖(추가 확인 필요)"
             lines.append(f"  편입가의 위치: {place}, {verdict}")
+            appraisal_place = None
+            if appraisal is not None and row.get("appraisal_percentile") is not None:
+                appraisal_verdict = "추정 범위 안" if row.get("appraisal_within_range") else "추정 범위 밖"
+                appraisal_place = f"추정 분포에서 상위 {row['appraisal_percentile']:.1f}%, {appraisal_verdict}"
+                lines.append(f"  감정가의 위치: {appraisal_place}")
             lines.append(f"  모델 버전 {row['model_version']}, 계산일 {_day(row['computed_at'].date() if hasattr(row['computed_at'], 'date') else row['computed_at'])}")
             self._add(
                 kind="valuation",
                 title=f"편입가 검증: {reit.name} {asset.name}",
                 quote=_trim(
-                    f"편입가 {money(price, asset.currency)}, 모델 추정 {eok(row['estimated_value'])}, 추정 범위 {eok(row['range_low'])}~{eok(row['range_high'])}, {place}, {verdict}",
+                    f"편입가 {money(price, asset.currency)}, 모델 추정 {eok(row['estimated_value'])}, "
+                    f"추정 범위 {eok(row['range_low'])}~{eok(row['range_high'])}, 편입가의 위치 {place}, {verdict}"
+                    + (f". 감정가 {money(appraisal, asset.currency)}" if appraisal is not None else "")
+                    + (f", 감정가의 위치 {appraisal_place}" if appraisal_place else ""),
                     QUOTE_CHARS,
                 ),
             )
@@ -292,6 +316,34 @@ class Toolbox:
             "확정 가격이 아니다. 추정이 없는 자산을 '적정' 또는 '고가'라고 말하지 않는다."
         )
         return ToolResult("\n".join(lines), summary=f"자산 {len(assets)}건 중 추정 {with_estimate}건")
+
+    def _appraisal_line(self, reit: Reit, asset: Asset, appraisal: float) -> str:
+        """편입 시점 감정가 한 줄. 감정평가 표가 실린 문서를 근거로 달아 DART 원문으로 이어지게 한다.
+
+        공시 근거의 인용(quote)은 원문에서 그대로 가져온 근거 줄만 쓴다. 평균은 이 서비스가 낸 값이라 이 줄에만 적는다.
+        """
+        detail = asset.appraisal_detail or {}
+        facts = appraisal_facts(detail, asset.currency)
+        line = f"  편입 시점 감정가: {money(appraisal, asset.currency)}" + (f" ({facts})" if facts else "")
+        source = detail.get("source")
+        if not source:
+            return line
+        named = source.get("asset_name")
+        if named and named != asset.name:
+            line += f", 원문 이름 '{named}'"
+        evidence = [text.replace("|", " | ") for text in source.get("evidence") or []]
+        if not evidence:
+            return f"{line}, 출처 {source.get('title')}({source.get('filed_at')})"
+        self._add(
+            kind="disclosure",
+            title=f"감정가: {reit.name} {asset.name}",
+            quote=_trim(" … ".join(evidence), QUOTE_CHARS),
+            section=source.get("title"),
+            url=source.get("url"),
+            rcept_no=source.get("rcept_no"),
+            filed_at=source.get("filed_at"),
+        )
+        return f"{line}, 출처 {source.get('title')} [{self._last_id()}]"
 
     def _last_id(self) -> str:
         return f"S{len(self.sources)}"

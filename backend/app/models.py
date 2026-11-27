@@ -120,7 +120,9 @@ class Asset(Base):
     country: Mapped[str | None] = mapped_column(String(60))
     property_type: Mapped[str | None] = mapped_column(String(30))
     acquisition_price: Mapped[Decimal | None] = mapped_column(MONEY)
-    appraisal_value: Mapped[Decimal | None] = mapped_column(MONEY)
+    appraisal_value: Mapped[Decimal | None] = mapped_column(MONEY)  # 감정가. 평가가 여럿이면 평균(app.appraisals)
+    # 감정가의 근거: 기관별 값과 기준일, 실린 문서(접수번호). 채우는 쪽은 app.appraisals
+    appraisal_detail: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
     currency: Mapped[str | None] = mapped_column(String(3))
     acquired_at: Mapped[date | None] = mapped_column(Date)
     seller: Mapped[str | None] = mapped_column(Text)
@@ -196,6 +198,11 @@ class Debt(Base):
     extraction_tranche: Mapped[int | None] = mapped_column(SmallInteger)
     # 이 차입을 갚았거나 정정으로 바뀌어 더는 남아 있지 않다고 본 경우, 그것을 대체한 새 행. 비어 있으면 아직 남아 있는 차입이다.
     superseded_by_id: Mapped[int | None] = mapped_column(ForeignKey("debt.id", ondelete="SET NULL"), index=True)
+    # 공시 기준일 뒤에 상환된 차입. 정확한 날이 공시에 없으면 상환이 확인된 보고서의 기준일(그날까지 갚았다)이다.
+    # 값이 있으면 지금 남은 차입에서 뺀다(app.current_debts). 채우는 쪽은 app.debt_corrections
+    repaid_on: Mapped[date | None] = mapped_column(Date)
+    # 공시 원문을 다시 읽어 고친 내용과 근거(출처 공시, 원문 그대로의 근거 줄). 채우는 쪽은 app.debt_corrections
+    corrections: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB(none_as_null=True))
     created_at: Mapped[datetime] = _created_at()
 
 
@@ -215,6 +222,7 @@ class ValuationCache(Base):
     range_low: Mapped[Decimal] = mapped_column(MONEY)  # 추정 × exp(−FSD)
     range_high: Mapped[Decimal] = mapped_column(MONEY)  # 추정 × exp(+FSD)
     purchase_percentile: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))  # 편입가의 위치(상위 %)
+    appraisal_percentile: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))  # 감정가의 위치(상위 %)
     within_range: Mapped[bool | None] = mapped_column(Boolean)
     computed_at: Mapped[datetime] = _created_at()
 

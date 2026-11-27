@@ -150,21 +150,22 @@ def list_filings(
 _FORM_TITLE = re.compile(r".+/.+/\(\d{4}\.\d{2}\.\d{2}\)")
 
 
-def document_lines(rcept_no: str, *, key: str | None = None, fetcher: Fetch = fetch) -> list[str]:
-    """공시 원문을 한 줄씩의 글로 바꾼다. 표의 칸은 ' | '로, 행과 문단은 줄바꿈으로 나눈다.
-
-    표준 서식(거래소 공시)은 서식 머리의 스타일 문구가 앞에 붙어 있어 제목 줄(회사/서식명/(날짜)) 앞은 버린다.
-    """
+def _archive(rcept_no: str, key: str | None, fetcher: Fetch) -> zipfile.ZipFile:
     raw = fetcher(f"{BASE}/document.xml", {"crtfc_key": key or get_key("OPENDART_API_KEY"), "rcept_no": rcept_no})
     try:
         archive = zipfile.ZipFile(io.BytesIO(raw))
-        body = archive.read(archive.namelist()[0])
+        if not archive.namelist():
+            raise IndexError
+        return archive
     except (zipfile.BadZipFile, IndexError):
         try:
             message = json.loads(raw).get("message", "")
         except ValueError:
             message = ""
         raise SourceError(f"OpenDART 원문을 받지 못했다 {message}".strip()) from None
+
+
+def _lines(body: bytes) -> list[str]:
     try:
         xml = body.decode("utf-8")
     except UnicodeDecodeError:
@@ -176,3 +177,21 @@ def document_lines(rcept_no: str, *, key: str | None = None, fetcher: Fetch = fe
     lines = [line.strip() for line in text.splitlines() if line.strip()]
     start = next((i for i, line in enumerate(lines) if _FORM_TITLE.match(line)), 0)
     return lines[start:]
+
+
+def document_lines(rcept_no: str, *, key: str | None = None, fetcher: Fetch = fetch) -> list[str]:
+    """공시 원문을 한 줄씩의 글로 바꾼다. 표의 칸은 ' | '로, 행과 문단은 줄바꿈으로 나눈다.
+
+    표준 서식(거래소 공시)은 서식 머리의 스타일 문구가 앞에 붙어 있어 제목 줄(회사/서식명/(날짜)) 앞은 버린다.
+    """
+    archive = _archive(rcept_no, key, fetcher)
+    return _lines(archive.read(archive.namelist()[0]))
+
+
+def filing_lines(rcept_no: str, *, key: str | None = None, fetcher: Fetch = fetch) -> list[str]:
+    """document_lines와 같되 zip 안의 모든 파일(본문, 첨부 감사보고서·연결감사보고서)을 차례로 잇는다.
+
+    정기보고서의 차입금 주석은 본문이 아니라 첨부 감사보고서에만 있는 경우가 많다.
+    """
+    archive = _archive(rcept_no, key, fetcher)
+    return [line for name in archive.namelist() for line in _lines(archive.read(name))]

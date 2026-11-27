@@ -16,6 +16,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.appraisals import APPRAISALS, apply_appraisals
 from app.db import get_session
 from app.ingest.samples import load_samples
 from app.main import app
@@ -123,6 +124,29 @@ def test_compute_valuations_stores_estimate_range_and_place_of_the_purchase_pric
         # 편입가 8,080억 = 추정의 1.217배, log 0.197. 오차 101개가 -0.5~0.5에 고르게 퍼져 있으니 그보다 큰 것은 약 30%.
         assert float(cache.purchase_percentile) == pytest.approx(30.0, abs=1.0)
         assert cache.within_range is True
+        # 감정가 8,082억도 같은 계산으로 위치를 낸다(log 0.197, 편입가와 같은 칸)
+        assert float(cache.appraisal_percentile) == pytest.approx(30.0, abs=1.0)
+
+
+def test_an_asset_without_appraisal_has_no_appraisal_position(seeded, target):
+    with Session(seeded) as session, session.begin():
+        session.scalar(select(Asset)).appraisal_value = None
+        compute_valuations(session, make_bundle(target))
+    with Session(seeded) as session:
+        cache = session.scalar(select(ValuationCache))
+        assert cache.appraisal_percentile is None and cache.purchase_percentile is not None
+        row = latest_valuations(session)[0]
+    assert row["appraisal_value"] is None and row["appraisal_within_range"] is None
+
+
+def test_an_appraisal_in_another_currency_is_not_placed(seeded, target):
+    with Session(seeded) as session, session.begin():
+        session.scalar(select(Asset)).currency = "USD"
+        compute_valuations(session, make_bundle(target))
+    with Session(seeded) as session:
+        cache = session.scalar(select(ValuationCache))
+        assert cache.appraisal_percentile is None and cache.purchase_percentile is None
+        assert latest_valuations(session)[0]["appraisal_within_range"] is None
 
 
 def test_a_purchase_price_outside_the_range_is_flagged(seeded, target):
@@ -248,6 +272,35 @@ def test_get_valuation_lists_the_asset_with_its_range(client):
     assert item["range_low"] < item["acquisition_price"] < item["range_high"]
     assert item["within_range"] is True and item["needs_review"] is False and item["note"] is None
     assert item["model_version"] == "kr-test"
+
+
+def test_get_valuation_shows_the_appraisal_with_its_position_and_basis(seeded, target, client):
+    with Session(seeded) as session, session.begin():
+        apply_appraisals(session, [item for item in APPRAISALS if item.asset == "장교동 한화빌딩"])
+        compute_valuations(session, make_bundle(target))
+    item = client.get("/valuation").json()[0]
+    assert item["appraisal_value"] == 808100000000.0  # 경일 8,080억과 대일 8,082억의 평균
+    assert item["appraisal_within_range"] is True
+    assert item["appraisal_percentile"] == pytest.approx(30.0, abs=1.0)
+    detail = item["appraisal_detail"]
+    assert detail["method"] == "mean"
+    assert [(o["firm"], o["value"], o["as_of"]) for o in detail["opinions"]] == [
+        ("경일감정평가법인", 808000000000.0, "2024-05-02"),
+        ("대일감정평가법인", 808200000000.0, "2024-05-02"),
+    ]
+    assert detail["source"]["rcept_no"] == "20240924000004" and detail["source"]["filed_at"] == "2024-09-24"
+    assert detail["source"]["url"].endswith("rcpNo=20240924000004")
+
+
+def test_an_appraisal_outside_the_range_is_shown_but_does_not_flag_the_asset(seeded, target, client):
+    """검토 표시는 편입가로만 한다. 감정가는 범위 밖이라도 위치만 보인다."""
+    with Session(seeded) as session, session.begin():
+        session.scalar(select(Asset)).appraisal_value = Decimal("1500000000000")
+        compute_valuations(session, make_bundle(target))
+    item = client.get("/valuation").json()[0]
+    assert item["appraisal_within_range"] is False and item["appraisal_percentile"] == 0.0
+    assert item["within_range"] is True and item["needs_review"] is False and item["note"] is None
+    assert item["appraisal_detail"] is None  # 근거를 채우지 않은 값
 
 
 def test_get_valuation_filters_by_reit_and_finds_one_asset(client):

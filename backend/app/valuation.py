@@ -24,7 +24,7 @@ def to_float(value: Any) -> float | None:
 
 
 def latest_valuations(session: Session, *, reit_name: str | None = None, asset_id: int | None = None) -> list[dict[str, Any]]:
-    """자산별로 가장 최근에 계산한 추정을 편입가와 함께 돌려준다."""
+    """자산별로 가장 최근에 계산한 추정을 편입가, 감정가와 함께 돌려준다."""
     query = (
         select(ValuationCache, Asset, Reit)
         .join(Asset, ValuationCache.asset_id == Asset.id)
@@ -39,6 +39,8 @@ def latest_valuations(session: Session, *, reit_name: str | None = None, asset_i
 
     rows = []
     for cache, asset, reit in session.execute(query):
+        appraisal = to_float(asset.appraisal_value)
+        appraisal_percentile = to_float(cache.appraisal_percentile)
         rows.append(
             {
                 "asset_id": asset.id,
@@ -49,7 +51,8 @@ def latest_valuations(session: Session, *, reit_name: str | None = None, asset_i
                 "acquired_at": asset.acquired_at,
                 "currency": asset.currency,
                 "acquisition_price": to_float(asset.acquisition_price),
-                "appraisal_value": to_float(asset.appraisal_value),
+                "appraisal_value": appraisal,
+                "appraisal_detail": asset.appraisal_detail,
                 "estimated_value": float(cache.estimated_value),
                 "land_value": to_float(cache.land_value),
                 "building_value": to_float(cache.building_value),
@@ -58,6 +61,13 @@ def latest_valuations(session: Session, *, reit_name: str | None = None, asset_i
                 "fsd": float(cache.fsd),
                 "purchase_percentile": to_float(cache.purchase_percentile),
                 "within_range": cache.within_range,
+                "appraisal_percentile": appraisal_percentile,
+                # 감정가가 추정 범위 안인지. 배치가 감정가의 위치를 계산했을 때만(감정가가 있고 통화가 같을 때) 판단한다
+                "appraisal_within_range": (
+                    bool(float(cache.range_low) <= appraisal <= float(cache.range_high))
+                    if appraisal is not None and appraisal_percentile is not None
+                    else None
+                ),
                 "model_version": cache.model_version,
                 "computed_at": cache.computed_at,
             }

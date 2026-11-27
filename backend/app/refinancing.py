@@ -42,6 +42,7 @@ def latest_refinancing(session: Session, *, reit_name: str | None = None, reit_i
                 "fx": assumptions.get("fx", {}),
                 "newer_borrowings": assumptions.get("newer_borrowings", []),
                 "applied": assumptions.get("applied", {"added": [], "replaced": []}),
+                "corrected": assumptions.get("corrected", []),
                 "loans": assumptions.get("loans", []),
                 "excluded": assumptions.get("excluded", []),
                 "not_due": assumptions.get("not_due", 0),

@@ -257,6 +257,25 @@ def test_document_lines_reads_utf8_and_cp949_filings():
         assert "가 | 38.34 |" in lines
 
 
+def test_filing_lines_joins_the_body_and_its_attached_audit_reports():
+    """정기보고서의 차입금 주석은 첨부 감사보고서(zip의 두 번째 이후 파일)에만 있는 경우가 많다. document_lines는 본문만 읽는다."""
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("20260101000001.xml", (XML_HEAD + "<P>사업보고서 본문</P></BODY></DOCUMENT>").encode("utf-8"))
+        archive.writestr("20260101000001_00760.xml", (XML_HEAD + "<P>감사보고서 차입금</P></BODY></DOCUMENT>").encode("cp949"))
+    fetcher = responder(buffer.getvalue())
+    assert opendart.filing_lines("20260101000001", key="K", fetcher=fetcher) == ["사업보고서 본문", "감사보고서 차입금"]
+    assert opendart.document_lines("20260101000001", key="K", fetcher=fetcher) == ["사업보고서 본문"]
+
+
+def test_an_empty_or_broken_archive_is_a_source_error():
+    empty = io.BytesIO()
+    zipfile.ZipFile(empty, "w").close()
+    for payload in (empty.getvalue(), b'{"status": "014", "message": "file not found"}'):
+        with pytest.raises(SourceError):
+            opendart.filing_lines("20260101000001", key="K", fetcher=responder(payload))
+
+
 def alot(se, kind, value, day):
     return {"se": se, "stock_knd": kind, "thstrm": value, "stlm_dt": day}
 

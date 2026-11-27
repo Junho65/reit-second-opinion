@@ -15,6 +15,8 @@ const labels = {
   SOFR: 'SOFR',
   EURIBOR_3M: 'EURIBOR 3개월',
   SONIA: 'SONIA',
+  MOR_3M: 'MOR 3개월',
+  MOR_6M: 'MOR 6개월',
 }
 
 // 기준금리 값과 읽은 날. 월평균 값(EURIBOR)은 어느 달 평균인지, 기준일보다 앞선 값은 그 날짜를 같이 보여 준다.
@@ -128,6 +130,78 @@ function AppliedUpdates({ applied }) {
   )
 }
 
+// 공시 원문을 다시 읽어 고친 차입(app.debt_corrections): 무엇을 채웠거나 왜 뺐는지와 그 근거 공시.
+const FIELD_LABELS = {
+  maturity_date: '만기',
+  rate_pct: '금리',
+  spread_pct: '가산금리',
+  benchmark_index: '기준금리',
+  rate_type: '금리 유형',
+  rate_as_of: '금리 기준일',
+  lender: '대주',
+}
+const RATE_TYPES = { fixed: '고정', floating: '변동', discount: '할인' }
+// 남아 있는 차입도 만기가 1년보다 멀거나 이미 지났으면 계산에는 들어가지 않으므로 "남아 있음"까지만 적는다.
+const DEBT_STATES = { current: '남아 있음', replaced: '다른 차입이 대신해 목록에서 뺌', repaid: '갚아서 목록에서 뺌' }
+const exactPct = (v) => `${Number(v).toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}%`
+
+function fieldText(name, value) {
+  const label = FIELD_LABELS[name] ?? name
+  if (name === 'rate_pct' || name === 'spread_pct') return `${label} ${exactPct(value)}`
+  if (name === 'rate_type') return `${label} ${RATE_TYPES[value] ?? value}`
+  if (name === 'benchmark_index') return `${label} ${labels[value] ?? value}`
+  return `${label} ${value}`
+}
+
+function correctionText(c) {
+  if (c.kind === 'link') return `대신한 차입: ${c.fields.replaced_by}`
+  if (c.kind === 'repaid') return `${c.fields.repaid_on}까지 갚음`
+  // JSONB는 키 순서를 지키지 않으므로 항목은 FIELD_LABELS의 순서로 보여 준다.
+  const names = [...Object.keys(FIELD_LABELS), ...Object.keys(c.fields)].filter((name, i, all) => name in c.fields && all.indexOf(name) === i)
+  const parts = names.map((name) => fieldText(name, c.fields[name]))
+  return parts.length > 0 ? `${parts.join(', ')} 채움` : '원문 확인(값은 그대로)'
+}
+
+// 값 없이 근거만 남긴 확인은 고친 것으로 세지 않는다(refi_batch의 경고 문구와 같은 기준).
+const isChange = (c) => c.kind !== 'fill' || Object.keys(c.fields).length > 0
+
+function Corrections({ corrected }) {
+  if (!corrected?.length) return null
+  const changed = corrected.filter((d) => d.corrections.some(isChange)).length
+  const checked = corrected.length - changed
+  const counts = [changed > 0 && `고침 ${changed}건`, checked > 0 && `값은 그대로 두고 확인만 ${checked}건`].filter(Boolean).join(', ')
+  return (
+    <details>
+      <summary>
+        공시 원문으로 다시 읽은 차입 {corrected.length}건 ({counts})
+      </summary>
+      <ul className="excluded">
+        {corrected.map((d, i) => (
+          <li key={i}>
+            {d.name} {d.principal_krw != null ? eok(d.principal_krw) : ''} ({DEBT_STATES[d.state] ?? d.state})
+            <ul>
+              {d.corrections.map((c, j) => (
+                <li key={j}>
+                  {correctionText(c)} · 출처{' '}
+                  {c.sources.map((s, k) => (
+                    <span key={s.rcept_no}>
+                      {k > 0 && ', '}
+                      <a href={s.url} target="_blank" rel="noreferrer">
+                        {s.title} ({s.filed_at})
+                      </a>
+                    </span>
+                  ))}
+                  {c.note && <small> {c.note}</small>}
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )
+}
+
 function Card({ item }) {
   // 연결 대상이 아닌 차입은 리츠 귀속 지분만큼만 계산에 들어가므로, 합계도 같은 기준으로 센다.
   const total = item.loans.reduce((sum, l) => sum + l.principal_krw * (l.share ?? 1), 0)
@@ -183,6 +257,7 @@ function Card({ item }) {
       ))}
 
       <AppliedUpdates applied={item.applied} />
+      <Corrections corrected={item.corrected} />
 
       {item.newer_borrowings.length > 0 && (
         <details>

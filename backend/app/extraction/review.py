@@ -385,6 +385,11 @@ def supersede(session: Session, old_id: int, new_id: int) -> tuple[Debt, Debt]:
         raise ApprovalError(f"차입 {old_id}번은 이미 차입 {old.superseded_by_id}번에 대체됐다(되살리려면 unsupersede)")
     if new.superseded_by_id is not None:
         raise ApprovalError(f"차입 {new_id}번은 이미 다른 차입에 대체돼 남아 있지 않다")
+    # 갚은 표시(repaid_on)는 app.debt_corrections가 공시로 확인해 적는다. 갚은 차입은 대체할 수도, 대신할 수도 없다
+    if old.repaid_on is not None:
+        raise ApprovalError(f"차입 {old_id}번은 이미 {old.repaid_on}에 갚았다고 적혀 있다")
+    if new.repaid_on is not None:
+        raise ApprovalError(f"차입 {new_id}번은 이미 {new.repaid_on}에 갚아 남아 있지 않다")
     old.superseded_by_id = new.id
     session.flush()
     return old, new

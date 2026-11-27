@@ -16,12 +16,72 @@ function RangeBar({ item }) {
   const at = (v) => `${((v - lo) / (hi - lo)) * 100}%`
 
   return (
-    <div className="range" role="img" aria-label="추정 범위와 편입가 위치">
+    <div className="range" role="img" aria-label="추정 범위와 편입가, 감정가의 위치">
       <div className="range-band" style={{ left: at(item.range_low), width: `calc(${at(item.range_high)} - ${at(item.range_low)})` }} />
       <span className="mark estimate" style={{ left: at(item.estimated_value) }} title="추정" />
       {item.appraisal_value != null && <span className="mark appraisal" style={{ left: at(item.appraisal_value) }} title="감정가" />}
       {item.acquisition_price != null && <span className="mark purchase" style={{ left: at(item.acquisition_price) }} title="편입가" />}
     </div>
+  )
+}
+
+function Legend({ item }) {
+  return (
+    <p className="range-legend" aria-hidden="true">
+      <span className="legend-item">
+        <span className="key estimate" />
+        추정
+      </span>
+      <span className="legend-item">
+        <span className="key band" />
+        추정 범위
+      </span>
+      {item.acquisition_price != null && (
+        <span className="legend-item">
+          <span className="key purchase" />
+          편입가
+        </span>
+      )}
+      {item.appraisal_value != null && (
+        <span className="legend-item">
+          <span className="key appraisal" />
+          감정가
+        </span>
+      )}
+    </p>
+  )
+}
+
+// 감정가가 추정 범위 밖이면 어느 쪽인지. 편입가처럼 판정이 아니라 비교 결과다.
+function appraisalPlace(item) {
+  if (item.appraisal_percentile == null) return null
+  const place = `추정 기준 상위 ${item.appraisal_percentile.toFixed(0)}%`
+  if (item.appraisal_within_range !== false) return place
+  return `${place} · 추정 범위보다 ${item.appraisal_value > item.range_high ? '높다' : '낮다'}`
+}
+
+// 감정가의 근거: 기관별 값과 기준일, 감정평가 표가 실린 문서(DART 원문).
+function AppraisalSource({ item }) {
+  const detail = item.appraisal_detail
+  if (!detail) return null
+  const opinions = detail.opinions
+    .map((o) => `${o.firm}${o.side ? `(${o.side})` : ''} ${money(o.value, item.currency)}, 기준일 ${o.as_of}`)
+    .join(' / ')
+  const source = detail.source
+  const named = source?.asset_name && source.asset_name !== item.asset_name ? `, 원문 이름 ${source.asset_name}` : ''
+  return (
+    <p className="meta">
+      감정가{detail.method === 'mean' ? ` ${detail.opinions.length}곳 평균` : ''}: {opinions}.
+      {source && (
+        <>
+          {' '}출처{' '}
+          <a href={source.url} target="_blank" rel="noreferrer">
+            {source.title}, {source.filed_at}
+          </a>
+          {named}
+        </>
+      )}
+    </p>
   )
 }
 
@@ -34,6 +94,7 @@ function Card({ item }) {
         {item.acquired_at && ` · 편입 ${item.acquired_at}`}
       </p>
       <RangeBar item={item} />
+      <Legend item={item} />
       <dl>
         <div>
           <dt>추정</dt>
@@ -51,6 +112,15 @@ function Card({ item }) {
             {item.purchase_percentile != null && <small>추정 기준 상위 {item.purchase_percentile.toFixed(0)}%</small>}
           </dd>
         </div>
+        {item.appraisal_value != null && (
+          <div>
+            <dt>감정가</dt>
+            <dd>
+              {money(item.appraisal_value, item.currency)}
+              {appraisalPlace(item) && <small>{appraisalPlace(item)}</small>}
+            </dd>
+          </div>
+        )}
         <div>
           <dt>토지 / 건물</dt>
           <dd>
@@ -61,6 +131,7 @@ function Card({ item }) {
       <p className={item.needs_review ? 'verdict warn' : 'verdict'}>
         {item.note ?? (item.within_range ? '편입가가 추정 범위 안에 있다' : '편입가가 없어 비교하지 않았다')}
       </p>
+      <AppraisalSource item={item} />
       <p className="meta">모델 {item.model_version}</p>
     </article>
   )
