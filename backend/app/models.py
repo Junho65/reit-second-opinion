@@ -207,14 +207,14 @@ class Debt(Base):
 
 
 class ValuationCache(Base):
-    """편입 자산별 추정 가치. 월 1회 학습 뒤 일괄 계산해 넣고 GET /valuation은 이 표만 읽는다."""
+    """편입 자산별 추정 가치. 번들을 학습한 뒤 일괄 계산해 넣고(app.valuation_batch, 수동 실행) GET /valuation은 이 표만 읽는다."""
 
     __tablename__ = "valuation_cache"
     __table_args__ = (UniqueConstraint("asset_id", "model_version"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     asset_id: Mapped[int] = mapped_column(ForeignKey("asset.id", ondelete="CASCADE"), index=True)
-    model_version: Mapped[str] = mapped_column(String(40))  # S3 모델 아티팩트 버전
+    model_version: Mapped[str] = mapped_column(String(40))  # 번들 이름(backend/artifacts의 파일명). S3에는 올리지 않는다
     estimated_value: Mapped[Decimal] = mapped_column(MONEY)
     land_value: Mapped[Decimal | None] = mapped_column(MONEY)
     building_value: Mapped[Decimal | None] = mapped_column(MONEY)

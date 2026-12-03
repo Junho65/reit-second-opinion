@@ -23,7 +23,7 @@ from app.main import app
 from app.model import bundle as model_bundle
 from app.model import builders_model as bm
 from app.model.bundle import Bundle
-from app.models import Asset, Reit, Sample, ValuationCache
+from app.models import Asset, Disclosure, Reit, Sample, ValuationCache
 from app.valuation import latest_valuations
 from app.valuation_batch import compute_valuations, sample_frame
 
@@ -272,6 +272,21 @@ def test_get_valuation_lists_the_asset_with_its_range(client):
     assert item["range_low"] < item["acquisition_price"] < item["range_high"]
     assert item["within_range"] is True and item["needs_review"] is False and item["note"] is None
     assert item["model_version"] == "kr-test"
+    assert item["acquisition_source"] is None  # 취득 공시와 연결하지 않은 자산
+
+
+def test_get_valuation_links_the_purchase_price_to_its_acquisition_filing(seeded, target, client):
+    url = "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240812000123"
+    with Session(seeded) as session, session.begin():
+        asset = session.scalar(select(Asset))
+        disclosure = Disclosure(
+            rcept_no="20240812000123", reit_id=asset.reit_id, report_name="부동산취득결정", kind="acquisition", filed_at=date(2024, 8, 12), url=url
+        )
+        session.add(disclosure)
+        session.flush()
+        asset.disclosure_id = disclosure.id
+    item = client.get("/valuation").json()[0]
+    assert item["acquisition_source"] == {"title": "부동산취득결정", "rcept_no": "20240812000123", "filed_at": "2024-08-12", "url": url}
 
 
 def test_get_valuation_shows_the_appraisal_with_its_position_and_basis(seeded, target, client):

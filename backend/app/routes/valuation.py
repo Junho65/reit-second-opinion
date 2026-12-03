@@ -31,6 +31,13 @@ class AppraisalSource(BaseModel):
     evidence: list[str] = []  # 원문에서 그대로 가져온 근거 줄(표의 칸은 '|')
 
 
+class AcquisitionSource(BaseModel):
+    title: str  # 공시 제목(부동산 취득 결정 등)
+    rcept_no: str
+    filed_at: date | None
+    url: str  # DART 원문
+
+
 class AppraisalDetail(BaseModel):
     method: str  # mean(평가가 여럿이라 평균) | single
     opinions: list[AppraisalOpinion]
@@ -47,6 +54,7 @@ class Valuation(BaseModel):
     acquired_at: date | None
     currency: str | None
     acquisition_price: float | None  # 편입가
+    acquisition_source: AcquisitionSource | None = None  # 편입가의 근거 공시(부동산 취득). 공시와 연결되지 않은 자산은 null
     appraisal_value: float | None  # 감정가. 평가가 여럿이면 평균
     appraisal_detail: AppraisalDetail | None  # 기관별 값과 출처
     estimated_value: float

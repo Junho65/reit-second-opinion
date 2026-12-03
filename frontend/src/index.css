@@ -1267,14 +1267,19 @@ td {
 .footer {
   border-top: 1px solid var(--border);
   background: var(--surface);
+  padding: 20px 0 28px;
 }
 
 .footer p {
   max-width: var(--page);
-  margin: 0 auto;
-  padding: 20px var(--gutter) 28px;
+  margin: 0 auto 8px;
+  padding: 0 var(--gutter);
   color: var(--muted);
   font-size: 13px;
+}
+
+.footer p:last-child {
+  margin-bottom: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

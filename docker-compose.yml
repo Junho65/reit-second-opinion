@@ -1,4 +1,4 @@
-# 로컬 개발용. 운영(AWS)에서는 같은 이미지를 EC2/RDS에 올린다.
+# 로컬 개발용. 운영은 docker-compose.prod.yml로 EC2 한 대에 올린다(deploy/README.md).
 services:
   postgres:
     image: pgvector/pgvector:pg16

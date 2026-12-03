@@ -5,7 +5,7 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react()],
   server: {
-    // 개발 중 /api/* 요청은 FastAPI(8000)로 넘긴다. 운영에서는 Nginx가 같은 역할을 한다.
+    // 개발 중 /api/* 요청은 FastAPI(8000)로 넘긴다. 운영에서는 Caddy(frontend/Caddyfile)가 같은 역할을 한다.
     proxy: {
       '/api': {
         target: 'http://localhost:8000',

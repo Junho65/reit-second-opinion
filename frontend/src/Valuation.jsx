@@ -128,6 +128,25 @@ function AppraisalSource({ item }) {
   )
 }
 
+// 편입가의 근거: 이 자산의 편입을 알린 부동산 취득 공시(DART 원문).
+function AcquisitionSource({ item }) {
+  const source = item.acquisition_source
+  if (!source) return null
+  return (
+    <p className="meta">
+      편입가 출처{' '}
+      <a href={source.url} target="_blank" rel="noreferrer">
+        {source.title}
+        {source.filed_at && (
+          <>
+            , <span className="nowrap">{source.filed_at}</span>
+          </>
+        )}
+      </a>
+    </p>
+  )
+}
+
 function Card({ item }) {
   return (
     <article className={`card${item.needs_review ? ' review' : ''}`}>
@@ -188,6 +207,7 @@ function Card({ item }) {
           <p>{item.note}</p>
         </Callout>
       )}
+      <AcquisitionSource item={item} />
       <AppraisalSource item={item} />
       <p className="card-foot">모델 {item.model_version}</p>
     </article>
