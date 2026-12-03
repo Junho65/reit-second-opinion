@@ -87,8 +87,17 @@ MARKER = re.compile(r"\[S(\d+)\]")
 _LIST_MARKER = re.compile(r"\[\s*(S\d+(?:\s*[,，;、]\s*S\d+)+)\s*\]")
 
 
+# '차입을 갈아타면'은 종목을 바꿔 타라는 말이 아니라 차환(빚을 새 조건으로 바꿈)을 묻는 말이다. 이 서비스 화면도 같은 말을 쓰므로 질문에 그대로 따라 나온다.
+# 빚을 가리키는 낱말에 바로 이어질 때만 풀고(사이에 리츠, 종목, 곳이 끼면 그대로 둔다), '갈아탈까요'나 '롯데리츠로 갈아탈까'는 계속 막는다.
+_REFINANCE_SLANG = re.compile(
+    r"(?P<head>(?:차입금?|대출금?|사채|회사채|단기사채|채무|부채|빚)\s*(?:을|를|은|는|도|으로|로)?\s*"
+    r"(?:(?!리츠|종목|주식|곳|쪽|거|것)[가-힣0-9.%]{1,8}\s*){0,2})갈아\s*(?:타|탈)"
+)
+
+
 def asks_for_advice(question: str) -> bool:
-    return bool(_ASKS.search(normalize_question(question)))
+    text = _REFINANCE_SLANG.sub(lambda m: m.group("head") + "바꿔", normalize_question(question))
+    return bool(_ASKS.search(text))
 
 
 def gives_advice(answer: str) -> bool:
