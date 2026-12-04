@@ -1,138 +1,229 @@
-/* 근거 Q&A. 색과 글자, 화면 읽기용 숨김(.sr-only), 초점 테두리는 index.css의 토큰과 규칙을 쓴다. */
+/*
+ * 근거 Q&A. 색, 글자, 괘선은 index.css(shell)의 토큰을 쓰고, .sr-only, .field, .disclosure와 초점 테두리도 shell의 것을 쓴다.
+ * 모든 선택자는 .qa 아래에 둔다. 풍선, 알약, 카드, 그림자, 옆줄 없이 평문과 위쪽 괘선으로 쓴다.
+ * 토큰이 아직 없을 때를 대비해 새 토큰(--s*, --serif*)에는 대체값을 둔다.
+ */
 .qa {
   --qa-warn: var(--warn);
   --qa-err: var(--danger);
   --qa-ok: var(--ok);
 }
 
-.qa-notready {
-  padding: 10px 14px;
-  border: 1px dashed var(--border-strong);
-  border-radius: var(--radius);
+.qa .qa-notready {
+  margin: 0;
+  padding: 12px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
   color: var(--muted);
   font-size: 14px;
 }
 
-.qa-panel {
+.qa .qa-panel {
+  display: grid;
+  gap: var(--s3, 16px);
+  min-width: 0;
+  padding: 0;
+}
+
+/* 대화 영역. 이 요소가 스크롤 컨테이너다(Qa.jsx의 따라 내려가기가 scrollTop을 쓴다).
+   질문이 생기면(.live) 높이를 고정해, 답이 길어져도 아래 입력창이 밀려 내려가지 않게 한다. 빈 상태에서만 내용 높이를 쓴다. */
+.qa .qa-log {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.qa .qa-log.live {
+  height: clamp(320px, 62vh, 600px);
+  padding-right: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.qa .qa-empty {
+  margin: 0;
+  max-width: 36em;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.7;
+  text-align: left;
+}
+
+/* 한 번의 질문과 답: 평문 + 위쪽 괘선 */
+.qa .qa-turn {
   display: grid;
   gap: 12px;
   min-width: 0;
+  padding: 24px 0;
+  border-top: 1px solid var(--border);
 }
 
-/* 대화 영역: 높이를 고정해, 답이 늘어도 아래 입력창이 밀려 내려가지 않게 한다. */
-.qa-log {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  height: clamp(260px, 56vh, 540px);
-  padding: 12px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface-2);
+.qa .qa-log > .qa-turn {
+  flex: none;
 }
 
-.qa-empty {
-  margin: auto;
-  max-width: 30em;
-  color: var(--muted);
-  text-align: center;
-  font-size: 14px;
+.qa .qa-log > .qa-turn:first-child {
+  padding-top: 0;
+  border-top: 0;
 }
 
-.qa-turn {
+/* 질문: 명조 18px. 앞의 Q는 첫 줄 글자와 밑선을 맞춘다(보조 기술에는 읽히지 않게 한다). */
+.qa .qa-q {
   display: grid;
-  gap: 8px;
+  gap: 2px;
   min-width: 0;
 }
 
-.qa-q {
-  display: grid;
-  gap: 2px;
-  justify-self: end;
-  max-width: min(36em, 90%);
-}
-
-.qa-scope {
-  justify-self: end;
+.qa .qa-scope {
+  padding-left: 32px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 
-.qa-q p {
-  padding: 8px 12px;
-  border: 1px solid var(--accent-border);
-  border-radius: 12px 12px 2px 12px;
-  background: var(--accent-bg);
+.qa .qa-q p {
+  display: flex;
+  align-items: baseline;
   color: var(--text-h);
-  font-size: 16px;
+  font-family: var(--serif, var(--sans));
+  font-size: 18px;
+  font-weight: var(--serif-wt, 600);
+  line-height: 1.45;
+  letter-spacing: -0.01em;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-.qa-a {
+.qa .qa-q p::before {
+  content: 'Q';
+  content: 'Q' / '';
+  flex: none;
+  width: 32px;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* 답: 16px/1.75 본문 */
+.qa .qa-a {
   min-width: 0;
-  padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-radius: 12px 12px 12px 2px;
-  background: var(--surface);
+  padding: 0 0 0 32px;
+}
+
+.qa .qa-text {
+  position: relative;
+  max-width: 40em;
+  color: var(--text-h);
+  font-size: 16px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.qa .qa-text::before {
+  content: 'A';
+  content: 'A' / '';
+  position: absolute;
+  top: 0;
+  left: -32px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+.qa .qa-text strong {
+  font-weight: 600;
+}
+
+.qa .qa-wait {
+  color: var(--muted);
+  font-size: 14px;
+  animation: qa-pulse 1.4s ease-in-out infinite;
+}
+
+.qa .qa-muted-line,
+.qa .qa-notice {
+  margin-top: 12px;
+  font-size: 14px;
 }
 
 /* 도구 단계 */
-.qa-steps {
+.qa .qa-steps {
   display: grid;
-  gap: 3px;
-  margin: 0 0 8px;
+  gap: 4px;
+  margin: 0 0 12px;
   padding: 0;
   list-style: none;
-  font-size: 13px;
+  color: var(--text);
+  font-size: 14px;
 }
 
-.qa-step {
+.qa .qa-step {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 0 8px;
   min-width: 0;
 }
 
-.qa-step-dot {
+.qa .qa-step > * {
+  max-width: 100%;
+}
+
+/* 점 자리는 모두 10px로 같아, 도는 표시가 끝나도 글자가 옆으로 밀리지 않는다. 끝난 단계는 속이 찬 네모, 실패는 속이 빈 네모(색과 모양을 함께 쓴다). */
+.qa .qa-step-dot {
   flex: none;
+  box-sizing: border-box;
+  width: 6px;
+  height: 6px;
+  margin: 2px;
+  border-radius: 0;
+  background: var(--text-h);
+}
+
+.qa .qa-step.failed .qa-step-dot {
   width: 8px;
   height: 8px;
-  border-radius: 50%;
-  background: var(--qa-ok);
+  margin: 1px;
+  border: 2px solid var(--qa-warn);
+  background: none;
 }
 
-.qa-step.failed .qa-step-dot {
-  background: var(--qa-warn);
-}
-
-.qa-step.running .qa-step-dot {
-  box-sizing: border-box;
+.qa .qa-step.running .qa-step-dot {
   width: 10px;
   height: 10px;
-  background: none;
+  margin: 0;
   border: 2px solid var(--border);
-  border-top-color: var(--accent);
+  border-top-color: var(--text-h);
+  border-radius: 50%;
+  background: none;
   animation: qa-spin 0.8s linear infinite;
 }
 
-.qa-step-label {
+.qa .qa-step-label {
   flex: none;
   color: var(--text-h);
 }
 
-.qa-step-sum {
+.qa .qa-step-sum {
   flex: none;
+  color: var(--muted);
 }
 
-.qa-step-detail {
+.qa .qa-step-detail {
   min-width: 0;
   overflow: hidden;
+  color: var(--muted);
   text-overflow: ellipsis;
   white-space: nowrap;
-  opacity: 0.8;
 }
 
 @keyframes qa-spin {
@@ -147,441 +238,477 @@
   }
 }
 
-/* 답 */
-.qa-text {
-  color: var(--text-h);
-  font-size: 16px;
-  line-height: 1.65;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.qa-text strong {
-  font-weight: 650;
-}
-
-.qa-wait {
-  font-size: 14px;
-  animation: qa-pulse 1.4s ease-in-out infinite;
-}
-
-.qa-muted-line,
-.qa-notice {
-  margin-top: 10px;
-  font-size: 13px;
-}
-
-.qa-notice {
-  font-size: 12px;
-}
-
-/* 근거 칩 */
-.qa-cite {
+/* 근거 번호: 본문 안의 위첨자 */
+.qa .qa-cite {
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  min-width: 1.5em;
-  height: 1.5em;
-  margin-left: 3px;
-  padding: 0 0.35em;
-  border: 1px solid var(--accent-border);
-  border-radius: 999px;
-  background: var(--accent-bg);
+  display: inline-block;
+  min-width: 0;
+  height: auto;
+  margin-left: 2px;
+  padding: 0 1px;
+  border: 0;
+  border-radius: 0;
+  background: none;
   color: var(--text-h);
   font: inherit;
-  font-size: 11px;
+  font-size: 0.82em;
   font-weight: 600;
-  letter-spacing: 0;
   line-height: 1;
-  vertical-align: 0.45em;
+  vertical-align: super;
+  text-decoration: underline;
+  text-decoration-color: var(--control-border);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
   cursor: pointer;
 }
 
-.qa-cite::after {
+/* 눌리는 영역은 글자보다 넓게 잡는다. */
+.qa .qa-cite::after {
   content: '';
   position: absolute;
-  inset: -6px -3px;
+  inset: -7px -3px;
 }
 
-.qa-cite:hover {
-  border-color: var(--accent);
+.qa .qa-cite:hover {
+  text-decoration-color: var(--text-h);
+  text-decoration-thickness: 2px;
 }
 
-.qa-cite.pending {
-  background: none;
+.qa .qa-cite.pending {
+  color: var(--muted);
+  text-decoration: none;
   cursor: default;
-  opacity: 0.65;
 }
 
-/* 근거 목록 */
-.qa-sources {
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
+.qa .qa-cite.pending::after {
+  content: none;
 }
 
-.qa-sources h3 {
-  margin: 0 0 6px;
-  color: var(--text-h);
-  font-size: 14px;
+/* 근거: 번호 각주 목록(위 1px 먹색 괘선) */
+.qa .qa-sources {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--text-h);
+}
+
+.qa .qa-sources h3 {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 13px;
   font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
 }
 
-.qa-sources ol,
-.qa-sources-plain {
+.qa .qa-sources ol,
+.qa .qa-sources-plain {
   display: grid;
-  gap: 8px;
+  gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.qa-src {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 10px;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font-size: 14px;
-  transition:
-    background-color 0.6s,
-    border-color 0.6s;
+.qa .qa-more {
+  margin-top: 16px;
 }
 
-.qa-src.plain {
+.qa .qa-more .qa-sources-plain {
+  margin-top: 4px;
+}
+
+.qa .qa-src {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 8px;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  font-size: 14px;
+  transition: background-color 0.6s;
+}
+
+.qa .qa-src.plain {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.qa-src.flash {
-  border-color: var(--accent);
+/* 번호를 눌러 이동했을 때: 면과 안쪽 1px 테두리. 글자 위치는 그대로 두려고 안쪽 여백만큼 바깥으로 넓힌다. */
+.qa .qa-src.flash {
+  margin-inline: -8px;
+  padding-inline: 8px;
+  outline: 1px solid var(--text-h);
+  outline-offset: -1px;
   background: var(--accent-bg);
   transition: none;
 }
 
-.qa-num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 6px;
-  border: 1px solid var(--accent-border);
-  border-radius: 999px;
-  background: var(--accent-bg);
-  color: var(--text-h);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.qa-src-body {
-  display: grid;
-  gap: 4px;
+.qa .qa-num {
+  display: inline;
   min-width: 0;
-}
-
-.qa-src-title {
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
   color: var(--text-h);
+  font-size: 14px;
   font-weight: 600;
-  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
 }
 
-.qa-src-meta {
+.qa .qa-num::after {
+  content: '.';
+}
+
+.qa .qa-src-body {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 8px;
-  font-size: 12px;
-  overflow-wrap: anywhere;
+  gap: 4px 16px;
+  min-width: 0;
 }
 
-.qa-kind {
-  padding: 1px 8px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  color: var(--text-h);
-}
-
-.qa-kind.own {
-  border-color: var(--accent-border);
-  background: var(--accent-bg);
-}
-
-.qa-src blockquote {
+.qa .qa-src-body > p,
+.qa .qa-src-body > blockquote {
+  flex: 1 1 100%;
+  min-width: 0;
   margin: 0;
-  padding-left: 10px;
-  border-left: 3px solid var(--border);
-  font-size: 13px;
-  line-height: 1.5;
-  white-space: pre-line;
+}
+
+.qa .qa-src-title {
+  color: var(--text-h);
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
-/* 긴 인용은 3줄까지만 보인다. 실제로 잘렸을 때(clipped)만 끝을 흐리게 한다. */
-.qa-src blockquote.clamp {
-  max-height: 4.5em;
-  overflow: hidden;
-}
-
-.qa-src blockquote.clamp.clipped {
-  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
-  mask-image: linear-gradient(to bottom, #000 55%, transparent);
-}
-
-.qa-link {
-  justify-self: start;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--accent);
-  font: inherit;
-  font-size: 13px;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.qa-src-link {
-  justify-self: start;
-  color: var(--accent);
-  font-size: 13px;
-}
-
-.qa-src-own {
-  font-size: 12px;
-}
-
-.qa-more {
-  margin-top: 10px;
-  font-size: 13px;
-}
-
-.qa-more summary {
-  cursor: pointer;
-}
-
-.qa-more ul {
-  margin-top: 8px;
-}
-
-/* 경고, 답하지 않음, 오류 */
-.qa-warn,
-.qa-blocked,
-.qa-error {
-  display: grid;
-  gap: 4px;
-  margin-top: 10px;
-  padding: 8px 12px;
-  border: 1px solid;
-  border-radius: 8px;
+/* 메타 줄: 점은 앞 항목 끝에 붙여, 줄이 바뀔 때 점이 줄 머리에 혼자 남지 않게 한다. */
+.qa .qa-src-meta {
+  color: var(--muted);
   font-size: 14px;
   overflow-wrap: anywhere;
 }
 
-.qa-body > :first-child {
+.qa .qa-src-meta > span:not(:last-child)::after {
+  content: '·';
+  margin: 0 0.5em;
+}
+
+.qa .qa-kind {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+}
+
+.qa .qa-kind.own {
+  background: none;
+  color: var(--text-h);
+  font-weight: 600;
+}
+
+.qa .qa-src blockquote {
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* 긴 인용은 3줄까지만 보이고 끝에 말줄임표가 붙는다. 실제로 잘렸을 때(clipped)만 "원문 더 보기"가 나온다. */
+.qa .qa-src blockquote.clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  max-height: calc(1.55em * 3); /* line-clamp를 모르는 엔진에서도 3줄에서 잘려 "잘렸는지" 재는 값이 같다 */
+  overflow: hidden;
+}
+
+.qa .qa-link,
+.qa .qa-src-link {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-h);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  text-decoration-color: var(--control-border);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.qa .qa-link:hover,
+.qa .qa-src-link:hover {
+  color: var(--text-h);
+  text-decoration-color: var(--text-h);
+  text-decoration-thickness: 2px;
+}
+
+.qa .qa-src-own {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* 경고, 답하지 않음, 오류: 채움과 둥근 테두리 없이 위쪽 괘선과 굵은 머리말로 구분한다. 빨강은 오류에만 쓴다. */
+.qa .qa-warn,
+.qa .qa-blocked,
+.qa .qa-error {
+  display: grid;
+  gap: 4px;
+  margin-top: 12px;
+  padding: 10px 0 0;
+  border: 0;
+  border-top: 1px solid var(--border-strong);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.qa .qa-body > :first-child {
   margin-top: 0;
 }
 
-.qa-blocked {
+.qa .qa-blocked {
   margin-bottom: 4px;
-  border-color: var(--border);
-  border-left: 4px solid var(--accent);
-  background: var(--code-bg);
-  color: var(--text);
+  font-size: 16px;
+  line-height: 1.75;
 }
 
-.qa-blocked strong,
-.qa-error strong,
-.qa-warn strong {
+.qa .qa-blocked strong,
+.qa .qa-warn strong {
   color: var(--text-h);
+  font-weight: 600;
 }
 
-.qa-warn {
-  border-color: var(--qa-warn);
-  background: color-mix(in srgb, var(--qa-warn) 12%, transparent);
+.qa .qa-warn {
+  border-top-color: var(--text-h);
 }
 
-.qa-warn ul {
+.qa .qa-warn ul {
   margin: 0;
   padding-left: 20px;
 }
 
-.qa-error {
-  border-color: var(--qa-err);
-  background: color-mix(in srgb, var(--qa-err) 10%, transparent);
+.qa .qa-error {
+  border-top-color: var(--qa-err);
 }
 
-.qa-error strong {
+.qa .qa-error strong {
   color: var(--qa-err);
+  font-weight: 600;
 }
 
-/* 한도에 도달한 경우는 고장이 아니므로 오류보다 차분한 색으로 보여 준다. */
-.qa-error.limit {
-  border-color: var(--qa-warn);
-  background: color-mix(in srgb, var(--qa-warn) 10%, transparent);
+/* 한도에 도달한 경우는 고장이 아니므로 빨강을 쓰지 않는다. */
+.qa .qa-error.limit {
+  border-top-color: var(--border-strong);
 }
 
-.qa-error.limit strong {
+.qa .qa-error.limit strong {
   color: var(--text-h);
 }
 
-/* 입력 */
-.qa-examples {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+/* 예시 질문: 앞에 ›가 붙은 글자 목록(질문이 생기면 Qa.jsx가 목록을 지운다) */
+.qa .qa-examples {
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--border);
 }
 
-.qa-chip {
+.qa .qa-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
   max-width: 100%;
-  min-height: 36px;
-  padding: 6px 14px;
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
-  background: var(--surface);
+  min-height: 44px;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
   color: var(--text-h);
   font: inherit;
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: 14px;
+  line-height: 1.45;
   text-align: left;
   cursor: pointer;
-  transition:
-    background-color 0.15s var(--ease),
-    border-color 0.15s var(--ease);
 }
 
-.qa-chip:hover:not(:disabled) {
-  border-color: var(--accent-border);
-  background: var(--accent-bg);
+.qa .qa-chip::before {
+  content: '›';
+  content: '›' / '';
+  flex: none;
+  color: var(--muted);
+  font-weight: 600;
 }
 
-.qa-chip:disabled {
-  opacity: 0.5;
+.qa .qa-chip:hover:not(:disabled) {
+  background: none;
+  text-decoration: underline;
+  text-decoration-color: var(--text-h);
+  text-underline-offset: 3px;
+}
+
+.qa .qa-chip:disabled {
+  color: var(--muted);
   cursor: not-allowed;
 }
 
-.qa-form {
+/* 입력 */
+.qa .qa-form {
   display: grid;
   gap: 8px;
 }
 
-.qa-form textarea {
+.qa .qa-form textarea {
   box-sizing: border-box;
   width: 100%;
   min-height: 3.4em;
   padding: 10px 12px;
   border: 1px solid var(--control-border);
-  border-radius: var(--radius);
-  background: var(--surface);
+  border-radius: var(--radius, 2px);
+  background: var(--bg);
   color: var(--text-h);
   font: inherit;
   font-size: 16px;
+  line-height: 1.6;
   resize: vertical;
 }
 
-.qa-form textarea:disabled {
-  opacity: 0.6;
+.qa .qa-form textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 
-.qa-actions {
+.qa .qa-form textarea:disabled {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.qa .qa-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 
-.qa-reit {
+.qa .qa-reit {
   min-width: 0;
   max-width: 100%;
 }
 
-.qa-reit select {
+.qa .qa-reit select {
   max-width: 100%;
 }
 
-.qa-spacer {
+.qa .qa-spacer {
   flex: 1 1 0;
 }
 
-.qa-btn {
+.qa .qa-btn {
   min-height: 44px;
-  padding: 6px 18px;
+  padding: 0 18px;
   border: 1px solid var(--accent);
-  border-radius: var(--radius);
+  border-radius: var(--radius, 2px);
   background: var(--accent);
   color: var(--on-accent);
   font: inherit;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   cursor: pointer;
   transition:
-    background-color 0.15s var(--ease),
-    border-color 0.15s var(--ease);
+    background-color 0.15s var(--ease, ease),
+    border-color 0.15s var(--ease, ease);
 }
 
-.qa-btn:hover:not(:disabled) {
+.qa .qa-btn:hover:not(:disabled) {
   border-color: var(--accent-hover);
   background: var(--accent-hover);
 }
 
-.qa-btn.ghost {
-  border-color: var(--border-strong);
-  background: var(--surface);
+.qa .qa-btn.ghost {
+  border-color: var(--control-border);
+  background: transparent;
   color: var(--text-h);
 }
 
-.qa-btn.ghost:hover:not(:disabled) {
-  border-color: var(--accent-border);
+.qa .qa-btn.ghost:hover:not(:disabled) {
+  border-color: var(--text-h);
   background: var(--accent-bg);
 }
 
-.qa-btn:disabled {
-  opacity: 0.4;
+/* 비활성: 투명도를 낮추지 않고 윤곽선만 남긴다. */
+.qa .qa-btn:disabled {
+  border-color: var(--border-strong);
+  background: transparent;
+  color: var(--muted);
+  opacity: 1;
   cursor: not-allowed;
 }
 
-.qa-hint {
+.qa .qa-hint {
+  max-width: 40em;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* 둘째 힌트(서버 기록과 외부 AI 서비스 전달 고지)는 흐리게 하지 않는다. */
+.qa .qa-hint + .qa-hint {
+  color: var(--text);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .qa-step.running .qa-step-dot,
-  .qa-wait {
+  .qa .qa-step.running .qa-step-dot,
+  .qa .qa-wait {
     animation: none;
   }
 
-  .qa-src,
-  .qa-chip,
-  .qa-btn {
+  .qa .qa-src,
+  .qa .qa-btn {
     transition: none;
   }
 }
 
 @media (max-width: 640px) {
-  .qa-panel {
-    padding: 14px;
+  .qa .qa-scope {
+    padding-left: 24px;
   }
 
-  .qa-q {
-    max-width: 94%;
+  .qa .qa-q p::before {
+    width: 24px;
   }
 
-  .qa-a {
-    padding: 10px 12px;
+  .qa .qa-a {
+    padding-left: 24px;
   }
 
-  .qa-reit {
+  .qa .qa-text::before {
+    left: -24px;
+  }
+
+  .qa .qa-reit {
     flex: 1 1 100%;
   }
 
-  .qa-spacer {
+  .qa .qa-spacer {
     display: none;
   }
 
-  .qa-actions .qa-btn {
+  .qa .qa-actions .qa-btn {
     flex: 1 1 auto;
   }
 }

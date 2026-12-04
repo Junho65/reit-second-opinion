@@ -289,7 +289,7 @@ function SourceItem({ source, n, flash, itemRef }) {
           {meta && <span>{meta}</span>}
         </p>
         {source.quote && (
-          <blockquote ref={quoteRef} className={open ? undefined : clipped ? 'clamp clipped' : 'clamp'}>
+          <blockquote ref={quoteRef} className={open ? undefined : 'clamp'}>
             {source.quote}
           </blockquote>
         )}
@@ -431,7 +431,7 @@ const Turn = memo(function Turn({ turn }) {
         )}
 
         {uncited.length > 0 && (
-          <details className="qa-more">
+          <details className="qa-more disclosure">
             <summary>답에 번호로 인용되지 않은 자료 {uncited.length}건</summary>
             <ul className="qa-sources-plain">
               {uncited.map((source) => (
@@ -540,26 +540,37 @@ export default function Qa() {
         </p>
       )}
 
-      <article className="card qa-panel">
-        <div className="qa-log" ref={logRef} onScroll={onScroll} onWheel={onWheel} role="region" aria-label="질문과 답" tabIndex={0}>
+      <article className="qa-panel">
+        {/* 질문이 생기면(live) 높이를 고정한다. 빈 상태에서만 내용 높이다. */}
+        <div
+          className={`qa-log${turns.length ? ' live' : ''}`}
+          ref={logRef}
+          onScroll={onScroll}
+          onWheel={onWheel}
+          role="region"
+          aria-label="질문과 답"
+          tabIndex={0}
+        >
           {turns.length === 0 ? (
             <p className="qa-empty">
               {notReady
                 ? '색인이 준비되면 이곳에 질문과 답이 쌓인다.'
-                : '아래 예시 질문을 누르거나 직접 적어 보세요. 답은 공시와 계산 결과에 있는 내용만 근거로 삼는다.'}
+                : '예시 질문을 누르거나 직접 입력한다. 답에 붙은 근거 번호를 누르면 원문 발췌로 이동한다.'}
             </p>
           ) : (
             turns.map((turn) => <Turn key={turn.id} turn={turn} />)
           )}
         </div>
 
-        <div className="qa-examples" role="group" aria-label="예시 질문">
-          {EXAMPLES.map((q) => (
-            <button key={q} type="button" className="qa-chip" disabled={notReady} onClick={() => fill(prefix + q)}>
-              {prefix + q}
-            </button>
-          ))}
-        </div>
+        {turns.length === 0 && (
+          <div className="qa-examples" role="group" aria-label="예시 질문">
+            {EXAMPLES.map((q) => (
+              <button key={q} type="button" className="qa-chip" disabled={notReady} onClick={() => fill(prefix + q)}>
+                {prefix + q}
+              </button>
+            ))}
+          </div>
+        )}
 
         <form
           className="qa-form"
@@ -578,7 +589,7 @@ export default function Qa() {
             value={draft}
             maxLength={MAX_QUESTION}
             disabled={notReady}
-            placeholder="질문을 적어 주세요"
+            placeholder="질문 입력"
             aria-describedby="qa-hint"
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={onKeyDown}
@@ -611,10 +622,10 @@ export default function Qa() {
             </button>
           </div>
           <p id="qa-hint" className="qa-hint">
-            Enter로 보내고, Shift+Enter로 줄을 바꾼다. 이 화면의 대화는 페이지를 닫으면 사라진다.
+            Enter로 전송, Shift+Enter로 줄바꿈.
           </p>
           <p className="qa-hint">
-            다만 질문과 답은 비용 관리와 품질 점검을 위해 서버에 기록되고, 답을 만들기 위해 외부 AI 서비스(Anthropic)에 전달된다. 이름이나 연락처 같은 개인정보는 적지 말아 주세요.
+            질문과 답은 비용 관리와 품질 점검을 위해 서버에 기록되고, 답 생성을 위해 외부 AI 서비스(Anthropic)에 전달된다. 화면의 대화는 페이지를 닫으면 사라지지만 서버 기록은 남는다. 개인정보(이름, 연락처 등)는 입력하지 않는다.
           </p>
         </form>
       </article>

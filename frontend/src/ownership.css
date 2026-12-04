@@ -1,0 +1,321 @@
+/*
+ * 03 투자구조: 지분 그래프와 근거 상세.
+ * 모든 선택자는 .ownership 아래에 둔다(다른 구역 CSS와 이름이 겹치지 않게). 색은 토큰만 쓴다.
+ * 그래프 안쪽(상자, 화살표)의 색은 Cytoscape가 CSS 변수를 읽지 못하므로 Ownership.jsx가 마운트 때 같은 토큰을 읽어 칠한다.
+ * 이 구역은 전체 폭(wide)으로 놓인다. 그래프가 가로로 5단계까지 펴지므로 폭을 나누지 않고,
+ * 상세는 그래프 바로 아래에 전체 폭으로 둔다(고르면 화면 안으로 스크롤한다).
+ */
+
+.ownership {
+  display: grid;
+  gap: var(--s3);
+  min-width: 0;
+}
+
+.ownership .own-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+}
+
+.ownership .own-structure {
+  display: grid;
+  gap: var(--s3);
+  min-width: 0;
+}
+
+/* 리츠 이름과 메타 줄 */
+.ownership .own-entry h3 {
+  margin: 0;
+  color: var(--text-h);
+  font: var(--serif-wt) 18px / 1.4 var(--serif);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.ownership .own-entry .meta-list {
+  margin-top: var(--s1);
+}
+
+/* 그래프, 상세, 범례와 목록 순으로 한 열에 쌓는다. */
+.ownership .own-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s3);
+  min-width: 0;
+}
+
+.ownership .own-under {
+  display: grid;
+  gap: var(--s3);
+  min-width: 0;
+  align-content: start;
+}
+
+.ownership .graph-canvas {
+  width: 100%;
+  height: 520px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+
+/* 범례 */
+.ownership .graph-legend {
+  display: grid;
+  gap: var(--s2);
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.ownership .graph-legend p {
+  margin: 0;
+  max-width: 44em;
+}
+
+.ownership .graph-keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s4);
+}
+
+.ownership .graph-key {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+/* 견본: 그래프 상자와 같은 선 굵기와 점선, 같은 토큰. 모서리는 각지게 둔다. */
+.ownership .graph-swatch {
+  flex: none;
+  display: inline-block;
+  box-sizing: border-box;
+  width: 18px;
+  height: 12px;
+  margin: 0;
+  border: 1px dashed var(--control-border);
+  border-radius: 0;
+  background: transparent;
+}
+
+.ownership .graph-swatch.reit {
+  border: 2px solid var(--text-h);
+  background: var(--text-h);
+}
+
+.ownership .graph-swatch.fund {
+  border: 1px dashed var(--control-border);
+  background: transparent;
+}
+
+.ownership .graph-swatch.asset {
+  border: 1px solid var(--text-h);
+  background: var(--surface-2);
+}
+
+.ownership .graph-swatch.due {
+  border: 3px solid var(--warn);
+  background: transparent;
+}
+
+/* 공시에서 가져온 안내 문장(백엔드가 만든 글) */
+.ownership .graph-notes {
+  display: grid;
+  gap: var(--s2);
+}
+
+.ownership .graph-notes p {
+  margin: 0;
+  max-width: 44em;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* 상세: 고른 점이나 선의 근거. 고르면 이 자리가 화면 안으로 오므로, 위쪽 고정 막대에 가리지 않게 여백을 둔다. */
+.ownership .graph-detail-slot {
+  padding: var(--s3) 0 0;
+  border-top: 1px solid var(--text-h);
+  scroll-margin-top: calc(var(--topbar-h) + var(--s3));
+  scroll-margin-bottom: var(--s3);
+}
+
+.ownership .graph-detail-slot:focus {
+  outline: none;
+}
+
+.ownership .graph-detail-slot:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ownership .graph-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.ownership .graph-detail {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.ownership .graph-detail h4 {
+  margin: 0;
+  color: var(--text-h);
+  font: var(--serif-wt) 18px / 1.4 var(--serif);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.ownership .graph-detail dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--s3) var(--s4);
+  margin: var(--s3) 0 0;
+}
+
+.ownership .graph-detail dt {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ownership .graph-detail dd {
+  margin: 0;
+  color: var(--text-h);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.ownership .graph-detail dd small {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.ownership .graph-detail dd.warn-text {
+  color: var(--warn);
+}
+
+.ownership .graph-detail .sub,
+.ownership .graph-detail .note {
+  margin: var(--s2) 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.ownership .graph-detail .sub {
+  color: var(--muted);
+}
+
+.ownership .graph-detail .note {
+  color: var(--text);
+}
+
+.ownership .graph-detail .source {
+  margin: var(--s1) 0 0;
+  font-size: 14px;
+}
+
+.ownership .graph-detail .source a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* 경로별 지분율 계산, 공시 원문 발췌: 위쪽 1px 괘선으로 나눈 목록 */
+.ownership .graph-detail .chain,
+.ownership .graph-detail .quotes {
+  margin: var(--s2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ownership .graph-detail .chain li,
+.ownership .graph-detail .quotes li {
+  padding: var(--s2) 0;
+  border-top: 1px solid var(--border);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* 그래프를 목록으로 보기: 마우스 없이 점과 선을 고르는 길 */
+.ownership .pick-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: var(--s4) var(--s5);
+  padding: var(--s3) 0 var(--s2);
+}
+
+.ownership .pick-groups h4 {
+  margin: 0 0 var(--s2);
+  color: var(--text-h);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.ownership .pick-list {
+  display: block;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ownership .pick {
+  display: block;
+  width: calc(100% + var(--s3));
+  min-height: 44px;
+  margin: 0 calc(var(--s2) * -1);
+  padding: 10px var(--s2);
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+  color: var(--text-h);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ownership .pick:hover {
+  background: var(--accent-bg);
+}
+
+.ownership .pick small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+@media (max-width: 640px) {
+  .ownership .graph-canvas {
+    height: 420px;
+  }
+}

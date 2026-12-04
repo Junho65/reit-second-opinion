@@ -1,0 +1,521 @@
+/* 01 편입가 검증: 자산 표와 모든 행이 함께 쓰는 로그 축.
+   공유 클래스(.tbl .num .u .meta-list .table-wrap .disclosure .callout .sr-only)는 index.css가 정의한다. 여기서는 이 구역 규칙만 쓴다. */
+
+.valuation {
+  min-width: 0;
+  --plot-h: 44px; /* 그림 칸 높이 */
+  --plot-inset: 10px; /* 머리 눈금과 행 그림이 같은 좌우 여백을 쓰므로 눈금이 어긋나지 않는다 */
+  --plot-min: 244px; /* 그림의 최소 폭(여백 제외) */
+}
+
+/* ---------- 표 ---------- */
+
+.valuation .ledger {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto; /* 열 폭은 colgroup의 희망값이고, 숫자가 더 넓으면 열이 늘어난다 */
+}
+
+.valuation .ledger th,
+.valuation .ledger td {
+  text-align: left;
+  vertical-align: middle;
+  font-weight: 400;
+}
+
+.valuation .ledger thead th {
+  padding: 0 6px 6px;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--muted);
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+.valuation .ledger thead th:first-child {
+  padding-left: 0;
+}
+
+.valuation .ledger thead th.num {
+  text-align: right;
+}
+
+.valuation .ledger thead th.axis {
+  padding: 0 var(--plot-inset) 6px;
+  min-width: calc(var(--plot-min) + 2 * var(--plot-inset));
+}
+
+/* 자산 하나는 tbody 하나이고, 가는 괘선으로 가른다. 두 줄(그림 줄, 근거 줄) 사이에는 선이 없다. */
+.valuation .ledger tbody {
+  border-bottom: 1px solid var(--border);
+}
+
+.valuation .ledger tbody th,
+.valuation .ledger tbody td {
+  border: 0;
+}
+
+.valuation .ledger tr.main > th {
+  padding: 10px 12px 2px 0;
+}
+
+.valuation .ledger tr.main > td.num {
+  padding: 10px 6px 2px;
+  text-align: right;
+  line-height: 1.45;
+}
+
+.valuation .ledger tr.main > td.plotcell,
+.valuation .ledger tr.detail > td.plotfill {
+  padding: 0;
+}
+
+.valuation .ledger tr.detail > td {
+  padding: 0;
+}
+
+/* ---------- 자산 칸 ---------- */
+
+.valuation .ledger h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: var(--serif-wt);
+  font-size: 18px;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  color: var(--text-h);
+}
+
+.valuation .ledger .meta-list {
+  margin: 2px 0 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.valuation .nw {
+  white-space: nowrap;
+}
+
+/* 상태 문구: 범위 밖은 빨강 14px/600, 비교하지 않은 경우는 흐린 보통 굵기. 늘 글자로 읽힌다. */
+.valuation .ledger .meta-list .flag {
+  font-weight: 600;
+  color: var(--warn);
+}
+
+.valuation .ledger .meta-list .flag.quiet {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* ---------- 숫자 칸 ---------- */
+
+.valuation .ledger .n {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.valuation .ledger .n.out {
+  color: var(--warn);
+}
+
+.valuation .ledger .v {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text);
+}
+
+.valuation .ledger .dash {
+  color: var(--muted);
+}
+
+/* 숫자 아래 보조 줄(추정 범위, 감정가). 숫자와 단위 사이에서만 줄이 바뀔 수 있다. */
+.valuation .ledger td.num small {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--muted);
+  white-space: normal;
+}
+
+.valuation .ledger td.num small .u {
+  margin-left: 0;
+}
+
+.valuation .ledger td.num small .nw .u {
+  margin-left: 0.25em;
+}
+
+.valuation .ledger .edge-text {
+  margin-left: 0.15em;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+/* ---------- 그림 칸 ---------- */
+
+/* 칸은 행 높이를 모두 쓰고, 칸 밖으로 나가는 눈금선은 칸이 잘라 낸다. 그래서 행마다 눈금선이 이어진다. */
+.valuation .ledger td.plotcell,
+.valuation .ledger td.plotfill {
+  position: relative;
+  overflow: hidden;
+}
+
+.valuation .ledger tr.main > td.plotcell.none {
+  padding: 0 var(--plot-inset);
+}
+
+.valuation .plot {
+  position: relative;
+  height: var(--plot-h);
+  min-width: var(--plot-min);
+  margin: 0 var(--plot-inset);
+}
+
+/* 근거 줄 쪽 칸: 높이 없이 눈금선만 이어 준다. */
+.valuation .plot.gap {
+  height: 0;
+}
+
+.valuation .plot .gl {
+  position: absolute;
+  top: -400px;
+  bottom: -400px;
+  width: 1px;
+  margin-left: -0.5px;
+  background: var(--border);
+}
+
+.valuation .plot .gl.zero {
+  background: var(--border-strong);
+}
+
+/* 표시의 모양(색, 크기, 테두리)은 키(범례)와 그림이 같은 클래스를 쓴다. 위치는 아래 .plot 안에서만 준다. */
+.valuation .mk {
+  display: inline-block;
+  box-sizing: border-box;
+  flex: none;
+  border-radius: 0;
+}
+
+/* 추정 범위 띠: 면 + 좌우 2px 마개 + 위아래 1px */
+.valuation .mk.band {
+  border: solid var(--band-border);
+  border-width: 1px 2px;
+  background: var(--band-bg);
+}
+
+/* 편입가 막대 */
+.valuation .mk.buy {
+  width: 3px;
+  background: var(--ink-mark);
+}
+
+.valuation .mk.buy.out {
+  background: var(--warn);
+}
+
+/* 감정가: 속 빈 마름모 */
+.valuation .mk.app {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--appraisal);
+  background: var(--bg);
+  transform: rotate(45deg);
+}
+
+.valuation .plot .mk {
+  position: absolute;
+}
+
+.valuation .plot .mk.band {
+  top: 19px;
+  height: 14px;
+}
+
+.valuation .plot .mk.est {
+  top: 15px;
+  width: 1px;
+  height: 22px;
+  margin-left: -0.5px;
+  background: var(--text-h);
+}
+
+/* 수염: 띠 가장자리에서 가격까지. 얼마나 벗어났는지가 길이로 읽힌다. */
+.valuation .plot .mk.whisker {
+  top: 25px;
+  height: 2px;
+  background: var(--warn);
+}
+
+.valuation .plot .mk.buy {
+  top: 13px;
+  height: 26px;
+  margin-left: -1.5px;
+}
+
+.valuation .plot .mk.app {
+  top: 2px;
+  margin-left: -4.5px;
+}
+
+/* 눈금 밖이라 가장자리에 붙인 표시 옆의 › ‹ */
+.valuation .plot .edge {
+  position: absolute;
+  top: 13px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 26px;
+  color: var(--text-h);
+}
+
+.valuation .plot .edge.hi {
+  margin-left: 5px;
+}
+
+.valuation .plot .edge.lo {
+  margin-left: -5px;
+  transform: translateX(-100%);
+}
+
+.valuation .plot .edge.app {
+  top: -2px;
+  font-size: 14px;
+  line-height: 16px;
+}
+
+.valuation .plot .edge.out {
+  color: var(--warn);
+}
+
+/* ---------- 머리의 눈금 글자 ---------- */
+
+.valuation .axis-title {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--muted);
+}
+
+.valuation .ticks {
+  position: relative;
+  display: block;
+  height: 20px;
+  min-width: var(--plot-min);
+}
+
+.valuation .ticks > span {
+  position: absolute;
+  top: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.valuation .ticks > span.zero {
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+/* 모바일에서만 쓰는 눈금 줄 */
+.valuation .axis-m {
+  display: none;
+}
+
+/* ---------- 근거와 세부 수치 ---------- */
+
+.valuation .ledger .disclosure {
+  margin: 0;
+  border-top: 0;
+}
+
+.valuation .detail-grid {
+  display: grid;
+  gap: 16px;
+  padding: 4px 12px 8px 0;
+}
+
+.valuation .detail-grid .callout {
+  margin-top: 0;
+}
+
+.valuation .figs {
+  margin: 0;
+  padding: 0;
+}
+
+.valuation .figs > div {
+  display: grid;
+  grid-template-columns: 8.5em minmax(0, 1fr);
+  gap: 0 12px;
+  padding: 6px 0;
+}
+
+.valuation .figs > div + div {
+  border-top: 1px solid var(--border);
+}
+
+.valuation .figs dt {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.valuation .figs dd {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.valuation .figs ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.valuation .figs li + li {
+  margin-top: 2px;
+}
+
+/* ---------- 키(범례): 표 아래 한 번 ---------- */
+
+.valuation .key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 20px;
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.valuation .key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.valuation .key .mk.band {
+  width: 28px;
+  height: 12px;
+}
+
+.valuation .key .mk.buy {
+  height: 18px;
+}
+
+.valuation .key .mk.app {
+  margin: 0 2px;
+}
+
+/* ---------- 모바일: 한 자산이 한 덩어리 ---------- */
+
+@media (max-width: 820px) {
+  .valuation .axis-m {
+    display: block;
+    padding: 0 var(--plot-inset) 4px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  /* 머리 줄은 눈에만 숨기고 DOM에는 남긴다. 표 의미는 JSX의 role이 지킨다. */
+  .valuation .ledger thead {
+    position: absolute;
+    display: block;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .valuation .ledger colgroup {
+    display: none;
+  }
+
+  .valuation .ledger,
+  .valuation .ledger tbody,
+  .valuation .ledger tr.detail,
+  .valuation .ledger tr.detail > td {
+    display: block;
+  }
+
+  .valuation .ledger tr.main {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 12px;
+    padding: 12px 0 0;
+  }
+
+  .valuation .ledger tr.main > th {
+    grid-column: 1;
+    grid-row: 1;
+    padding: 0;
+  }
+
+  .valuation .ledger tr.main > td.ratio {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 0;
+    text-align: right;
+  }
+
+  .valuation .ledger tr.main > td.plotcell {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    min-width: 0;
+  }
+
+  .valuation .ledger tr.main > td.price {
+    grid-column: 1;
+    grid-row: 3;
+    padding: 0;
+    text-align: left;
+  }
+
+  .valuation .ledger tr.main > td.est {
+    grid-column: 2;
+    grid-row: 3;
+    padding: 0;
+    text-align: left;
+  }
+
+  .valuation .ledger td.num::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .valuation .plot {
+    min-width: 0;
+  }
+
+  .valuation .ledger tr.detail > td.plotfill {
+    display: none;
+  }
+
+  .valuation .detail-grid {
+    padding-right: 0;
+  }
+}

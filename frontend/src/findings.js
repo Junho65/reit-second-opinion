@@ -1,0 +1,143 @@
+// 화면 맨 위 요약(brief)과 표 정렬에 쓰는 계산. 화면 부품에서 떼어 순수 함수로 두었다(src/findings.test.js가 `npm test`로 확인한다).
+// 문장은 데이터에서만 만든다: 자산 이름이나 개수를 코드에 적지 않는다.
+import { eok, money, periodName, rangeOf, signedPct, signedRange, won } from './format.js'
+
+const positive = (v) => typeof v === 'number' && v > 0
+
+// 편입가 ÷ 추정. 둘 중 하나가 없거나 0 이하면 null.
+export function priceRatio(item) {
+  if (!positive(item.acquisition_price) || !positive(item.estimated_value)) return null
+  return item.acquisition_price / item.estimated_value
+}
+
+// 범위 안(true), 밖(false), 비교하지 않음(null)
+const outside = (item) => item.within_range === false
+
+// 표 정렬: 범위 밖이거나 추가 확인이 필요한 자산을 먼저, 그다음 추정에서 멀리 떨어진 순. 편입가나 추정이 없으면 맨 뒤.
+export function sortLedger(items) {
+  const flag = (i) => (outside(i) || i.needs_review ? 1 : 0)
+  const dev = (i) => {
+    const r = priceRatio(i)
+    return r == null ? -1 : Math.abs(Math.log(r))
+  }
+  return [...items].sort((a, b) => flag(b) - flag(a) || dev(b) - dev(a))
+}
+
+// 범위 밖 자산의 위치: 편입가가 범위 위인지 아래인지.
+export function sideOf(item) {
+  if (item.acquisition_price == null) return null
+  if (item.acquisition_price > item.range_high) return '위'
+  if (item.acquisition_price < item.range_low) return '아래'
+  return null
+}
+
+const VALUATION_CAVEAT = '추정 범위는 교차검증 오차의 약 68%를 담도록 정한 폭이며, 범위 밖 표시는 편입가에 대한 판정을 담지 않는다.'
+
+// 맨 위 요약 아래에 한 번 붙이는 고지(첫 화면에서 보이게 한다). 푸터의 문장과 같은 문장이다.
+export const BRIEF_NOTICE = '화면의 추정치는 확정된 값이 아니며 투자 권유가 아니다.'
+
+// 편입가 검증의 한 줄 결론. items가 없으면 null.
+export function valuationFinding(items) {
+  if (!items || items.length === 0) return null
+  const comparable = items.filter((i) => i.within_range != null)
+  const n = comparable.length
+  if (n === 0) return { n: 0, outCount: 0, headline: '비교할 편입가가 아직 없다', flagged: [], support: '', caveat: VALUATION_CAVEAT }
+
+  const out = comparable.filter(outside)
+  let headline
+  if (out.length === 0) headline = n === 1 ? '편입가 1곳이 추정 범위 안에 있다' : `편입가 ${n}곳이 모두 추정 범위 안에 있다`
+  else if (out.length === n) headline = n === 1 ? '편입가 1곳이 추정 범위 밖에 있다' : `편입가 ${n}곳이 모두 추정 범위 밖에 있다`
+  else headline = `편입가 ${n}곳 중 ${out.length}곳이 추정 범위 밖에 있다`
+
+  // 추정에서 멀리 떨어진 순으로 두 곳까지 이름을 든다.
+  const flagged = [...out]
+    .sort((a, b) => Math.abs(Math.log(priceRatio(b) ?? 1)) - Math.abs(Math.log(priceRatio(a) ?? 1)))
+    .slice(0, 2)
+    .map((item) => {
+      const ratio = priceRatio(item)
+      const side = sideOf(item)
+      const parts = [`편입가 ${money(item.acquisition_price, item.currency)}`]
+      if (ratio != null) parts.push(`추정 대비 ${signedPct(ratio - 1)}`)
+      if (side) parts.push(`범위 ${side}`)
+      return { name: item.asset_name, reit: item.reit, ratio, side, text: `${item.asset_name}(${parts.join(', ')})` }
+    })
+  const support = flagged.length > 0 ? `${flagged.map((f) => f.text).join(', ')}.` : ''
+  return { n, outCount: out.length, headline, flagged, support, caveat: VALUATION_CAVEAT }
+}
+
+// 차환 후 배당 시나리오 중 금리가 그대로인 것(shift 0). 없으면 첫 번째.
+export function baseScenario(item) {
+  return item.scenarios?.find((s) => s.shift_pct === 0) ?? item.scenarios?.[0] ?? null
+}
+
+// 현재 배당 대비 차환 후 배당의 변화율(중간값 기준). 계산할 수 없으면 null.
+export function dividendChange(item) {
+  const base = baseScenario(item)
+  if (!base || base.dps_low == null || base.dps_high == null || !positive(item.current_dps)) return null
+  return ((base.dps_low + base.dps_high) / 2 - item.current_dps) / item.current_dps
+}
+
+// 계산에 들어간 차입의 원금 합(연결 대상이 아닌 차입은 리츠 귀속 지분만큼).
+export function loanTotal(item) {
+  return (item.loans ?? []).reduce((sum, l) => sum + l.principal_krw * (l.share ?? 1), 0)
+}
+
+// 리츠 목록 표: 배당 변화가 큰 순, 배당을 환산하지 못한 리츠는 맨 뒤.
+export function rosterRows(items) {
+  const rows = (items ?? []).map((item) => {
+    const base = baseScenario(item)
+    const change = dividendChange(item)
+    return {
+      reitId: item.reit_id,
+      reit: item.reit,
+      period: periodName(item.periods_per_year),
+      current: item.current_dps,
+      low: base?.dps_low ?? null,
+      high: base?.dps_high ?? null,
+      change,
+      interestLow: base?.extra_interest_low ?? null,
+      interestHigh: base?.extra_interest_high ?? null,
+    }
+  })
+  return rows.sort((a, b) => (a.change == null) - (b.change == null) || Math.abs(b.change ?? 0) - Math.abs(a.change ?? 0))
+}
+
+// 맨 위 요약의 둘째 결론: 배당을 환산한 리츠 중 현재 금리 기준 배당 변화가 가장 큰 곳. 고른 기준을 문장에 밝힌다.
+export function refinancingFinding(items) {
+  const rows = rosterRows(items).filter((r) => r.change != null)
+  if (rows.length === 0) return null
+  const top = rows[0]
+  const item = items.find((i) => i.reit_id === top.reitId)
+  const loans = item.loans ?? []
+  const low = Math.round(top.low)
+  const high = Math.round(top.high)
+  const total = loanTotal(item)
+  const rule = rows.length === 1 ? '배당을 환산한 리츠' : `배당을 환산한 ${rows.length}곳 중 현재 금리 기준 변화가 가장 큰 리츠`
+  return {
+    reitId: top.reitId,
+    reit: top.reit,
+    period: top.period,
+    rule,
+    from: String(Math.round(top.current)),
+    to: rangeOf(low, high),
+    unit: '원',
+    change: top.change,
+    support: `${top.period} 배당. 1년 안에 만기가 오는 차입 중 계산에 넣은 ${loans.length}건(${eok(total)})을 현재 금리로 차환한 경우이며, 현재 대비 ${signedPct(top.change, 1)}이다.`,
+    text: `${won(top.current)} → ${rangeOf(low, high)}원`,
+  }
+}
+
+// 맨 위 한 줄(dateline): 이 화면의 값이 어느 모델과 어느 기준일로 계산됐는지. 없는 항목은 뺀다.
+export function datelineItems(valuation, refinancing) {
+  const uniq = (list) => [...new Set(list.filter(Boolean))]
+  const models = uniq((valuation ?? []).map((i) => i.model_version))
+  const asOf = uniq((refinancing ?? []).map((i) => i.as_of))
+  const snapshots = uniq((refinancing ?? []).map((i) => i.snapshot_as_of)).sort()
+  const items = []
+  if (models.length) items.push(`추정 모델 ${models.join(', ')}`)
+  if (asOf.length) items.push(`기준금리 ${asOf.sort().at(-1)}`)
+  if (snapshots.length) items.push(snapshots.length === 1 ? `차입 공시 기준일 ${snapshots[0]}` : `차입 공시 기준일 ${snapshots[0]}~${snapshots.at(-1)}`)
+  return items
+}
+
+export { signedRange }

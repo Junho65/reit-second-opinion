@@ -1,0 +1,528 @@
+/*
+ * 02 차환 후 배당. 모든 선택자는 .refinancing 아래에 둔다.
+ * 색, 글자꼴, 괘선은 index.css(shell)의 토큰을 쓰고, .sr-only .num .u .fig .meta-list .tbl .table-wrap .disclosure .callout .assume .field는 shell의 것을 쓴다.
+ * 카드, 그림자, 알약, 옆줄, 둥근 모서리, 색 입힌 면이 없다. 막대 그림은 회색 띠 + 먹색 세로선이고 빨강과 초록을 쓰지 않는다.
+ * 새 토큰(--s*, --serif*)에는 대체값을 둔다.
+ */
+.refinancing {
+  display: grid;
+  gap: var(--s4, 24px);
+  min-width: 0;
+}
+
+.refinancing .picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2, 8px) var(--s3, 16px);
+}
+
+.refinancing .entry {
+  display: grid;
+  gap: var(--s4, 24px);
+  min-width: 0;
+}
+
+/* 격자가 간격을 정하므로 shell의 안내 상자와 가정 문단 위 여백은 쓰지 않는다. */
+.refinancing .entry > * {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.refinancing .entry-head {
+  display: grid;
+  gap: var(--s1, 4px);
+}
+
+.refinancing .entry-head h3 {
+  margin: 0;
+  color: var(--text-h);
+  font-family: var(--serif, serif);
+  font-size: 18px;
+  font-weight: var(--serif-wt, 600);
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.refinancing .entry-meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* 현재 배당 → 차환 후 배당 큰 숫자 줄과 그 숫자를 풀어 쓴 문장 */
+.refinancing .entry-lead {
+  display: grid;
+  gap: var(--s2, 8px);
+  min-width: 0;
+}
+
+.refinancing .hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.4em;
+  margin: 0;
+  color: var(--text-h);
+  font-family: var(--serif, serif);
+  font-size: clamp(28px, 2.4vw + 14px, 40px);
+  font-weight: var(--serif-wt, 600);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.refinancing .hero .fig {
+  font-size: inherit;
+  white-space: nowrap;
+}
+
+/* 작은 화면에서 .42em이 13px 밑으로 내려가지 않게 한다. */
+.refinancing .hero .fig .u {
+  font-size: max(13px, 0.42em);
+}
+
+.refinancing .hero .arrow {
+  color: var(--muted);
+  font-family: var(--sans, sans-serif);
+  font-size: 0.7em;
+  font-weight: 400;
+}
+
+.refinancing .support {
+  max-width: 44em;
+  margin: 0;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+
+.refinancing .scen-block {
+  display: grid;
+  gap: var(--s2, 8px);
+  min-width: 0;
+}
+
+.refinancing .caption {
+  max-width: 44em;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* 시나리오 표: 열 폭은 px, 막대 열이 남는 폭을 쓴다(table-layout: fixed). 가로 괘선은 각 행의 위쪽 1px이다. */
+.refinancing .scen {
+  width: 100%;
+  min-width: 740px;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.refinancing .scen col.c-label {
+  width: 100px;
+}
+
+.refinancing .scen col.c-div {
+  width: 176px;
+}
+
+.refinancing .scen col.c-int {
+  width: 128px;
+}
+
+.refinancing .scen col.c-px {
+  width: 132px;
+}
+
+.refinancing .scen th,
+.refinancing .scen td {
+  padding: 12px 8px;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: none;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 400;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.refinancing .scen tr > :first-child {
+  padding-left: 0;
+}
+
+.refinancing .scen tr > :last-child {
+  padding-right: 0;
+}
+
+.refinancing .scen .num {
+  text-align: right;
+}
+
+.refinancing .scen thead th {
+  padding-top: 0;
+  padding-bottom: 8px;
+  border-top: 0;
+  border-bottom: 1px solid var(--text-h);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  vertical-align: bottom;
+}
+
+.refinancing .scen tbody tr:first-child > * {
+  border-top: 0;
+}
+
+.refinancing .scen tbody tr:last-child > * {
+  border-bottom: 1px solid var(--border);
+}
+
+.refinancing .scen tbody th {
+  color: var(--text-h);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* 현재 금리 행: 글자를 굵게, 위아래를 먹색 1px 괘선으로 */
+.refinancing .scen tbody tr.base > * {
+  border-top-color: var(--text-h);
+  color: var(--text-h);
+  font-weight: 600;
+}
+
+.refinancing .scen tbody tr.base + tr > * {
+  border-top-color: var(--text-h);
+}
+
+.refinancing .scen tbody tr.base:last-child > * {
+  border-bottom-color: var(--text-h);
+}
+
+.refinancing .scen .c-div .v {
+  color: var(--text-h);
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.refinancing .scen .c-div small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  white-space: normal;
+}
+
+.refinancing .scen .nw {
+  white-space: nowrap;
+}
+
+/* 환산 못 한 리츠는 시나리오 이름과 연 이자 증감만 두 열로 보여 준다. */
+.refinancing .scen.no-dps {
+  min-width: 0;
+  max-width: 480px;
+}
+
+.refinancing .scen.no-dps col.c-label {
+  width: 45%;
+}
+
+/* 막대 그림: 현재 배당이 가운데 세로선, 범위는 회색 띠, 현재 배당에서 범위까지 줄기. 모든 행의 세로선이 한 줄로 이어진다. */
+.refinancing .scen td.c-plot {
+  position: relative;
+  padding: 0;
+}
+
+.refinancing .scen thead th.c-plot {
+  padding-right: 8px;
+  padding-left: 8px;
+}
+
+.refinancing .dplot {
+  position: absolute;
+  top: 0;
+  right: 8px;
+  bottom: 0;
+  left: 8px;
+}
+
+.refinancing .dplot i {
+  position: absolute;
+  display: block;
+}
+
+.refinancing .dplot .zero {
+  top: 0;
+  bottom: -1px;
+  left: 50%;
+  width: 1px;
+  margin-left: -0.5px;
+  background: var(--text-h);
+}
+
+.refinancing .scen tbody tr:last-child .dplot .zero {
+  bottom: 0;
+}
+
+.refinancing .dplot .stem {
+  top: 50%;
+  height: 1px;
+  margin-top: -0.5px;
+  background: var(--text-h);
+}
+
+/* 범위가 좁아도 보이게 최소 7px, 가운데를 범위 중심에 맞춘다. 좌우 2px 마개와 위아래 1px 테두리는 01 편입가 검증의 띠와 같다. */
+.refinancing .dplot .rng {
+  top: 50%;
+  height: 11px;
+  min-width: 7px;
+  box-sizing: border-box;
+  border: solid var(--band-border);
+  border-width: 1px 2px;
+  background: var(--band-bg);
+  transform: translate(-50%, -50%);
+}
+
+/* 막대 열 머리: 위에 배당 감소·증가, 아래에 양 끝 눈금과 가운데 현재 배당 */
+.refinancing .dh-sides {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s2, 8px);
+}
+
+.refinancing .dh-scale {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.refinancing .dh-cur {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  color: var(--text-h);
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+/* 참고 사항 */
+.refinancing .note-list {
+  display: grid;
+  gap: var(--s1, 4px);
+  margin: 0;
+  padding-left: 1.25em;
+}
+
+/* 접는 블록 안쪽 */
+.refinancing .disclosures {
+  display: grid;
+  min-width: 0;
+}
+
+.refinancing .dbody {
+  display: grid;
+  gap: var(--s2, 8px);
+  padding: var(--s2, 8px) 0 var(--s3, 16px);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.refinancing .dlist {
+  display: grid;
+  gap: var(--s2, 8px);
+  margin: 0;
+  padding: 0 0 0 1.25em;
+}
+
+.refinancing .dlist ul {
+  display: grid;
+  gap: var(--s1, 4px);
+  margin: var(--s1, 4px) 0 0;
+  padding-left: 1.25em;
+}
+
+.refinancing .dlist small {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.refinancing .dnote {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* 계산에 넣은 차입 표 */
+.refinancing .loan-tbl {
+  width: 100%;
+  min-width: 720px;
+}
+
+.refinancing .loan-tbl td {
+  vertical-align: top;
+}
+
+.refinancing .loan-tbl .c-name {
+  min-width: 15em;
+}
+
+.refinancing .loan-tbl .c-amt {
+  min-width: 11em;
+}
+
+.refinancing .loan-tbl td small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  white-space: normal;
+}
+
+/* 좁은 화면: 시나리오마다 한 덩어리(이름과 차환 후 배당, 막대, 연 이자 증감과 주가)로 쌓는다. 표 의미는 JSX의 role이 지킨다. */
+@media (max-width: 820px) {
+  .refinancing .scen {
+    display: block;
+    min-width: 0;
+  }
+
+  .refinancing .scen colgroup {
+    display: none;
+  }
+
+  .refinancing .scen thead,
+  .refinancing .scen tbody,
+  .refinancing .scen thead tr {
+    display: block;
+  }
+
+  /* 머리글은 화면에서만 숨긴다(읽기 프로그램용으로 DOM에 남는다). 막대 열 머리만 눈금 줄로 보인다. */
+  .refinancing .scen thead th:not(.c-plot) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .refinancing .scen thead th.c-plot {
+    display: block;
+    padding: 0 0 var(--s2, 8px);
+  }
+
+  .refinancing .scen .dplot {
+    right: 0;
+    left: 0;
+  }
+
+  .refinancing .scen tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'label div'
+      'plot plot'
+      'int px';
+    gap: var(--s2, 8px) var(--s3, 16px);
+    padding: var(--s3, 16px) 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .refinancing .scen tbody tr:first-child {
+    border-top: 0;
+  }
+
+  .refinancing .scen tbody tr:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .refinancing .scen tbody tr.base {
+    border-top-color: var(--text-h);
+    border-bottom: 1px solid var(--text-h);
+  }
+
+  .refinancing .scen tbody tr.base + tr {
+    border-top: 0;
+  }
+
+  .refinancing .scen tbody tr.base > *,
+  .refinancing .scen tbody tr.base + tr > *,
+  .refinancing .scen tbody tr:last-child > *,
+  .refinancing .scen tbody tr:first-child > * {
+    border: 0;
+  }
+
+  .refinancing .scen tbody th,
+  .refinancing .scen tbody td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+
+  .refinancing .scen tbody .c-label {
+    grid-area: label;
+    align-self: center;
+  }
+
+  .refinancing .scen tbody .c-div {
+    grid-area: div;
+    text-align: right;
+  }
+
+  .refinancing .scen tbody .c-plot {
+    grid-area: plot;
+    height: 44px;
+  }
+
+  .refinancing .scen tbody .c-int {
+    grid-area: int;
+    text-align: left;
+  }
+
+  .refinancing .scen tbody .c-px {
+    grid-area: px;
+    text-align: right;
+  }
+
+  .refinancing .scen td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: normal;
+  }
+
+  .refinancing .scen .dplot .zero {
+    bottom: 0;
+  }
+
+  .refinancing .scen.no-dps {
+    max-width: none;
+  }
+
+  .refinancing .scen.no-dps tbody tr {
+    grid-template-areas: 'label int';
+  }
+
+  .refinancing .scen.no-dps tbody .c-int {
+    text-align: right;
+  }
+}
