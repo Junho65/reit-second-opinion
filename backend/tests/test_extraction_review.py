@@ -362,3 +362,6 @@ def test_a_reit_with_only_approved_filings_is_calculated_too(migrated_engine):
     extra, assumptions = extra_interest(migrated_engine)
     assert assumptions["snapshot_as_of"] is None
     assert extra == pytest.approx(0.0)  # CD(공시 접수일 기준) 3.5 + 1.0 -> 지금 3.5 + 1.0, 변화 없음
+    # 기준일이 없는 리츠의 안내 문장에 파이썬의 None이 그대로 찍히지 않는다
+    assert any("확인해 반영한 차입이 1건" in note for note in assumptions["notes"])
+    assert not any("None" in note for note in assumptions["notes"])

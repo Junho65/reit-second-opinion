@@ -291,8 +291,10 @@ def compute_refinancing(
                 f"차입 {len(corrected) - len(changed)}건은 공시 원문을 다시 확인했고 값은 그대로 뒀다. 확인한 내용은 '공시 원문으로 다시 읽은 차입'에 있다"
             )
         if applied["added"]:
+            # 일괄 적재 목록이 없는 리츠는 기준일이 없으므로 "(None)"을 문장에 찍지 않는다
+            after = f"차입 목록의 공시 기준일({snapshot}) 이후 " if snapshot else ""
             notes.append(
-                f"차입 목록의 공시 기준일({snapshot}) 이후 자금차입 공시 중 확인해 반영한 차입이 {len(applied['added'])}건, "
+                f"{after}자금차입 공시 중 확인해 반영한 차입이 {len(applied['added'])}건, "
                 f"그 때문에 뺀 기존 차입이 {len(applied['replaced'])}건 있다"
             )
         if newer:
