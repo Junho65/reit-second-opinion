@@ -1,7 +1,7 @@
 /*
  * 02 차환 후 배당. 모든 선택자는 .refinancing 아래에 둔다.
  * 색, 글자꼴, 괘선은 index.css(shell)의 토큰을 쓰고, .sr-only .num .u .fig .meta-list .tbl .table-wrap .disclosure .callout .assume .field는 shell의 것을 쓴다.
- * 카드, 그림자, 알약, 옆줄, 둥근 모서리, 색 입힌 면이 없다. 막대 그림은 회색 띠 + 먹색 세로선이고 빨강과 초록을 쓰지 않는다.
+ * 카드, 그림자, 알약, 옆줄, 둥근 모서리, 색 입힌 면이 없다(막대 채움은 값의 범위를 나타내는 표시다). 막대 그림은 추정 범위 띠(--est-ink, --est-bg) + 먹색 세로선이고 빨강과 초록을 쓰지 않는다.
  * 새 토큰(--s*, --serif*)에는 대체값을 둔다.
  */
 .refinancing {
@@ -236,7 +236,7 @@
   width: 45%;
 }
 
-/* 막대 그림: 현재 배당이 가운데 세로선, 범위는 회색 띠, 현재 배당에서 범위까지 줄기. 모든 행의 세로선이 한 줄로 이어진다. */
+/* 막대 그림: 현재 배당이 가운데 세로선, 범위는 추정 범위 띠, 현재 배당에서 범위까지 줄기. 모든 행의 세로선이 한 줄로 이어진다. */
 .refinancing .scen td.c-plot {
   position: relative;
   padding: 0;
@@ -286,9 +286,9 @@
   height: 11px;
   min-width: 7px;
   box-sizing: border-box;
-  border: solid var(--band-border);
+  border: solid var(--est-ink);
   border-width: 1px 2px;
-  background: var(--band-bg);
+  background: var(--est-bg);
   transform: translate(-50%, -50%);
 }
 

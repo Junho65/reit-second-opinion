@@ -1,7 +1,9 @@
 /*
  * 디자인 토큰. 화면 코드에서는 색 값을 직접 쓰지 않고 아래 이름만 쓴다(밝은 화면과 어두운 화면 값을 함께 정한다).
- * 색의 뜻: 먹색(--text-h, --accent) = 공시된 사실과 조작 요소, 회색 띠(--band-bg + --band-border) = 이 서비스의 추정 범위,
+ * 색의 뜻: 먹색(--text-h, --accent) = 공시된 사실과 조작 요소, 파랑(--est-ink + --est-bg) = 이 서비스가 계산한 추정(범위 띠, 가운데 선, 추정 눈금 글자, 서비스 계산 이름표),
  * 도장 빨강(--warn, --danger) = 범위 밖 · 1년 안 만기 · 오류. 그 밖의 색은 없다.
+ * 파랑은 숫자(편입가, 추정값, 증감, 배당)와 링크, 메뉴, 단추, 제목에 쓰지 않는다. 방향(오름·내림)과 좋음·나쁨에는 어떤 색도 주지 않는다.
+ * --band-bg는 지분 그래프의 선택 표시 밑칠 전용이다(값을 바꾸면 그래프가 달라진다).
  * 이 파일은 껍데기(shell)와 여러 구역이 함께 쓰는 부품만 정의한다. 구역 전용 규칙은 각 구역의 CSS 파일에 둔다.
  */
 :root {
@@ -21,7 +23,8 @@
   --accent-border: #a3a39c;
   --on-accent: #f4f4f2;
   --band-bg: #cdcdc4;
-  --band-border: #62625a;
+  --est-ink: #205b7f; /* 이 서비스의 추정을 그리는 선과 이름 글자. 숫자에는 쓰지 않는다 */
+  --est-bg: #bcd1e1; /* 추정 범위 띠의 채움. 바탕과의 대비가 낮아 --est-ink 테두리와 함께만 쓴다 */
   --ink-mark: #111110;
   --appraisal: #111110;
   --warn: #b0221c;
@@ -91,7 +94,8 @@
     --accent-border: #6b6a63;
     --on-accent: #171716;
     --band-bg: #383834;
-    --band-border: #9a9990;
+    --est-ink: #7cabcc;
+    --est-bg: #293a47;
     --ink-mark: #f2f1ec;
     --appraisal: #f2f1ec;
     --warn: #f0877a;
@@ -837,7 +841,7 @@ td {
 .brief .caveat {
   max-width: 36em;
   margin-top: 8px;
-  color: var(--muted);
+  color: var(--text);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -848,7 +852,7 @@ td {
 
 .brief-notice {
   margin-top: 24px;
-  color: var(--muted);
+  color: var(--text);
   font-size: 14px;
   line-height: 1.6;
 }

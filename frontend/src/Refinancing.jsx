@@ -282,7 +282,7 @@ function Scenarios({ item }) {
           </tbody>
         </table>
       </div>
-      {withDps && <p className="caption">세로선은 현재 배당, 회색 막대는 시나리오별 차환 후 배당 범위이며, 눈금은 원 단위 선형이다.</p>}
+      {withDps && <p className="caption">세로선은 현재 배당, 막대는 시나리오별 차환 후 배당 범위이며, 눈금은 원 단위 선형이다.</p>}
     </div>
   )
 }

@@ -405,7 +405,7 @@
 
 .qa .qa-kind.own {
   background: none;
-  color: var(--text-h);
+  color: var(--est-ink);
   font-weight: 600;
 }
 

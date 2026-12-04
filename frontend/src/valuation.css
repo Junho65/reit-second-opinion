@@ -206,9 +206,9 @@
 
 /* 추정 범위 띠: 면 + 좌우 2px 마개 + 위아래 1px */
 .valuation .mk.band {
-  border: solid var(--band-border);
+  border: solid var(--est-ink);
   border-width: 1px 2px;
-  background: var(--band-bg);
+  background: var(--est-bg);
 }
 
 /* 편입가 막대 */
@@ -244,7 +244,7 @@
   width: 1px;
   height: 22px;
   margin-left: -0.5px;
-  background: var(--text-h);
+  background: var(--est-ink);
 }
 
 /* 수염: 띠 가장자리에서 가격까지. 얼마나 벗어났는지가 길이로 읽힌다. */
@@ -325,7 +325,7 @@
 
 .valuation .ticks > span.zero {
   font-weight: 600;
-  color: var(--text-h);
+  color: var(--est-ink);
 }
 
 /* 모바일에서만 쓰는 눈금 줄 */

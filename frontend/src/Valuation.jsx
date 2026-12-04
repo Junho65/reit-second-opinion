@@ -4,7 +4,7 @@ import { money, moneyParts, moneyRange, rangeOf } from './format.js'
 import { Callout, Empty, LoadError, Loading } from './ui.jsx'
 import './valuation.css'
 
-// 01 편입가 검증: 자산마다 한 줄인 표. 모든 행이 같은 로그 축(편입가 ÷ 추정)과 같은 회색 띠를 쓰므로,
+// 01 편입가 검증: 자산마다 한 줄인 표. 모든 행이 같은 로그 축(편입가 ÷ 추정)과 같은 추정 범위 띠를 쓰므로,
 // 범위 밖인 행만 띠 밖에 찍혀 눈에 띈다. 값은 모두 표 글자로도 적혀 있고, 그림은 요약을 aria-label로 가진다.
 
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v)
