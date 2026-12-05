@@ -31,23 +31,31 @@ export function sideOf(item) {
   return null
 }
 
-const VALUATION_CAVEAT = '추정 범위는 교차검증 오차의 약 68%를 담도록 정한 폭이며, 범위 밖 표시는 편입가에 대한 판정을 담지 않는다.'
+const VALUATION_CAVEAT = '추정 범위는 교차검증 오차의 약 68%를 담도록 정한 폭. 범위 밖 표시는 편입가에 대한 판정이 아님.'
 
 // 맨 위 요약 아래에 한 번 붙이는 고지(첫 화면에서 보이게 한다). 푸터의 문장과 같은 문장이다.
-export const BRIEF_NOTICE = '화면의 추정치는 확정된 값이 아니며 투자 권유가 아니다.'
+export const BRIEF_NOTICE = '화면의 추정치는 확정값이 아니며 투자 권유가 아님.'
 
 // 편입가 검증의 한 줄 결론. items가 없으면 null.
 export function valuationFinding(items) {
   if (!items || items.length === 0) return null
   const comparable = items.filter((i) => i.within_range != null)
   const n = comparable.length
-  if (n === 0) return { n: 0, outCount: 0, headline: '비교할 편입가가 아직 없다', flagged: [], support: '', caveat: VALUATION_CAVEAT }
+  if (n === 0) return { n: 0, outCount: 0, headline: '비교할 편입가 아직 없음', emphasis: null, flagged: [], support: '', caveat: VALUATION_CAVEAT }
 
+  // 제목은 명사형으로 끝낸다("…이 추정 범위 밖").
+  // emphasis는 머리 문장 안에서 빨갛게 칠할 "범위 밖 곳 수" 조각이다: headline = before + text + after. 범위 밖이 없으면 칠하지 않는다(null).
   const out = comparable.filter(outside)
   let headline
-  if (out.length === 0) headline = n === 1 ? '편입가 1곳이 추정 범위 안에 있다' : `편입가 ${n}곳이 모두 추정 범위 안에 있다`
-  else if (out.length === n) headline = n === 1 ? '편입가 1곳이 추정 범위 밖에 있다' : `편입가 ${n}곳이 모두 추정 범위 밖에 있다`
-  else headline = `편입가 ${n}곳 중 ${out.length}곳이 추정 범위 밖에 있다`
+  let emphasis = null
+  if (out.length === 0) headline = n === 1 ? '편입가 1곳이 추정 범위 안' : `편입가 ${n}곳이 모두 추정 범위 안`
+  else {
+    const text = `${out.length}곳`
+    const [before, after] =
+      out.length < n ? [`편입가 ${n}곳 중 `, '이 추정 범위 밖'] : ['편입가 ', n === 1 ? '이 추정 범위 밖' : '이 모두 추정 범위 밖']
+    emphasis = { before, text, after }
+    headline = before + text + after
+  }
 
   // 추정에서 멀리 떨어진 순으로 두 곳까지 이름을 든다.
   const flagged = [...out]
@@ -62,7 +70,7 @@ export function valuationFinding(items) {
       return { name: item.asset_name, reit: item.reit, ratio, side, text: `${item.asset_name}(${parts.join(', ')})` }
     })
   const support = flagged.length > 0 ? `${flagged.map((f) => f.text).join(', ')}.` : ''
-  return { n, outCount: out.length, headline, flagged, support, caveat: VALUATION_CAVEAT }
+  return { n, outCount: out.length, headline, emphasis, flagged, support, caveat: VALUATION_CAVEAT }
 }
 
 // 차환 후 배당 시나리오 중 금리가 그대로인 것(shift 0). 없으면 첫 번째.
@@ -112,7 +120,7 @@ export function refinancingFinding(items) {
   const low = Math.round(top.low)
   const high = Math.round(top.high)
   const total = loanTotal(item)
-  const rule = rows.length === 1 ? '배당을 환산한 리츠' : `배당을 환산한 ${rows.length}곳 중 현재 금리 기준 변화가 가장 큰 리츠`
+  const rule = rows.length === 1 ? '배당 환산 리츠' : `배당 환산 ${rows.length}곳 중 현재 금리 기준 변화가 가장 큰 리츠`
   return {
     reitId: top.reitId,
     reit: top.reit,
@@ -122,7 +130,7 @@ export function refinancingFinding(items) {
     to: rangeOf(low, high),
     unit: '원',
     change: top.change,
-    support: `${top.period} 배당. 1년 안에 만기가 오는 차입 중 계산에 넣은 ${loans.length}건(${eok(total)})을 현재 금리로 차환한 경우이며, 현재 대비 ${signedPct(top.change, 1)}이다.`,
+    support: `${top.period} 배당. 1년 안에 만기가 오는 차입 중 계산에 넣은 ${loans.length}건(${eok(total)})을 현재 금리로 차환한 경우. 현재 대비 ${signedPct(top.change, 1)}.`,
     text: `${won(top.current)} → ${rangeOf(low, high)}원`,
   }
 }

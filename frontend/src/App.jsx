@@ -16,13 +16,13 @@ const SECTIONS = [
     id: 'valuation',
     nav: '편입가 검증',
     title: '편입가 검증',
-    note: '추정 범위 = 추정 × exp(±FSD). 교차검증 오차의 약 68%를 담도록 정한 폭이다.',
+    note: '추정 범위 = 추정 × exp(±FSD). 교차검증 오차의 약 68%를 담도록 정한 폭.',
   },
   {
     id: 'refinancing',
     nav: '차환 후 배당',
     title: '차환 후 배당',
-    note: '1년 안에 만기가 오는 차입을 현재 금리로 차환한 경우. 모든 값은 추정치이며 확정이 아니다.',
+    note: '1년 안에 만기가 오는 차입을 현재 금리로 차환한 경우. 모든 값은 추정치이며 확정이 아님.',
   },
   {
     id: 'ownership',
@@ -34,7 +34,7 @@ const SECTIONS = [
     id: 'qa',
     nav: '근거 Q&A',
     title: '근거 Q&A',
-    note: '공시 원문과 이 서비스의 계산 결과만 근거로 삼고, 답마다 근거 번호를 첨부한다.',
+    note: '근거는 공시 원문과 이 서비스의 계산 결과뿐. 답마다 근거 번호 첨부.',
   },
 ]
 const IDS = SECTIONS.map((s) => s.id)
@@ -168,7 +168,17 @@ function FindingA({ f }) {
   return (
     <div className="brief-a">
       <p className="kicker">편입가 검증</p>
-      <p className="headline">{f.headline}</p>
+      <p className="headline">
+        {f.emphasis ? (
+          <>
+            {f.emphasis.before}
+            <span className="out-count">{f.emphasis.text}</span>
+            {f.emphasis.after}
+          </>
+        ) : (
+          f.headline
+        )}
+      </p>
       {f.support && <p className="support">{f.support}</p>}
       {f.n > 0 && <p className="caveat">{f.caveat}</p>}
     </div>

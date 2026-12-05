@@ -3,9 +3,22 @@
 
 .valuation {
   min-width: 0;
-  --plot-h: 44px; /* 그림 칸 높이 */
+  /* 그림 칸 한 줄의 치수. 감정가 마름모가 위쪽 0~13px을 쓰므로 띠와 막대는 모두 14px 아래에서 시작한다.
+     --bh는 추정 범위 띠 높이, --ph는 그림 칸 높이, --cy는 띠 중심 y. 띠 높이를 바꾸면 중심선과 수염, 가운데 선이 따라간다.
+     행 높이는 자산 칸이 정한다(범위 밖 행은 두 줄 이상이라 그대로, 한 줄짜리 행만 그림 칸만큼 커진다). */
+  --bh: 26px;
+  --ph: 54px;
+  --cy: calc(14px + (var(--ph) - 14px) / 2);
+  --plot-h: var(--ph); /* 그림 칸 높이 */
   --plot-inset: 10px; /* 머리 눈금과 행 그림이 같은 좌우 여백을 쓰므로 눈금이 어긋나지 않는다 */
   --plot-min: 244px; /* 그림의 최소 폭(여백 제외) */
+}
+
+@media (max-width: 820px) {
+  .valuation {
+    --bh: 24px;
+    --ph: 52px;
+  }
 }
 
 /* ---------- 표 ---------- */
@@ -121,6 +134,7 @@
 }
 
 .valuation .ledger .n.out {
+  font-size: 20px; /* 범위 밖 배수는 눈에 먼저 들어오게 키운다. 색은 --warn */
   color: var(--warn);
 }
 
@@ -192,8 +206,9 @@
   background: var(--border);
 }
 
+/* 1.0배(추정) 눈금선: 표 머리의 "추정" 글자부터 마지막 행까지 한 줄로 이어지는 추정 파랑 */
 .valuation .plot .gl.zero {
-  background: var(--border-strong);
+  background: var(--est-ink);
 }
 
 /* 표시의 모양(색, 크기, 테두리)은 키(범례)와 그림이 같은 클래스를 쓴다. 위치는 아래 .plot 안에서만 준다. */
@@ -204,16 +219,16 @@
   border-radius: 0;
 }
 
-/* 추정 범위 띠: 면 + 좌우 2px 마개 + 위아래 1px */
+/* 추정 범위 띠: 면 + 좌우 3px 마개 + 위아래 2px */
 .valuation .mk.band {
   border: solid var(--est-ink);
-  border-width: 1px 2px;
+  border-width: 2px 3px;
   background: var(--est-bg);
 }
 
 /* 편입가 막대 */
 .valuation .mk.buy {
-  width: 3px;
+  width: 4px;
   background: var(--ink-mark);
 }
 
@@ -235,29 +250,30 @@
 }
 
 .valuation .plot .mk.band {
-  top: 19px;
-  height: 14px;
+  top: calc(var(--cy) - var(--bh) / 2);
+  height: var(--bh);
 }
 
+/* 가운데 1.0배(추정) 선: 띠보다 위아래로 4px 더 나온다 */
 .valuation .plot .mk.est {
-  top: 15px;
-  width: 1px;
-  height: 22px;
-  margin-left: -0.5px;
+  top: calc(var(--cy) - var(--bh) / 2 - 4px);
+  width: 2px;
+  height: calc(var(--bh) + 8px);
+  margin-left: -1px;
   background: var(--est-ink);
 }
 
 /* 수염: 띠 가장자리에서 가격까지. 얼마나 벗어났는지가 길이로 읽힌다. */
 .valuation .plot .mk.whisker {
-  top: 25px;
-  height: 2px;
+  top: calc(var(--cy) - 2px);
+  height: 4px;
   background: var(--warn);
 }
 
 .valuation .plot .mk.buy {
-  top: 13px;
-  height: 26px;
-  margin-left: -1.5px;
+  top: 14px;
+  height: calc(var(--ph) - 14px);
+  margin-left: -2px;
 }
 
 .valuation .plot .mk.app {
@@ -268,10 +284,10 @@
 /* 눈금 밖이라 가장자리에 붙인 표시 옆의 › ‹ */
 .valuation .plot .edge {
   position: absolute;
-  top: 13px;
-  font-size: 16px;
+  top: 14px;
+  font-size: 20px;
   font-weight: 600;
-  line-height: 26px;
+  line-height: calc(var(--ph) - 14px);
   color: var(--text-h);
 }
 
@@ -324,6 +340,7 @@
 }
 
 .valuation .ticks > span.zero {
+  font-size: 14px;
   font-weight: 600;
   color: var(--est-ink);
 }
@@ -413,7 +430,7 @@
 
 .valuation .key .mk.band {
   width: 28px;
-  height: 12px;
+  height: 16px; /* 그림의 띠와 같은 비율 */
 }
 
 .valuation .key .mk.buy {

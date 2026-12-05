@@ -536,7 +536,7 @@ export default function Qa() {
     <div className="qa stack">
       {notReady && (
         <p className="qa-notready" role="status">
-          근거 Q&A 색인이 아직 준비되지 않았다. 준비되면 질문할 수 있다.
+          근거 Q&A 색인 준비 중. 준비되면 질문 가능.
         </p>
       )}
 
@@ -554,8 +554,8 @@ export default function Qa() {
           {turns.length === 0 ? (
             <p className="qa-empty">
               {notReady
-                ? '색인이 준비되면 이곳에 질문과 답이 쌓인다.'
-                : '예시 질문을 누르거나 직접 입력한다. 답에 붙은 근거 번호를 누르면 원문 발췌로 이동한다.'}
+                ? '색인이 준비되면 이곳에 질문과 답이 쌓임.'
+                : '예시 질문을 누르거나 직접 입력. 답에 붙은 근거 번호를 누르면 원문 발췌로 이동.'}
             </p>
           ) : (
             turns.map((turn) => <Turn key={turn.id} turn={turn} />)

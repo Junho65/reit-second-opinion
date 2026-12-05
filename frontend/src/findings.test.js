@@ -47,7 +47,7 @@ test('valuationFinding: 자산이 없으면 null, 비교할 편입가가 없으�
   assert.equal(valuationFinding([]), null)
   const none = valuationFinding([asset({ within_range: null, acquisition_price: null })])
   assert.equal(none.n, 0)
-  assert.match(none.headline, /비교할 편입가가 아직 없다/)
+  assert.match(none.headline, /비교할 편입가 아직 없음/)
 })
 
 test('valuationFinding: 모두 안, 일부 밖, 모두 밖, 한 곳만', () => {
@@ -55,11 +55,11 @@ test('valuationFinding: 모두 안, 일부 밖, 모두 밖, 한 곳만', () => {
   const above = asset({ asset_id: 2, asset_name: '나 빌딩', acquisition_price: 206e8, within_range: false, needs_review: true })
   const below = asset({ asset_id: 3, asset_name: '다 빌딩', acquisition_price: 60e8, within_range: false, needs_review: true })
 
-  assert.equal(valuationFinding([inside, asset({ asset_id: 4 })]).headline, '편입가 2곳이 모두 추정 범위 안에 있다')
-  assert.equal(valuationFinding([inside]).headline, '편입가 1곳이 추정 범위 안에 있다')
-  assert.equal(valuationFinding([inside, above]).headline, '편입가 2곳 중 1곳이 추정 범위 밖에 있다')
-  assert.equal(valuationFinding([above, below]).headline, '편입가 2곳이 모두 추정 범위 밖에 있다')
-  assert.equal(valuationFinding([above]).headline, '편입가 1곳이 추정 범위 밖에 있다')
+  assert.equal(valuationFinding([inside, asset({ asset_id: 4 })]).headline, '편입가 2곳이 모두 추정 범위 안')
+  assert.equal(valuationFinding([inside]).headline, '편입가 1곳이 추정 범위 안')
+  assert.equal(valuationFinding([inside, above]).headline, '편입가 2곳 중 1곳이 추정 범위 밖')
+  assert.equal(valuationFinding([above, below]).headline, '편입가 2곳이 모두 추정 범위 밖')
+  assert.equal(valuationFinding([above]).headline, '편입가 1곳이 추정 범위 밖')
 
   const f = valuationFinding([inside, above, below])
   assert.equal(f.outCount, 2)
@@ -68,6 +68,28 @@ test('valuationFinding: 모두 안, 일부 밖, 모두 밖, 한 곳만', () => {
   assert.match(f.support, /나 빌딩\(편입가 206억 원, 추정 대비 \+106%, 범위 위\)/)
   assert.match(f.support, /다 빌딩\(편입가 60억 원, 추정 대비 −40%, 범위 아래\)/)
   assert.match(f.caveat, /68%/)
+})
+
+test('valuationFinding: emphasis는 headline을 before+text+after로 쪼갠 것이고, 범위 밖이 없으면 null', () => {
+  const inside = (id) => asset({ asset_id: id })
+  const outAt = (id) => asset({ asset_id: id, acquisition_price: 206e8, within_range: false, needs_review: true })
+  const joined = (f) => f.emphasis.before + f.emphasis.text + f.emphasis.after
+
+  const some = valuationFinding([inside(1), outAt(2), inside(3), inside(4), outAt(5)])
+  assert.deepEqual(some.emphasis, { before: '편입가 5곳 중 ', text: '2곳', after: '이 추정 범위 밖' })
+  assert.equal(joined(some), some.headline)
+
+  // "12곳 중 2곳"처럼 같은 숫자가 앞에 또 있어도 칠하는 것은 범위 밖 곳 수 쪽이다.
+  const twelve = valuationFinding([...Array.from({ length: 10 }, (_, i) => inside(10 + i)), outAt(2), outAt(3)])
+  assert.deepEqual(twelve.emphasis, { before: '편입가 12곳 중 ', text: '2곳', after: '이 추정 범위 밖' })
+
+  const all = valuationFinding([outAt(1), outAt(2)])
+  assert.deepEqual(all.emphasis, { before: '편입가 ', text: '2곳', after: '이 모두 추정 범위 밖' })
+  assert.equal(joined(all), all.headline)
+  assert.deepEqual(valuationFinding([outAt(1)]).emphasis, { before: '편입가 ', text: '1곳', after: '이 추정 범위 밖' })
+
+  assert.equal(valuationFinding([inside(1), inside(2)]).emphasis, null)
+  assert.equal(valuationFinding([asset({ within_range: null, acquisition_price: null })]).emphasis, null)
 })
 
 test('valuationFinding: 범위 밖이어도 편입가나 추정이 없으면 던지지 않는다', () => {
@@ -127,13 +149,13 @@ test('refinancingFinding: 변화가 가장 큰 리츠를 고르고, 고른 기�
   assert.equal(f.to, '133~134')
   assert.match(f.rule, /2곳 중 현재 금리 기준 변화가 가장 큰 리츠/)
   assert.match(f.support, /계산에 넣은 2건\(1,250억 원\)/) // 1000억 + 500억×0.5(귀속 지분)
-  assert.match(f.support, /현재 대비 −4\.0%이다/)
-  assert.equal(BRIEF_NOTICE, '화면의 추정치는 확정된 값이 아니며 투자 권유가 아니다.')
+  assert.match(f.support, /현재 대비 −4\.0%\.$/)
+  assert.equal(BRIEF_NOTICE, '화면의 추정치는 확정값이 아니며 투자 권유가 아님.')
 })
 
 test('refinancingFinding: 변화가 +일 때도 부호를 따른다(차환이 늘 배당을 깎는다고 쓰지 않는다)', () => {
   const up = reit({ current_dps: 100 })
-  assert.match(refinancingFinding([up]).support, /현재 대비 \+33\.5%이다/)
+  assert.match(refinancingFinding([up]).support, /현재 대비 \+33\.5%\.$/)
 })
 
 test('datelineItems: 있는 항목만, 기준일이 여럿이면 범위로', () => {

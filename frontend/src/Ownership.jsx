@@ -488,7 +488,7 @@ function Structure({ reitId }) {
       <div className="own-layout">
         <GraphCanvas graph={graph} selected={selected} onSelect={setSelected} />
         <section className="graph-detail-slot" ref={detailRef} tabIndex={-1} aria-label="선택한 항목의 근거">
-          {detail ?? <p className="graph-hint">상자나 화살표를 누르면 그래프 아래에 근거가 표시된다. 드래그로 이동하고, 휠이나 두 손가락으로 확대한다.</p>}
+          {detail ?? <p className="graph-hint">상자나 화살표를 누르면 그래프 아래에 근거 표시. 드래그로 이동, 휠이나 두 손가락으로 확대.</p>}
         </section>
         <div className="own-under">
           <div className="graph-legend">
@@ -511,7 +511,7 @@ function Structure({ reitId }) {
               </span>
             </p>
             <p>상자 아래 숫자는 {graph.reit}의 실질 지분, 화살표 위 숫자는 직접 지분</p>
-            <p>직접 지분 5% 미만의 숫자는 그 화살표를 눌렀을 때 표시한다.</p>
+            <p>직접 지분 5% 미만의 숫자는 그 화살표를 눌렀을 때 표시.</p>
           </div>
           {(graph.notes ?? []).length > 0 && (
             <div className="graph-notes">

@@ -385,7 +385,7 @@ function Key() {
         <i className="mk buy out" aria-hidden="true" />
         범위 밖
       </span>
-      <span>가로축은 추정 대비 배수이며 로그 눈금이다.</span>
+      <span>가로축: 추정 대비 배수, 로그 눈금.</span>
     </p>
   )
 }

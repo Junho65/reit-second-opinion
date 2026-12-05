@@ -84,10 +84,10 @@ function interestSentence(base) {
   if (!base || base.extra_interest_low == null || base.extra_interest_high == null) return null
   const low = toEok(base.extra_interest_low)
   const high = toEok(base.extra_interest_high)
-  if (low === 0 && high === 0) return '연 이자는 변하지 않는다.'
-  if (low >= 0 && high >= 0) return `연 이자는 ${eokRange(low, high)} 늘어난다.`
-  if (low <= 0 && high <= 0) return `연 이자는 ${eokRange(-high, -low)} 줄어든다.`
-  return `연 이자 증감은 ${signedRange(low, high, eokNum)}${EOK_UNIT}이다.`
+  if (low === 0 && high === 0) return '연 이자 변동 없음.'
+  if (low >= 0 && high >= 0) return `연 이자 ${eokRange(low, high)} 증가.`
+  if (low <= 0 && high <= 0) return `연 이자 ${eokRange(-high, -low)} 감소.`
+  return `연 이자 증감 ${signedRange(low, high, eokNum)}${EOK_UNIT}.`
 }
 
 // 맨 위 결론: 현재 배당 → 차환 후 배당 큰 숫자 줄과, 그 숫자를 풀어 쓴 문장.
@@ -104,18 +104,18 @@ function Lead({ item }) {
     const d = deltaOf(base, c)
     const end = item.dps_period_end ? `(${item.dps_period_end} 결산)` : ''
     hero = { from: num(c), to: rangeOf(base.dps_low, base.dps_high, num), name }
-    sentences.push(`현재 ${name} 배당 ${won(c)}${end}이 현재 금리 기준 차환 후 ${hero.to}원이 된다.`)
-    sentences.push(d.flat ? '현재 대비 변화가 없다.' : `현재 대비 ${d.won}원(${d.pct})이다.`)
+    sentences.push(`현재 ${name} 배당 ${won(c)}${end}, 현재 금리 기준 차환 후 ${hero.to}원.`)
+    sentences.push(d.flat ? '현재 대비 변화 없음.' : `현재 대비 ${d.won}원(${d.pct}).`)
   } else {
-    sentences.push('배당을 환산하지 못해 차환 후 배당은 계산하지 않았다.')
+    sentences.push('배당 환산 불가, 차환 후 배당 미계산.')
   }
 
   const interest = interestSentence(base)
   if (interest) sentences.push(interest)
-  if (loans.length === 0) sentences.push('1년 안에 만기가 오는 차입 중 계산에 넣은 차입이 없다.')
+  if (loans.length === 0) sentences.push('1년 안에 만기가 오는 차입 중 계산에 넣은 차입 없음.')
   else {
     const note = partial ? ', 연결 대상이 아닌 차입은 리츠 귀속 지분만큼만' : ''
-    sentences.push(`1년 안에 만기가 오는 차입 중 계산에 넣은 ${loans.length}건(${eok(loanTotal(item))}${note})을 현재 금리로 차환한 경우다.`)
+    sentences.push(`1년 안에 만기가 오는 차입 중 계산에 넣은 ${loans.length}건(${eok(loanTotal(item))}${note})을 현재 금리로 차환한 경우.`)
   }
 
   return (
@@ -282,7 +282,7 @@ function Scenarios({ item }) {
           </tbody>
         </table>
       </div>
-      {withDps && <p className="caption">세로선은 현재 배당, 막대는 시나리오별 차환 후 배당 범위이며, 눈금은 원 단위 선형이다.</p>}
+      {withDps && <p className="caption">세로선: 현재 배당. 막대: 시나리오별 차환 후 배당 범위. 눈금: 원 단위 선형.</p>}
     </div>
   )
 }
