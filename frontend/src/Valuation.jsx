@@ -129,11 +129,11 @@ function GridLines({ ticks }) {
   return ticks.map((t) => <i key={t.value} className={`gl${t.zero ? ' zero' : ''}`} style={{ left: `${t.left}%` }} />)
 }
 
-// 눈금 밖으로 나가 가장자리에 붙여 찍은 표시 옆의 › 또는 ‹.
+// 눈금 밖으로 나가 가장자리에 붙여 찍은 표시 옆의 » 또는 «.
 function Edge({ at, side, app = false, alert = false }) {
   return (
     <span className={`edge ${side > 0 ? 'hi' : 'lo'}${app ? ' app' : ''}${alert ? ' out' : ''}`} style={{ left: `${at}%` }} aria-hidden="true">
-      {side > 0 ? '›' : '‹'}
+      {side > 0 ? '»' : '«'}
     </span>
   )
 }
@@ -334,7 +334,7 @@ function LedgerRow({ item, geo, axis }) {
               {ratioEdge !== 0 && (
                 <>
                   <span className="edge-text" aria-hidden="true">
-                    {ratioEdge > 0 ? '›' : '‹'}
+                    {ratioEdge > 0 ? '»' : '«'}
                   </span>
                   <span className="sr-only">, 눈금 범위 밖</span>
                 </>

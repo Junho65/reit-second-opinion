@@ -8,6 +8,7 @@
 
 .ownership {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s3);
   min-width: 0;
 }
@@ -29,8 +30,8 @@
 .ownership .own-entry h3 {
   margin: 0;
   color: var(--text-h);
-  font: var(--serif-wt) 18px / 1.4 var(--serif);
-  letter-spacing: -0.02em;
+  font: var(--w-strong) 18px / 1.4 var(--sans);
+  letter-spacing: var(--tracking-name);
   text-wrap: balance;
 }
 
@@ -175,8 +176,8 @@
 .ownership .graph-detail h4 {
   margin: 0;
   color: var(--text-h);
-  font: var(--serif-wt) 18px / 1.4 var(--serif);
-  letter-spacing: -0.02em;
+  font: var(--w-strong) 18px / 1.4 var(--sans);
+  letter-spacing: var(--tracking-name);
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
@@ -191,7 +192,8 @@
 .ownership .graph-detail dt {
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: var(--w-label);
   line-height: 1.5;
 }
 
@@ -199,7 +201,7 @@
   margin: 0;
   color: var(--text-h);
   font-size: 16px;
-  font-weight: 600;
+  font-weight: var(--w-strong);
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
 }
@@ -208,7 +210,7 @@
   display: block;
   color: var(--muted);
   font-size: 14px;
-  font-weight: 400;
+  font-weight: var(--w-body);
 }
 
 .ownership .graph-detail dd.warn-text {
@@ -273,7 +275,7 @@
   margin: 0 0 var(--s2);
   color: var(--text-h);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: var(--w-strong);
   line-height: 1.5;
 }
 
@@ -311,7 +313,7 @@
   margin-top: 2px;
   color: var(--muted);
   font-size: 14px;
-  font-weight: 400;
+  font-weight: var(--w-body);
 }
 
 @media (max-width: 640px) {

@@ -1,7 +1,7 @@
 /*
  * 근거 Q&A. 색, 글자, 괘선은 index.css(shell)의 토큰을 쓰고, .sr-only, .field, .disclosure와 초점 테두리도 shell의 것을 쓴다.
  * 모든 선택자는 .qa 아래에 둔다. 풍선, 알약, 카드, 그림자, 옆줄 없이 평문과 위쪽 괘선으로 쓴다.
- * 토큰이 아직 없을 때를 대비해 새 토큰(--s*, --serif*)에는 대체값을 둔다.
+ * 토큰이 아직 없을 때를 대비해 새 토큰(--s*)에는 대체값을 둔다.
  */
 .qa {
   --qa-warn: var(--warn);
@@ -73,7 +73,7 @@
   border-top: 0;
 }
 
-/* 질문: 명조 18px. 앞의 Q는 첫 줄 글자와 밑선을 맞춘다(보조 기술에는 읽히지 않게 한다). */
+/* 질문: 18px, 굵기 600. 앞의 Q는 첫 줄 글자와 밑선을 맞춘다(보조 기술에는 읽히지 않게 한다). */
 .qa .qa-q {
   display: grid;
   gap: 2px;
@@ -90,11 +90,11 @@
   display: flex;
   align-items: baseline;
   color: var(--text-h);
-  font-family: var(--serif, var(--sans));
+  font-family: var(--sans);
   font-size: 18px;
-  font-weight: var(--serif-wt, 600);
+  font-weight: var(--w-strong);
   line-height: 1.45;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--tracking-name);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -106,8 +106,8 @@
   width: 32px;
   color: var(--muted);
   font-family: var(--sans);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: var(--w-label);
   letter-spacing: 0;
 }
 
@@ -134,13 +134,13 @@
   top: 0;
   left: -32px;
   color: var(--muted);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: var(--w-label);
   line-height: 28px;
 }
 
 .qa .qa-text strong {
-  font-weight: 600;
+  font-weight: var(--w-strong);
 }
 
 .qa .qa-wait {
@@ -251,8 +251,8 @@
   background: none;
   color: var(--text-h);
   font: inherit;
-  font-size: 0.82em;
-  font-weight: 600;
+  font-size: max(14px, 0.82em);
+  font-weight: var(--w-strong);
   line-height: 1;
   vertical-align: super;
   text-decoration: underline;
@@ -295,8 +295,8 @@
   margin: 0 0 8px;
   color: var(--muted);
   font-family: var(--sans);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: var(--w-label);
   line-height: 1.5;
   letter-spacing: 0.02em;
 }
@@ -354,7 +354,7 @@
   background: none;
   color: var(--text-h);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: var(--w-strong);
   font-variant-numeric: tabular-nums;
 }
 
@@ -379,7 +379,7 @@
 
 .qa .qa-src-title {
   color: var(--text-h);
-  font-weight: 600;
+  font-weight: var(--w-strong);
   overflow-wrap: anywhere;
 }
 
@@ -406,7 +406,7 @@
 .qa .qa-kind.own {
   background: none;
   color: var(--est-ink);
-  font-weight: 600;
+  font-weight: var(--w-strong);
 }
 
 .qa .qa-src blockquote {
@@ -488,7 +488,7 @@
 .qa .qa-blocked strong,
 .qa .qa-warn strong {
   color: var(--text-h);
-  font-weight: 600;
+  font-weight: var(--w-strong);
 }
 
 .qa .qa-warn {
@@ -506,7 +506,7 @@
 
 .qa .qa-error strong {
   color: var(--qa-err);
-  font-weight: 600;
+  font-weight: var(--w-strong);
 }
 
 /* 한도에 도달한 경우는 고장이 아니므로 빨강을 쓰지 않는다. */
@@ -518,7 +518,7 @@
   color: var(--text-h);
 }
 
-/* 예시 질문: 앞에 ›가 붙은 글자 목록(질문이 생기면 Qa.jsx가 목록을 지운다) */
+/* 예시 질문: 앞에 CSS 화살표가 붙은 글자 목록(질문이 생기면 Qa.jsx가 목록을 지운다) */
 .qa .qa-examples {
   display: grid;
   gap: 0;
@@ -546,11 +546,14 @@
 }
 
 .qa .qa-chip::before {
-  content: '›';
-  content: '›' / '';
+  content: '';
   flex: none;
-  color: var(--muted);
-  font-weight: 600;
+  width: 7px;
+  height: 7px;
+  margin: 0 4px 0 3px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(-45deg);
 }
 
 .qa .qa-chip:hover:not(:disabled) {
@@ -627,7 +630,7 @@
   color: var(--on-accent);
   font: inherit;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: var(--w-strong);
   cursor: pointer;
   transition:
     background-color 0.15s var(--ease, ease),

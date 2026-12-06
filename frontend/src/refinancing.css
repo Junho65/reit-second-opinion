@@ -2,7 +2,7 @@
  * 02 차환 후 배당. 모든 선택자는 .refinancing 아래에 둔다.
  * 색, 글자꼴, 괘선은 index.css(shell)의 토큰을 쓰고, .sr-only .num .u .fig .meta-list .tbl .table-wrap .disclosure .callout .assume .field는 shell의 것을 쓴다.
  * 카드, 그림자, 알약, 옆줄, 둥근 모서리, 색 입힌 면이 없다(막대 채움은 값의 범위를 나타내는 표시다). 막대 그림은 추정 범위 띠(--est-ink, --est-bg) + 먹색 세로선이고 빨강과 초록을 쓰지 않는다.
- * 새 토큰(--s*, --serif*)에는 대체값을 둔다.
+ * 새 토큰(--s*)에는 대체값을 둔다.
  */
 .refinancing {
   display: grid;
@@ -37,11 +37,11 @@
 .refinancing .entry-head h3 {
   margin: 0;
   color: var(--text-h);
-  font-family: var(--serif, serif);
+  font-family: var(--sans);
   font-size: 18px;
-  font-weight: var(--serif-wt, 600);
+  font-weight: var(--w-strong);
   line-height: 1.4;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--tracking-name);
   text-wrap: balance;
 }
 
@@ -66,11 +66,11 @@
   gap: 0 0.4em;
   margin: 0;
   color: var(--text-h);
-  font-family: var(--serif, serif);
-  font-size: clamp(28px, 2.4vw + 14px, 40px);
-  font-weight: var(--serif-wt, 600);
-  line-height: 1.15;
-  letter-spacing: -0.03em;
+  font-family: var(--sans);
+  font-size: clamp(30px, 2.4vw + 14px, 44px);
+  font-weight: var(--w-display);
+  line-height: 1.12;
+  letter-spacing: var(--tracking-display);
 }
 
 .refinancing .hero .fig {
@@ -78,16 +78,17 @@
   white-space: nowrap;
 }
 
-/* 작은 화면에서 .42em이 13px 밑으로 내려가지 않게 한다. */
+/* 작은 화면에서 .42em이 14px 밑으로 내려가지 않게 한다. */
 .refinancing .hero .fig .u {
-  font-size: max(13px, 0.42em);
+  font-size: max(14px, 0.42em);
 }
 
 .refinancing .hero .arrow {
   color: var(--muted);
-  font-family: var(--sans, sans-serif);
+  font-family: var(--sans);
   font-size: 0.7em;
-  font-weight: 400;
+  font-weight: var(--w-label);
+  letter-spacing: 0;
 }
 
 .refinancing .support {
@@ -136,8 +137,12 @@
   width: 128px;
 }
 
+.refinancing .scen thead th.c-px {
+  white-space: normal; /* 14px에서도 칸(144px)에 겨우 들어가므로, 다른 글꼴 렌더러에서 넘치면 잘리지 않고 줄을 바꾼다 */
+}
+
 .refinancing .scen col.c-px {
-  width: 132px;
+  width: 144px; /* 맨 오른쪽 머리("배당수익률 유지 시 주가")가 14px에서 132px 칸을 넘는다 */
 }
 
 .refinancing .scen th,
@@ -148,7 +153,7 @@
   background: none;
   color: var(--text);
   font-size: 14px;
-  font-weight: 400;
+  font-weight: var(--w-body);
   text-align: left;
   vertical-align: middle;
 }
@@ -171,8 +176,8 @@
   border-top: 0;
   border-bottom: 1px solid var(--text-h);
   color: var(--muted);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: var(--w-label);
   line-height: 1.4;
   vertical-align: bottom;
 }
@@ -187,7 +192,7 @@
 
 .refinancing .scen tbody th {
   color: var(--text-h);
-  font-weight: 500;
+  font-weight: var(--w-label);
   white-space: nowrap;
 }
 
@@ -195,7 +200,7 @@
 .refinancing .scen tbody tr.base > * {
   border-top-color: var(--text-h);
   color: var(--text-h);
-  font-weight: 600;
+  font-weight: var(--w-strong);
 }
 
 .refinancing .scen tbody tr.base + tr > * {
@@ -209,7 +214,7 @@
 .refinancing .scen .c-div .v {
   color: var(--text-h);
   font-size: 16px;
-  font-weight: 600;
+  font-weight: var(--w-strong);
   white-space: nowrap;
 }
 
@@ -218,7 +223,7 @@
   margin-top: 2px;
   color: var(--muted);
   font-size: 14px;
-  font-weight: 400;
+  font-weight: var(--w-body);
   white-space: normal;
 }
 
@@ -312,7 +317,7 @@
   top: 0;
   left: 50%;
   color: var(--text-h);
-  font-weight: 600;
+  font-weight: var(--w-strong);
   white-space: nowrap;
   transform: translateX(-50%);
 }
@@ -389,7 +394,7 @@
   margin-top: 2px;
   color: var(--muted);
   font-size: 14px;
-  font-weight: 400;
+  font-weight: var(--w-body);
   white-space: normal;
 }
 
@@ -505,8 +510,8 @@
     content: attr(data-label);
     display: block;
     color: var(--muted);
-    font-size: 13px;
-    font-weight: 500;
+    font-size: 14px;
+    font-weight: var(--w-label);
     white-space: normal;
   }
 

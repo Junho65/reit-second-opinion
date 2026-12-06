@@ -33,15 +33,15 @@
 .valuation .ledger td {
   text-align: left;
   vertical-align: middle;
-  font-weight: 400;
+  font-weight: var(--w-body);
 }
 
 .valuation .ledger thead th {
   padding: 0 6px 6px;
   border: 0;
   border-bottom: 1px solid var(--rule);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: var(--w-label);
   line-height: 1.5;
   color: var(--muted);
   vertical-align: bottom;
@@ -94,18 +94,18 @@
 
 .valuation .ledger h3 {
   margin: 0;
-  font-family: var(--serif);
-  font-weight: var(--serif-wt);
+  font-family: var(--sans);
+  font-weight: var(--w-strong);
   font-size: 18px;
   line-height: 1.4;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--tracking-name);
   color: var(--text-h);
 }
 
 .valuation .ledger .meta-list {
   margin: 2px 0 0;
   font-size: 14px;
-  font-weight: 400;
+  font-weight: var(--w-body);
   line-height: 1.5;
   color: var(--muted);
 }
@@ -116,12 +116,12 @@
 
 /* 상태 문구: 범위 밖은 빨강 14px/600, 비교하지 않은 경우는 흐린 보통 굵기. 늘 글자로 읽힌다. */
 .valuation .ledger .meta-list .flag {
-  font-weight: 600;
+  font-weight: var(--w-strong);
   color: var(--warn);
 }
 
 .valuation .ledger .meta-list .flag.quiet {
-  font-weight: 400;
+  font-weight: var(--w-body);
   color: var(--muted);
 }
 
@@ -129,7 +129,7 @@
 
 .valuation .ledger .n {
   font-size: 16px;
-  font-weight: 600;
+  font-weight: var(--w-strong);
   color: var(--text-h);
 }
 
@@ -140,7 +140,7 @@
 
 .valuation .ledger .v {
   font-size: 14px;
-  font-weight: 400;
+  font-weight: var(--w-body);
   color: var(--text);
 }
 
@@ -152,7 +152,7 @@
 .valuation .ledger td.num small {
   display: block;
   font-size: 14px;
-  font-weight: 400;
+  font-weight: var(--w-body);
   line-height: 1.45;
   color: var(--muted);
   white-space: normal;
@@ -168,7 +168,7 @@
 
 .valuation .ledger .edge-text {
   margin-left: 0.15em;
-  font-weight: 600;
+  font-weight: var(--w-strong);
   color: var(--text-h);
 }
 
@@ -281,22 +281,22 @@
   margin-left: -4.5px;
 }
 
-/* 눈금 밖이라 가장자리에 붙인 표시 옆의 › ‹ */
+/* 눈금 밖이라 가장자리에 붙인 표시 옆의 » « */
 .valuation .plot .edge {
   position: absolute;
   top: 14px;
   font-size: 20px;
-  font-weight: 600;
+  font-weight: var(--w-strong);
   line-height: calc(var(--ph) - 14px);
   color: var(--text-h);
 }
 
 .valuation .plot .edge.hi {
-  margin-left: 5px;
+  margin-left: 3px;
 }
 
 .valuation .plot .edge.lo {
-  margin-left: -5px;
+  margin-left: -3px;
   transform: translateX(-100%);
 }
 
@@ -314,8 +314,8 @@
 
 .valuation .axis-title {
   display: block;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: var(--w-label);
   line-height: 20px;
   color: var(--muted);
 }
@@ -330,8 +330,8 @@
 .valuation .ticks > span {
   position: absolute;
   top: 0;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: var(--w-label);
   line-height: 20px;
   font-variant-numeric: tabular-nums;
   color: var(--muted);
@@ -341,7 +341,7 @@
 
 .valuation .ticks > span.zero {
   font-size: 14px;
-  font-weight: 600;
+  font-weight: var(--w-strong);
   color: var(--est-ink);
 }
 
@@ -384,8 +384,8 @@
 }
 
 .valuation .figs dt {
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: var(--w-label);
   line-height: 1.7;
   color: var(--muted);
 }
@@ -518,8 +518,8 @@
   .valuation .ledger td.num::before {
     content: attr(data-label);
     display: block;
-    font-size: 13px;
-    font-weight: 400;
+    font-size: 14px;
+    font-weight: var(--w-body);
     line-height: 1.5;
     color: var(--muted);
   }

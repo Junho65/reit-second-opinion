@@ -21,7 +21,7 @@ const ORIGIN = { curated: '공시 원문에서 확인해 적음', dart: 'OpenDAR
 // 지분율(0~1 비율)을 %로 쓴다. 값이 없으면 0%가 아니라 -로 둔다.
 const sharePct = (v) => (v == null ? '-' : pct(v * 100))
 
-// 전체를 한 화면에 맞췄을 때 이보다 작아지면(좁은 화면) 글자를 읽을 수 없으므로 이 배율까지 키운다(13px 글자가 약 10px).
+// 전체를 한 화면에 맞췄을 때 이보다 작아지면(좁은 화면) 글자를 읽을 수 없으므로 이 배율까지 키운다(14px 글자가 약 11px).
 const READABLE_ZOOM = 0.8
 // 점이 몇 개 안 되는 그래프는 화면에 맞추면 상자가 지나치게 커지므로 이 배율에서 멈춘다.
 const MAX_FIT_ZOOM = 1.2
@@ -76,7 +76,7 @@ function stylesheet(c) {
         'text-max-width': '160px',
         'text-valign': 'center',
         'text-halign': 'center',
-        'font-size': 13,
+        'font-size': 14,
         'font-weight': 500,
         'font-family': c.font,
         color: c.ink,
@@ -112,7 +112,7 @@ function stylesheet(c) {
         'line-color': c.edge,
         'target-arrow-color': c.edge,
         label: 'data(text)',
-        'font-size': 12,
+        'font-size': 14,
         'font-family': c.font,
         color: c.ink,
         // 선 위의 숫자가 선에 묻히지 않게 페이지 바탕색을 불투명하게 깐다.
@@ -165,7 +165,7 @@ function fontsReady(text) {
   const timeout = new Promise((resolve) => {
     timer = setTimeout(resolve, FONT_WAIT_MS)
   })
-  const loaded = document.fonts?.load ? document.fonts.load('500 13px "Pretendard Variable"', text).catch(() => {}) : Promise.resolve()
+  const loaded = document.fonts?.load ? Promise.all([document.fonts.load('500 14px "IBM Plex Sans KR"', text), document.fonts.load('600 14px "IBM Plex Sans KR"', text)]).catch(() => {}) : Promise.resolve()
   return Promise.race([loaded, timeout]).finally(() => clearTimeout(timer))
 }
 

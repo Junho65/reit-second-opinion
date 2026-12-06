@@ -40,11 +40,16 @@
   --shadow-sm: none;
 
   --rule: #111110;
-  --serif-wt: 600;
-  --serif:
-    'Noto Serif KR Variable', 'Noto Serif KR', 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic',
-    system-ui, sans-serif;
-  --sans: 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  /* 글꼴은 IBM Plex Sans KR 한 가족(src/fonts.css). 위계는 글꼴 종류가 아니라 아래 굵기 네 단계와 크기로 만든다.
+     700 --w-display: 머리 문장, 큰 숫자, 구역 제목, 브랜드(19px 이상만) / 600 --w-strong: 이름, 표의 핵심 값, 단추, 강조
+     500 --w-label: 이름표(표 머리, 키커, 단위, 눈금) / 400 --w-body: 본문. 같은 중요도는 같은 굵기다. 빨강으로 칠해도 굵기는 같은 자리 먹색과 같다. */
+  --sans: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --w-display: 700;
+  --w-strong: 600;
+  --w-label: 500;
+  --w-body: 400;
+  --tracking-display: -0.03em;
+  --tracking-name: -0.02em;
   --mono: ui-monospace, 'SF Mono', Consolas, monospace;
 
   --page: 1120px;
@@ -65,6 +70,7 @@
 
   color-scheme: light;
   font: 16px/1.6 var(--sans);
+  letter-spacing: -0.01em;
   color: var(--text);
   background: var(--bg);
   font-synthesis: none;
@@ -110,7 +116,6 @@
     --code-bg: #212120;
     --shadow-sm: none;
     --rule: #f2f1ec;
-    --serif-wt: 500;
   }
 }
 
@@ -157,16 +162,15 @@ h3,
 h4 {
   margin: 0;
   color: var(--text-h);
-  font-weight: 600;
+  font-weight: var(--w-strong);
   line-height: 1.3;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--tracking-name);
   text-wrap: balance;
 }
 
-/* 명조는 18px 이상에서만 쓴다. */
 h3 {
-  font: var(--serif-wt) 18px/1.4 var(--serif);
-  letter-spacing: -0.02em;
+  font: var(--w-strong) 18px/1.4 var(--sans);
+  letter-spacing: var(--tracking-name);
 }
 
 p {
@@ -175,9 +179,12 @@ p {
 }
 
 b,
-strong,
+strong {
+  font-weight: var(--w-strong);
+}
+
 th {
-  font-weight: 600;
+  font-weight: var(--w-label);
 }
 
 a {
@@ -237,23 +244,23 @@ td {
   margin-left: 0.25em;
   color: var(--muted);
   font-family: var(--sans);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: var(--w-label);
   letter-spacing: 0;
 }
 
-/* 큰 숫자: 명조, 크기는 쓰는 쪽이 정한다. */
+/* 큰 숫자: 크기는 쓰는 쪽이 정한다. */
 .fig {
-  font-family: var(--serif);
-  font-weight: var(--serif-wt);
+  font-family: var(--sans);
+  font-weight: var(--w-display);
   font-variant-numeric: lining-nums tabular-nums;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--tracking-display);
   white-space: nowrap;
 }
 
 .fig .u {
   margin-left: 0.4em;
-  font-size: 0.42em;
+  font-size: max(14px, 0.42em); /* 좁은 화면에서 큰 숫자가 30px 아래로 내려가도 단위가 14px 밑으로 내려가지 않게 한다 */
 }
 
 /* 점으로 나뉜 메타 줄. 점은 항목 사이 간격 안에 그린다. 줄이 바뀌면 줄 맨 앞의 점은 컨테이너 밖으로 밀려 잘린다. 항목은 <span>. */
@@ -287,8 +294,8 @@ td {
 .kicker {
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: var(--w-label);
   line-height: 1.5;
   letter-spacing: 0.02em;
 }
@@ -310,7 +317,7 @@ td {
   background: var(--accent);
   color: var(--on-accent);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: var(--w-strong);
   text-decoration: none;
 }
 
@@ -338,7 +345,7 @@ td {
   color: var(--on-accent);
   font: inherit;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: var(--w-strong);
   cursor: pointer;
 }
 
@@ -373,7 +380,7 @@ td {
   max-width: 100%;
   color: var(--muted);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: var(--w-label);
 }
 
 .field select {
@@ -388,7 +395,7 @@ td {
   color: var(--text-h);
   font: inherit;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: var(--w-strong);
   cursor: pointer;
 }
 
@@ -416,15 +423,15 @@ td {
   padding: 0 8px 8px;
   border-bottom: 1px solid var(--rule);
   color: var(--muted);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: var(--w-label);
   vertical-align: bottom;
   white-space: nowrap;
 }
 
 .tbl :where(tbody th) {
   color: var(--text-h);
-  font-weight: 500;
+  font-weight: var(--w-label);
 }
 
 .tbl :where(th:first-child, td:first-child) {
@@ -448,7 +455,7 @@ td {
 .tbl :where(tr.base > *) {
   border-top: 1px solid var(--text-h);
   color: var(--text-h);
-  font-weight: 600;
+  font-weight: var(--w-strong);
 }
 
 /* 표를 감싸는 가로 스크롤 영역. role="region" aria-label tabIndex={0}은 JSX에서 지정한다. */
@@ -482,7 +489,7 @@ td {
   padding: 10px 0;
   color: var(--text-h);
   font-size: 14px;
-  font-weight: 500;
+  font-weight: var(--w-label);
   list-style: none;
   cursor: pointer;
 }
@@ -581,7 +588,7 @@ td {
   background: none;
   color: var(--text-h);
   font-size: inherit;
-  font-weight: 600;
+  font-weight: var(--w-strong);
 }
 
 /* 불러오는 중, 빈 상태 */
@@ -663,8 +670,8 @@ td {
   flex: none;
   align-items: center;
   margin: 0;
-  font: var(--serif-wt) 18px/1 var(--serif);
-  letter-spacing: -0.02em;
+  font: var(--w-display) 19px/1 var(--sans);
+  letter-spacing: var(--tracking-name);
 }
 
 .brand a {
@@ -708,7 +715,7 @@ td {
   border-bottom: 2px solid transparent;
   color: var(--muted);
   font-size: 14px;
-  font-weight: 500;
+  font-weight: var(--w-label);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -725,7 +732,7 @@ td {
 .nav a[aria-current] {
   border-bottom-color: var(--text-h);
   color: var(--text-h);
-  font-weight: 600;
+  font-weight: var(--w-strong);
 }
 
 /* 서버 상태: 연결이 안 될 때만 글자가 있다(정상일 때는 푸터 한 줄). */
@@ -745,7 +752,7 @@ td {
 
 .api-status.down {
   color: var(--danger);
-  font-weight: 600;
+  font-weight: var(--w-strong);
 }
 
 /* 쪽 */
@@ -761,7 +768,7 @@ td {
 .dateline {
   padding: 12px 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -800,8 +807,8 @@ td {
 .headline {
   margin: 8px 0 0;
   color: var(--text-h);
-  font: var(--serif-wt) clamp(26px, 1.4vw + 17px, 36px) / 1.3 var(--serif);
-  letter-spacing: -0.02em;
+  font: var(--w-display) clamp(26px, 1.8vw + 15px, 38px) / 1.22 var(--sans);
+  letter-spacing: var(--tracking-display);
   text-wrap: balance;
 }
 
@@ -817,15 +824,16 @@ td {
   gap: 0 0.3em;
   margin: 8px 0 0;
   color: var(--text-h);
-  font-size: clamp(30px, 2.2vw + 14px, 40px);
+  font-size: clamp(30px, 2.4vw + 14px, 44px);
   line-height: 1.2;
   text-wrap: balance;
 }
 
 .fig-line .arrow {
   color: var(--muted);
-  font-family: var(--serif);
-  font-weight: var(--serif-wt);
+  font-family: var(--sans);
+  font-weight: var(--w-label);
+  letter-spacing: 0;
 }
 
 .brief .basis {
@@ -898,8 +906,8 @@ td {
 }
 
 .section-head h2 {
-  font: var(--serif-wt) 22px/1.3 var(--serif);
-  letter-spacing: -0.02em;
+  font: var(--w-display) 26px/1.25 var(--sans);
+  letter-spacing: var(--tracking-display);
   text-wrap: balance;
 }
 
@@ -943,7 +951,7 @@ td {
   margin: 0;
   color: var(--muted);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: var(--w-label);
   letter-spacing: 0.02em;
 }
 
@@ -962,12 +970,12 @@ td {
 .footer-body p:first-child {
   color: var(--text-h);
   font-size: 16px;
-  font-weight: 600;
+  font-weight: var(--w-strong);
 }
 
 .footer-body strong {
   color: var(--text-h);
-  font-weight: 600;
+  font-weight: var(--w-strong);
 }
 
 .footer-body p.footer-status {
