@@ -241,7 +241,7 @@ npm run lint
 npm run build
 ```
 
-화면은 한 페이지 네 구역(편입가 검증, 차환 후 배당, 투자구조, 근거 Q&A)이고 카드, 그림자, 아이콘 없이 괘선과 표로 구성한다. 맨 위에 두 결론(편입가가 추정 범위 밖인 자산, 현재 금리 기준 배당 변화가 가장 큰 리츠)을 데이터에서 계산한 문장으로 먼저 보이고(`src/findings.js`), 숫자는 모두 API에서 받아 온 값이다. 글꼴은 npm 패키지(IBM Plex Sans KR 한 가족, SIL OFL 1.1이며 전문은 `frontend/public/licenses/ibm-plex-sans-kr-OFL.txt`이고 배포본의 `/licenses/ibm-plex-sans-kr-OFL.txt`로도 열린다)를 빌드에 넣어 외부 CDN 없이 서빙하고(`src/fonts.css`는 woff2만 담은 생성 파일이라 `npm run fonts`로 다시 만든다), 위계는 글꼴 종류가 아니라 굵기 네 단계(700 머리 문장·큰 숫자·구역 제목, 600 이름·표의 핵심 값·단추, 500 이름표, 400 본문)와 크기로 만들며, 색은 `src/index.css`의 토큰으로만 쓴다(밝은 모드와 어두운 모드). 운영에서는 Caddy가 `/assets/*`(이름에 내용 해시가 붙은 파일)를 1년 캐시하고 `index.html`은 매번 확인하게 한다(`frontend/Caddyfile`).
+화면은 홈과 탭마다 따로 열리는 네 쪽(`/valuation` 편입가 검증, `/refinancing` 차환 후 배당, `/ownership` 투자구조, `/qa` 근거 Q&A)이고 카드, 그림자, 아이콘 없이 괘선과 표로 구성한다. 쪽 이동은 라이브러리 없이 `src/route.js`와 `src/Link.jsx`가 맡고, Caddy가 모르는 경로를 `index.html`로 돌려주므로 주소를 직접 열거나 새로고침해도 된다. 홈에는 한 줄 설명 바로 아래에 근거 Q&A 질문 상자(`src/AskBox.jsx`)가 있고, 질문을 보내면 `/qa`로 이동해 한 번만 전송한다. 그 아래에 두 결론(편입가가 추정 범위 밖인 자산, 현재 금리 기준 배당 변화가 가장 큰 리츠)을 데이터에서 계산한 문장으로 먼저 보이고(`src/findings.js`), 숫자는 모두 API에서 받아 온 값이다. 글꼴은 npm 패키지(IBM Plex Sans KR 한 가족, SIL OFL 1.1이며 전문은 `frontend/public/licenses/ibm-plex-sans-kr-OFL.txt`이고 배포본의 `/licenses/ibm-plex-sans-kr-OFL.txt`로도 열린다)를 빌드에 넣어 외부 CDN 없이 서빙하고(`src/fonts.css`는 woff2만 담은 생성 파일이라 `npm run fonts`로 다시 만든다), 위계는 글꼴 종류가 아니라 굵기 네 단계(700 머리 문장·큰 숫자·구역 제목, 600 이름·표의 핵심 값·단추, 500 이름표, 400 본문)와 크기로 만들며, 색은 `src/index.css`의 토큰으로만 쓴다(밝은 모드와 어두운 모드). 운영에서는 Caddy가 `/assets/*`(이름에 내용 해시가 붙은 파일)를 1년 캐시하고 `index.html`은 매번 확인하게 한다(`frontend/Caddyfile`).
 
 ## 상태
 

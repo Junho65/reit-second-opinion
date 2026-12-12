@@ -15,8 +15,16 @@
   border: 0;
   border-top: 1px solid var(--border);
   border-radius: 0;
-  color: var(--muted);
-  font-size: 14px;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+/* 질문을 못 받는 까닭이 입력칸보다 먼저 읽히도록, 제목은 한 줄을 차지한다. */
+.qa .qa-notready strong {
+  display: block;
+  color: var(--text-h);
+  font-weight: var(--w-strong);
 }
 
 .qa .qa-panel {

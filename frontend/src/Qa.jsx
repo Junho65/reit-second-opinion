@@ -1,22 +1,14 @@
 import { memo, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import './qa.css'
+import { EXAMPLES, MAX_QUESTION, notReadyNotice } from './qaShared.js'
 
 // 근거 Q&A(선택 기능). POST /api/qa가 보내는 SSE를 읽어 대화로 보여 준다. 이벤트 약속은 backend/app/qa/__init__.py에 있다.
 
-const MAX_QUESTION = 500
 const KINDS = {
   disclosure: { label: '공시', own: false },
   valuation: { label: '서비스 계산 · 편입가 검증', own: true },
   refinancing: { label: '서비스 계산 · 차환 후 배당', own: true },
 }
-// 질문 예시. 리츠를 골랐으면 그 이름을 앞에 붙인다.
-const EXAMPLES = [
-  '차환 후 배당은 현재와 비교해 어떻게 달라지나?',
-  '자산 편입가는 서비스 추정 범위의 어디쯤인가?',
-  '1년 안에 만기가 오는 차입은 얼마인가?',
-  '자산별 취득가액은 얼마인가?',
-  '최근 공시에서 새로 받은 자금차입이 있나?',
-]
 
 // [S2], [S1, S3]처럼 쓴 근거 표시. 앞의 공백은 칩 앞 간격으로 대신하므로 함께 잡는다.
 const MARKER = /[ \t]*\[(S\d+(?:\s*[,，;、]\s*S\d+)*)\]/g
@@ -463,11 +455,19 @@ function useJson(url) {
   return result.url === url ? result.data : null
 }
 
+// 홈의 질문 칸에서 온 질문은 주소의 q로 들어온다(/qa?q=...). 처음 한 번만 쓰고 주소에서 지운다.
+function questionFromUrl() {
+  const q = new URLSearchParams(window.location.search).get('q')?.trim()
+  return q ? q.slice(0, MAX_QUESTION) : null
+}
+
 export default function Qa() {
   const status = useJson('/api/qa/status')
   const reits = useJson('/api/graph')
   const [turns, dispatch] = useReducer(turnsReducer, [])
-  const [draft, setDraft] = useState('')
+  const [fromUrl] = useState(questionFromUrl)
+  const [draft, setDraft] = useState(fromUrl ?? '')
+  const askedFromUrl = useRef(false)
   const [reitId, setReitId] = useState(null) // null이면 리츠를 정하지 않은 "전체"
   const abortRef = useRef(null)
   const nextId = useRef(1)
@@ -476,7 +476,8 @@ export default function Qa() {
   const stick = useRef(true) // 사용자가 맨 아래를 보고 있을 때만 새 글을 따라 내려간다
 
   const busy = turns.some((t) => t.status === 'streaming')
-  const notReady = Boolean(status) && typeof status === 'object' && (status.enabled === false || status.chunks === 0)
+  const notice = notReadyNotice(status)
+  const notReady = notice !== null
   const reitList = Array.isArray(reits) ? reits.filter((r) => r && typeof r.reit_id === 'number' && typeof r.reit === 'string') : []
   const reitName = reitList.find((r) => r.reit_id === reitId)?.reit ?? null
   const canSend = draft.trim() !== '' && !busy && !notReady
@@ -493,8 +494,7 @@ export default function Qa() {
     [],
   )
 
-  const send = () => {
-    const question = draft.trim()
+  const ask = (question) => {
     if (!question || busy || notReady || abortRef.current) return
     const id = nextId.current++
     const controller = new AbortController()
@@ -506,6 +506,16 @@ export default function Qa() {
       if (abortRef.current === controller) abortRef.current = null
     })
   }
+
+  const send = () => ask(draft.trim())
+
+  // 주소에 실려 온 질문은 서버 상태를 안 뒤에 한 번만 보낸다. 서버가 꺼져 있으면 보내지 않고 입력칸에 남겨 둔다.
+  useEffect(() => {
+    if (fromUrl === null || askedFromUrl.current || status === null) return
+    askedFromUrl.current = true
+    window.history.replaceState(null, '', window.location.pathname)
+    if (!notReadyNotice(status)) ask(fromUrl)
+  })
 
   const onKeyDown = (e) => {
     // 한글 조합 중의 Enter는 글자를 확정하는 키이므로 보내지 않는다(Safari는 isComposing이 거짓이어도 keyCode가 229다).
@@ -534,9 +544,10 @@ export default function Qa() {
 
   return (
     <div className="qa stack">
-      {notReady && (
+      {notice && (
         <p className="qa-notready" role="status">
-          근거 Q&A 색인 준비 중. 준비되면 질문 가능.
+          <strong>{notice.title}</strong>
+          {notice.body}
         </p>
       )}
 
@@ -554,7 +565,7 @@ export default function Qa() {
           {turns.length === 0 ? (
             <p className="qa-empty">
               {notReady
-                ? '색인이 준비되면 이곳에 질문과 답이 쌓임.'
+                ? '질문을 받을 수 있게 되면 이곳에 질문과 답이 쌓임.'
                 : '예시 질문을 누르거나 직접 입력. 답에 붙은 근거 번호를 누르면 원문 발췌로 이동.'}
             </p>
           ) : (
@@ -589,7 +600,7 @@ export default function Qa() {
             value={draft}
             maxLength={MAX_QUESTION}
             disabled={notReady}
-            placeholder="질문 입력"
+            placeholder={notReady ? '지금은 질문할 수 없음' : '질문 입력'}
             aria-describedby="qa-hint"
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={onKeyDown}

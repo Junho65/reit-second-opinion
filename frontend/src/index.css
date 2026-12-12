@@ -764,6 +764,274 @@ td {
   padding: 0 var(--gutter) 96px;
 }
 
+/* 처음 온 사람을 위한 소개: 한 문장 설명, 낯선 용어 넷, 색의 뜻 */
+.intro {
+  padding: 32px 0 8px;
+}
+
+.intro-lead {
+  max-width: 38em;
+  margin: 0;
+  color: var(--text-h);
+  font-size: clamp(18px, 0.5vw + 14px, 22px);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+/* 홈 맨 위의 질문 상자: 이 화면의 주 행동이다. 입력칸과 전송 줄을 한 테두리로 묶고, 포커스는 상자 전체에 표시한다. 색은 먹색 계열만 쓴다. */
+.ask {
+  display: grid;
+  gap: 16px;
+  max-width: 46rem;
+  margin: 24px 0 0;
+}
+
+/* 칸이 늦게 나타나도 아래 내용이 밀리지 않게 자리를 미리 잡는다. */
+.ask-wait {
+  min-height: 17rem;
+}
+
+.ask-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+}
+
+.ask-label {
+  color: var(--text-h);
+  font-size: 17px;
+  font-weight: var(--w-strong);
+  letter-spacing: var(--tracking-name);
+  line-height: 1.5;
+}
+
+.ask-sub {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.ask-box {
+  display: grid;
+  margin-top: -8px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ask-box {
+    transition: border-color 0.15s var(--ease);
+  }
+}
+
+.ask-box:hover {
+  border-color: var(--text-h);
+}
+
+/* 포커스 표시는 상자 전체에 한 번만 그린다(:has를 못 쓰는 브라우저는 입력칸의 기본 표시를 그대로 둔다). */
+@supports selector(:has(*)) {
+  .ask-box textarea:focus-visible {
+    outline: none;
+  }
+
+  .ask-box:has(textarea:focus-visible) {
+    border-color: var(--text-h);
+    outline: 2px solid var(--text-h);
+    outline-offset: 2px;
+  }
+}
+
+.ask-box textarea {
+  display: block;
+  width: 100%;
+  min-height: 5.4em;
+  max-height: 14em;
+  margin: 0;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: transparent;
+  color: var(--text-h);
+  font: inherit;
+  font-size: 17px;
+  line-height: 1.6;
+  resize: none;
+  field-sizing: content;
+}
+
+.ask-box textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.ask-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 16px;
+  border-top: 1px solid var(--border);
+}
+
+.ask-keys {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ask-count {
+  flex: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ask-send {
+  flex: none;
+  min-width: 88px;
+  min-height: 44px;
+}
+
+/* 예시 질문: 단추 모양으로 보여 눌러야 하는 것임을 알린다. 누르면 입력칸을 채울 뿐 보내지는 않는다. */
+.ask-try {
+  display: grid;
+  gap: 8px;
+}
+
+.ask-caption {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: var(--w-label);
+  line-height: 1.5;
+}
+
+.ask-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ask-chip {
+  min-height: 40px;
+  max-width: 100%;
+  padding: 8px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text-h);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ask-chip {
+    transition:
+      border-color 0.15s var(--ease),
+      background-color 0.15s var(--ease);
+  }
+}
+
+.ask-chip:hover {
+  border-color: var(--text-h);
+  background: var(--accent-bg);
+}
+
+.ask-hint {
+  margin: 0;
+  max-width: 40em;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* 질문을 받지 못하는 때: 입력 상자와 같은 폭의 안내 상자로 이유를 밝힌다. */
+.ask.off {
+  display: block;
+  padding: 16px 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.ask.off strong {
+  display: block;
+  color: var(--text-h);
+  font-weight: var(--w-strong);
+}
+
+/* 손가락으로 누르는 화면: 눌림 영역 44px, 키보드 안내는 쓸모가 없으므로 줄인다. */
+@media (pointer: coarse) {
+  .ask-chip {
+    min-height: 44px;
+  }
+
+  .ask-keys {
+    display: none;
+  }
+
+  .ask-bar {
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 640px) {
+  .ask-send {
+    flex: 1 1 auto;
+  }
+}
+
+.intro-terms {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px 32px;
+  margin: 24px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.intro-terms dt {
+  color: var(--text-h);
+  font-size: 15px;
+  font-weight: var(--w-strong);
+  line-height: 1.5;
+}
+
+.intro-terms dd {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* 색의 뜻: 글자 굵기는 둘레 글과 같다(빨강으로 칠해도 굵기는 같은 자리 먹색과 같다는 규칙). */
+.intro-legend {
+  margin: 16px 0 0;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.intro-legend .est {
+  color: var(--est-ink);
+}
+
+.intro-legend .out {
+  color: var(--warn);
+}
+
 /* 맨 위 한 줄: 이 화면의 값이 어느 모델과 기준일로 계산됐는지 */
 .dateline {
   padding: 12px 0;
@@ -895,7 +1163,8 @@ td {
   border-top: 2px solid var(--rule);
 }
 
-.brief + .section {
+/* 각 쪽의 첫 구역은 위쪽 막대 바로 아래에서 시작한다. */
+.page > .section:first-child {
   margin-top: 32px;
 }
 
@@ -905,10 +1174,123 @@ td {
   align-self: start;
 }
 
-.section-head h2 {
+/* 쪽 제목은 h1, 홈의 구역 제목은 h2이며 같은 모양이다. */
+.section-head :is(h1, h2) {
   font: var(--w-display) 26px/1.25 var(--sans);
   letter-spacing: var(--tracking-display);
   text-wrap: balance;
+}
+
+/* 쪽을 옮길 때 초점이 가는 본문 틀: 키보드로 이동한 것이 아니므로 테두리를 그리지 않는다. */
+.page:focus {
+  outline: none;
+}
+
+/* 홈 아래의 네 화면 안내: 번호, 이름, 한두 문장 설명이 줄마다 있고 줄 전체가 링크다. */
+.home-pages {
+  margin-top: 48px;
+  padding-top: 16px;
+  border-top: 2px solid var(--rule);
+}
+
+.home-pages h2 {
+  font: var(--w-display) 26px/1.25 var(--sans);
+  letter-spacing: var(--tracking-display);
+}
+
+.home-pages ol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 48px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-page {
+  display: grid;
+  grid-template-columns: 2ch minmax(0, 1fr) auto;
+  column-gap: 12px;
+  align-items: baseline;
+  padding: 20px 0 24px;
+  border-top: 1px solid var(--border);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.home-page-no {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: var(--w-label);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.home-page-name {
+  color: var(--text-h);
+  font: var(--w-strong) 20px/1.4 var(--sans);
+  letter-spacing: var(--tracking-name);
+}
+
+.home-page-go {
+  color: var(--muted);
+}
+
+.home-page-desc {
+  grid-column: 2 / -1;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.home-page:hover .home-page-name {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+
+.home-page:hover .home-page-go {
+  color: var(--text-h);
+}
+
+/* 쪽 아래: 이전과 다음 */
+.page-flow {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 64px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.page-flow a {
+  display: grid;
+  gap: 2px;
+  min-height: 44px;
+  color: var(--text-h);
+  text-decoration: none;
+}
+
+.page-flow .flow-next {
+  margin-left: auto;
+  text-align: right;
+}
+
+.page-flow .flow-label {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: var(--w-label);
+}
+
+.page-flow .flow-name {
+  font: var(--w-strong) 18px/1.4 var(--sans);
+  letter-spacing: var(--tracking-name);
+}
+
+.page-flow a:hover .flow-name {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
 }
 
 .section-note {
@@ -1013,8 +1395,16 @@ td {
   }
 }
 
-/* 900px 이하: 맨 위 요약의 두 결론이 위아래로 쌓인다 */
+/* 900px 이하: 맨 위 요약의 두 결론이 위아래로 쌓인다. 용어 넷은 두 줄로 나뉜다 */
 @media (max-width: 900px) {
+  .intro-terms {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-pages ol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .brief-cols {
     display: block;
   }
@@ -1067,6 +1457,10 @@ td {
 }
 
 @media (max-width: 640px) {
+  .intro-terms {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .field {
     flex: 1 1 100%;
   }
