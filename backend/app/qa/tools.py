@@ -22,6 +22,7 @@ from app.models import Asset, Disclosure, Reit
 from app.ownership.build import build_graph
 from app.ownership.graph import neighborhood
 from app.ownership.names import reit_key
+from app.precision import EOK, public_refinancing, public_valuation, round_eok, round_half_up, share_text
 from app.refinancing import latest_refinancing
 from app.routes.graph import to_response
 from app.valuation import latest_valuations
@@ -232,17 +233,21 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
 # --- 표기 ---------------------------------------------------------------------------------------------------
 
 
-def eok(value: float | None) -> str:
-    """원 단위 금액을 억 원으로. 1조 이상은 조와 억."""
+def eok(value: float | None, whole: bool = False) -> str:
+    """원 단위 금액을 억 원으로. 1조 이상은 조와 억. 100억 원 이상은 1억, 그 아래는 0.1억 원까지.
+
+    whole이면 이 서비스가 계산한 금액(추정 가치, 이자 증감, 리츠 귀속 몫)이라 화면처럼 1억 원 단위로만 쓴다(app.precision.round_eok).
+    공시 금액(원금, 차입, 재무)은 인용이라 0.1억 원까지 둔다.
+    """
     if value is None:
         return "알 수 없음"
-    sign = "-" if value < 0 else ""
-    won = abs(value)
-    total_eok = won / 1e8
+    rounded = round_eok(value) if whole else round_half_up(value, EOK if abs(value) >= 100 * EOK else EOK / 10)
+    sign = "-" if rounded < 0 else ""
+    total_eok = abs(rounded) / 1e8
     if total_eok >= 10000:
         jo, rest = divmod(round(total_eok), 10000)
         return f"{sign}{jo:,}조 {rest:,}억 원" if rest else f"{sign}{jo:,}조 원"
-    if total_eok >= 100:
+    if whole or total_eok >= 100:
         return f"{sign}{total_eok:,.0f}억 원"
     return f"{sign}{total_eok:,.1f}억 원"
 
@@ -255,8 +260,13 @@ def money(value: float | None, currency: str | None) -> str:
     return f"{value:,.0f} {currency}"
 
 
+def _whole(value: float) -> str:
+    """원 단위 정수 표기. .5는 화면처럼 위로 올린다(파이썬의 :,.0f는 짝수 쪽으로 보낸다)."""
+    return f"{round_half_up(value):,.0f}"
+
+
 def _won(value: float | None) -> str:
-    return "알 수 없음" if value is None else f"{value:,.0f}원"
+    return "알 수 없음" if value is None else f"{_whole(value)}원"
 
 
 def appraisal_facts(detail: dict[str, Any] | None, currency: str | None) -> str | None:
@@ -280,17 +290,6 @@ def _day(value: Any) -> str | None:
     return value.isoformat() if isinstance(value, date) else (str(value) if value else None)
 
 
-def share_text(value: float | None, bound: str | None = None) -> str:
-    """coarse_share로 반올림한 지분율을 글로 쓴다. 끝값은 범위('1% 미만', '99% 초과')로 쓰고 소수는 내보내지 않는다."""
-    if bound == "below":
-        return "1% 미만"
-    if bound == "above":
-        return "99% 초과"
-    if value is None:
-        return "알 수 없음"
-    return f"{round(value * 100)}%"  # int()는 0.29 * 100 = 28.999...를 28로 내린다
-
-
 def _plain_note(text: str | None) -> str | None:
     """비고 중 소수 지분율이 든 것은 넣지 않는다(정밀한 값은 공시 원문 링크로 본다)."""
     if not text or _PRECISE_SHARE.search(text):
@@ -299,7 +298,12 @@ def _plain_note(text: str | None) -> str | None:
 
 
 def _attributed(loan: dict[str, Any]) -> float:
-    """차입 하나의 리츠 귀속 원금. 연결 대상이 아닌 차입은 실질 지분(share)만큼이다(차환 계산 엔진과 같다)."""
+    """차입 하나의 리츠 귀속 원금. 연결 대상이 아닌 차입은 실질 지분(share)만큼이다(차환 계산 엔진과 같다).
+
+    내보낼 자릿수로 줄인 차입(app.precision.public_loan)은 정밀한 지분으로 곱해 둔 attributed_krw를 쓴다(반올림한 지분으로 다시 곱하지 않는다).
+    """
+    if loan.get("attributed_krw") is not None:
+        return float(loan["attributed_krw"])
     return float(loan.get("principal_krw") or 0) * float(loan.get("share", 1.0) or 0)
 
 
@@ -378,7 +382,8 @@ def _top_verdict(metric: str, order: str, ranked: list[Ranked], ranks: list[int]
 
 
 def _pct(value: float) -> str:
-    return f"{value:+.1f}%"
+    """배당 변화율(%)을 소수 첫째 자리까지. 화면의 signedPct(…, 1)과 같은 자릿수다."""
+    return f"{round_half_up(value, 0.1):+.1f}%"
 
 
 # --- 도구 상자 ----------------------------------------------------------------------------------------------
@@ -474,6 +479,7 @@ class Toolbox:
         with_estimate = 0
         for asset in assets:
             row = estimated.get(asset.id)
+            row = public_valuation(row) if row is not None else None  # 모델에게도 화면과 같은 자릿수만 준다
             head = f"- {asset.name}"
             facts = [part for part in (asset.address, f"취득 {_day(asset.acquired_at)}" if asset.acquired_at else None) if part]
             lines.append(head + (f" ({', '.join(facts)})" if facts else ""))
@@ -487,24 +493,24 @@ class Toolbox:
                 continue
             with_estimate += 1
             lines.append(
-                f"  모델 추정: {eok(row['estimated_value'])} (토지 {eok(row['land_value'])} + 건물 {eok(row['building_value'])}), "
-                f"추정 범위 {eok(row['range_low'])} ~ {eok(row['range_high'])} (±1 FSD, 로그 오차 {row['fsd']:.3f})"
+                f"  모델 추정: {eok(row['estimated_value'], whole=True)} (토지 {eok(row['land_value'], whole=True)} + 건물 {eok(row['building_value'], whole=True)}), "
+                f"추정 범위 {eok(row['range_low'], whole=True)} ~ {eok(row['range_high'], whole=True)} (±1 FSD, 로그 오차 {row['fsd']:.2f})"
             )
-            place = f"추정 분포에서 상위 {row['purchase_percentile']:.1f}%" if row["purchase_percentile"] is not None else "위치 계산 없음"
+            place = f"추정 분포에서 상위 {row['purchase_percentile']}%" if row["purchase_percentile"] is not None else "위치 계산 없음"
             verdict = "추정 범위 안" if row["within_range"] else "추정 범위 밖(추가 확인 필요)"
             lines.append(f"  편입가의 위치: {place}, {verdict}")
             appraisal_place = None
             if appraisal is not None and row.get("appraisal_percentile") is not None:
                 appraisal_verdict = "추정 범위 안" if row.get("appraisal_within_range") else "추정 범위 밖"
-                appraisal_place = f"추정 분포에서 상위 {row['appraisal_percentile']:.1f}%, {appraisal_verdict}"
+                appraisal_place = f"추정 분포에서 상위 {row['appraisal_percentile']}%, {appraisal_verdict}"
                 lines.append(f"  감정가의 위치: {appraisal_place}")
             lines.append(f"  모델 버전 {row['model_version']}, 계산일 {_day(row['computed_at'].date() if hasattr(row['computed_at'], 'date') else row['computed_at'])}")
             self._add(
                 kind="valuation",
                 title=f"편입가 검증: {reit.name} {asset.name}",
                 quote=_trim(
-                    f"편입가 {money(price, asset.currency)}, 모델 추정 {eok(row['estimated_value'])}, "
-                    f"추정 범위 {eok(row['range_low'])}~{eok(row['range_high'])}, 편입가의 위치 {place}, {verdict}"
+                    f"편입가 {money(price, asset.currency)}, 모델 추정 {eok(row['estimated_value'], whole=True)}, "
+                    f"추정 범위 {eok(row['range_low'], whole=True)}~{eok(row['range_high'], whole=True)}, 편입가의 위치 {place}, {verdict}"
                     + (f". 감정가 {money(appraisal, asset.currency)}" if appraisal is not None else "")
                     + (f", 감정가의 위치 {appraisal_place}" if appraisal_place else ""),
                     QUOTE_CHARS,
@@ -556,7 +562,7 @@ class Toolbox:
         rows = latest_refinancing(self.session, reit_id=reit.id)
         if not rows:
             return ToolResult(f"{reit.name}: 차환 후 배당이 아직 계산되지 않았다(차입 자료가 없는 리츠일 수 있다).", summary="계산 없음")
-        row = rows[0]
+        row = public_refinancing(rows[0])  # 모델에게도 화면과 같은 자릿수만 준다(가정한 가산금리, 배당, 이자, 귀속 지분)
 
         lines = [
             f"{reit.name} 차환 후 배당 전망 (금리 기준일 {_day(row['as_of'])}, 차입 목록 공시 기준일 {row['snapshot_as_of']}, 계산 구간 {row['horizon_from']} ~ {row['horizon_to']})"
@@ -576,11 +582,11 @@ class Toolbox:
         base_line = ""
         for sc in row["scenarios"]:
             label = "현재 금리" if sc["shift_pct"] == 0 else f"{sc['shift_pct']:+.1f}%p"
-            text = f"- {label}: 연 이자 증가 {eok(sc['extra_interest_low'])} ~ {eok(sc['extra_interest_high'])}"
+            text = f"- {label}: 연 이자 증가 {eok(sc['extra_interest_low'], whole=True)} ~ {eok(sc['extra_interest_high'], whole=True)}"
             if sc["dps_low"] is not None:
-                text += f", 차환 후 1주 배당 {sc['dps_low']:,.0f} ~ {sc['dps_high']:,.0f}원"
+                text += f", 차환 후 1주 배당 {_whole(sc['dps_low'])} ~ {_whole(sc['dps_high'])}원"
             if sc["price_low"] is not None:
-                text += f", 주가 환산 {sc['price_low']:,.0f} ~ {sc['price_high']:,.0f}원"
+                text += f", 주가 환산 {_whole(sc['price_low'])} ~ {_whole(sc['price_high'])}원"
             lines.append(text)
             if sc["shift_pct"] == 0:
                 base_line = text[2:]
@@ -589,7 +595,7 @@ class Toolbox:
         total = sum(float(loan.get("principal_krw") or 0) for loan in loans)
         attributed = sum(_attributed(loan) for loan in loans)
         # 연결 대상이 아닌 차입은 실질 지분만큼만 계산에 들어간다. 리츠 비교(compare_refinancing)도 이 귀속 몫으로 줄 세운다
-        share_part = f", 그중 리츠 귀속 몫 {eok(attributed)}" if any(float(loan.get("share", 1.0) or 0) < 1.0 for loan in loans) else ""
+        share_part = f", 그중 리츠 귀속 몫 {eok(attributed, whole=True)}" if any(float(loan.get("share", 1.0) or 0) < 1.0 for loan in loans) else ""
         lines.append(f"계산에 넣은 1년 안 만기 차입 {len(loans)}건(원금 합계 {eok(total)}{share_part}):")
         for loan in loans[:8]:
             spread = (
@@ -849,7 +855,7 @@ class Toolbox:
             if params.metric == "debt_due_1y":
                 high = value + excluded.principal  # 뺀 차입이 모두 1년 안에 만기가 오고 리츠 몫이 전부라고 볼 때의 최대
                 if row["excluded"]:
-                    upper = "알 수 없음(금액을 모르는 차입이 있다)" if math.isinf(high) else eok(high)
+                    upper = "알 수 없음(금액을 모르는 차입이 있다)" if math.isinf(high) else eok(high, whole=True)
                     shown += f". {excluded.text}은 값에 없다(넣으면 최대 {upper})"
             elif row["excluded"]:
                 shown += f". {excluded.text}은 값에 없다"
@@ -868,7 +874,7 @@ class Toolbox:
         if params.metric == "dividend_change":  # 변화율은 음수가 감소라 '작은 값부터'가 무엇을 뜻하는지 함께 적는다
             order_text += "(많이 줄어드는 것부터)" if order == "asc" else "(늘거나 덜 줄어드는 것부터)"
         # 보여 주는 값이 같으면 같은 순위('공동 2위')다. 이름순으로 가른 순서가 '가장'의 근거가 되지 않게 한다
-        shown_value = (lambda v: _pct(v)) if params.metric == "dividend_change" else eok
+        shown_value = (lambda v: _pct(v)) if params.metric == "dividend_change" else (lambda v: eok(v, whole=True))
         ranks: list[int] = []
         for i, item in enumerate(ranked):
             ranks.append(ranks[-1] if i and shown_value(item.value) == shown_value(ranked[i - 1].value) else i + 1)
@@ -911,7 +917,7 @@ class Toolbox:
             if not loans:
                 return 0.0, 0.0, 0.0, "0원 (1년 안에 만기가 오는 차입이 없다)"
             total = sum(float(loan.get("principal_krw") or 0) for loan in loans)
-            shown = f"{eok(attributed)} (차입 {len(loans)}건"
+            shown = f"{eok(attributed, whole=True)} (차입 {len(loans)}건"
             if any(float(loan.get("share", 1.0) or 0) < 1.0 for loan in loans):
                 shown += f", 원금 합계 {eok(total)} 중 리츠 귀속 몫"
             return attributed, attributed, attributed, shown + ")"
@@ -919,7 +925,7 @@ class Toolbox:
         if metric == "extra_interest":
             low, high = base["extra_interest_low"], base["extra_interest_high"]
             middle = (low + high) / 2
-            return middle, low, high, f"가운데 {eok(middle)} (범위 {eok(low)} ~ {eok(high)}{none_due})"
+            return middle, low, high, f"가운데 {eok(middle, whole=True)} (범위 {eok(low, whole=True)} ~ {eok(high, whole=True)}{none_due})"
         current = row.get("current_dps")
         if current is None or base.get("dps_low") is None or base.get("dps_high") is None:
             return "현재 배당이나 주식 수 자료가 없어 차환 후 배당을 계산하지 못했다"
@@ -929,7 +935,7 @@ class Toolbox:
         high = (base["dps_high"] - current) / current * 100
         middle = (low + high) / 2
         return middle, low, high, (
-            f"가운데 {_pct(middle)} (범위 {_pct(low)} ~ {_pct(high)}; 차환 후 1주 배당 {base['dps_low']:,.0f} ~ {base['dps_high']:,.0f}원, 현재 {current:,.0f}원{none_due})"
+            f"가운데 {_pct(middle)} (범위 {_pct(low)} ~ {_pct(high)}; 차환 후 1주 배당 {_whole(base['dps_low'])} ~ {_whole(base['dps_high'])}원, 현재 {_whole(current)}원{none_due})"
         )
 
     # --- 공시 검색 ---

@@ -333,7 +333,7 @@ def test_compare_respects_order_and_limit(session, compared):
     result = box.run("compare_refinancing", {"metric": "extra_interest", "order": "asc", "limit": 1})
 
     assert rank_lines(result.content) == [
-        "1위 나리츠: 가운데 -5.0억 원 (범위 -20.0억 원 ~ 10.0억 원). 계산에서 뺀 1년 안 만기 차입 1건(원금 500억 원)은 값에 없다"
+        "1위 나리츠: 가운데 -5억 원 (범위 -20억 원 ~ 10억 원). 계산에서 뺀 1년 안 만기 차입 1건(원금 500억 원)은 값에 없다"
     ]
     assert "그 밖의 4곳은 보여 주지 않았다(limit 1)" in result.content
     assert "비교한 리츠 5곳" in result.content  # limit은 보여 주는 줄 수만 줄인다

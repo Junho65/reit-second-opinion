@@ -243,7 +243,8 @@ def test_a_lookthrough_debt_enters_with_the_effective_share_from_the_ownership_g
     base = rows_by_shift(migrated_engine)[0.0]
     assert float(base.extra_interest_low) == pytest.approx(5e8 + 0.4 * 5e8)  # 연결 대출 5억 + 펀드 대출 5억 x 지분 40%
     shown = [loan for loan in base.assumptions["loans"] if loan["share"] < 1][0]
-    assert shown["share"] == pytest.approx(0.4) and shown["principal_krw"] == 100000e6 and "펀드A의 실질 지분 40.00%" in shown["share_basis"]
+    # 계산에는 정밀한 지분을 저장하고, 화면에 나가는 문구에는 정수 %만 적는다
+    assert shown["share"] == pytest.approx(0.4) and shown["principal_krw"] == 100000e6 and "펀드A의 실질 지분 40% 만큼만" in shown["share_basis"]
     excluded = base.assumptions["excluded"]
     assert len(excluded) == 1 and "지분 구조에서 찾지 못했다" in excluded[0]["reason"]
     assert any("실질 지분만큼만" in note for note in base.assumptions["notes"])
@@ -388,7 +389,8 @@ def test_get_refinancing_returns_scenarios_in_order_with_their_basis(client):
     assert item["reit"] == "테스트리츠" and item["current_dps"] == 100.0 and item["periods_per_year"] == 2
     assert [s["shift_pct"] for s in item["scenarios"]] == [-1.0, 0.0, 1.0]
     base = item["scenarios"][1]
-    assert base["extra_interest_low"] == pytest.approx(5e8) and base["dps_low"] == pytest.approx(97.5)
+    # 배당은 원 단위로 내보낸다(97.5원은 화면처럼 98원). 변화율은 반올림 전의 배당으로 계산한다
+    assert base["extra_interest_low"] == 5e8 and base["dps_low"] == 98.0 and base["dps_change_low"] == -0.025
     assert item["benchmarks"]["CD_91D"]["value_pct"] == 3.5 and item["fx"] == {}
     assert len(item["loans"]) == 1 and item["excluded"] == []
     assert item["loans"][0]["currency"] == "KRW" and item["loans"][0]["share"] == 1.0

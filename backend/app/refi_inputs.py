@@ -33,6 +33,9 @@ CURRENCY_BENCHMARK = {"USD": "SOFR", "EUR": "EURIBOR_3M", "GBP": "SONIA"}
 SUPPORTED_BENCHMARKS = KRW_BENCHMARKS + tuple(CURRENCY_BENCHMARK.values())
 # 한 달 평균만 있는 기준금리는 월말 날짜에 두므로 직전 값을 더 오래 쓴다.
 MAX_GAP_DAYS = {"EURIBOR_3M": 45}
+# 공시 값을 그대로 쓴 차입의 근거 문구. 이 문구가 아니면 이 서비스가 맞추거나 가정한 값이다(app.precision이 자릿수를 줄인다).
+DISCLOSED_RATE = "공시된 금리"
+DISCLOSED_SPREAD = "공시된 가산금리"
 
 TYPE_LABELS = {
     "loan:real_estate_lien": "부동산 담보대출",
@@ -303,7 +306,7 @@ def plan_loans(
 
         disclosed = disclosed_spread(debt)
         rate = known_rate(debt)
-        rate_basis = "공시된 금리"
+        rate_basis = DISCLOSED_RATE
         if rate is None:
             if disclosed is not None and debt.snapshot_as_of is not None:
                 base = history.at(benchmark, debt.snapshot_as_of)
@@ -314,7 +317,7 @@ def plan_loans(
             continue
 
         if disclosed is not None:
-            spread, basis = (disclosed, disclosed), "공시된 가산금리"
+            spread, basis = (disclosed, disclosed), DISCLOSED_SPREAD
         elif is_krw(debt):
             key = type_key(debt)
             pool = type_samples.get(key, [])
@@ -362,6 +365,7 @@ def plan_loans(
                 "spread_low_pct": round(spread[0], 4),
                 "spread_high_pct": round(spread[1], 4),
                 "spread_basis": basis,
+                "spread_disclosed": disclosed is not None,
                 "maturity_date": debt.maturity_date.isoformat(),
             }
         )

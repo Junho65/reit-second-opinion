@@ -4,7 +4,6 @@
 """
 from __future__ import annotations
 
-from datetime import date
 from functools import lru_cache
 from typing import Any
 
@@ -18,6 +17,7 @@ from app.models import OwnershipEdge, OwnershipEntity, Reit
 from app.ownership.graph import Neighborhood
 from app.ownership.names import dart_url, reit_key
 from app.ownership.store import GraphUnavailable, Neo4jStore
+from app.precision import coarse_share, whole_percent_text  # 지분율은 정수 %로만 내보낸다. coarse_share는 예전 자리에서도 가져올 수 있게 둔다
 
 router = APIRouter(prefix="/graph", tags=["graph"])
 
@@ -30,21 +30,6 @@ def _store() -> Neo4jStore:
 def get_store() -> Neo4jStore:
     """FastAPI 의존성. 드라이버는 연결 풀을 품고 있어 한 번 만들어 쓴다. 테스트는 이 자리에 가짜를 넣는다."""
     return _store()
-
-
-def coarse_share(value: float | None) -> tuple[float | None, str | None]:
-    """지분율을 정수 %(소수 둘째 자리 비율)로 반올림해 내보낸다. 정밀한 값은 공시 원문 링크로 확인한다.
-
-    0%와 100% 사이의 끝값은 반올림이 뜻을 바꾼다(0.3%가 0%, 99.98%가 100%). 그래서 0 초과 1% 미만은 0으로 두고 "below"를,
-    99% 초과 100% 미만은 0.99로 두고 "above"를 함께 돌려준다. 화면은 이것을 "1% 미만", "99% 초과"로 쓴다.
-    """
-    if value is None:
-        return None, None
-    if 0 < value < 0.01:
-        return 0.0, "below"
-    if 0.99 < value < 1:
-        return 0.99, "above"
-    return round(value, 2), None
 
 
 class GraphNode(BaseModel):
@@ -130,7 +115,7 @@ def to_response(reit: Reit, graph: Neighborhood) -> dict[str, Any]:
                 borrowings_krw=node.borrowings_krw,
                 borrowings_due_1y_krw=node.borrowings_due_1y_krw,
                 source_url=dart_url(node.rcept_no),
-                note=node.note,
+                note=whole_percent_text(node.note),
             )
         )
     edges = [
@@ -144,7 +129,7 @@ def to_response(reit: Reit, graph: Neighborhood) -> dict[str, Any]:
             origin=e.origin,
             source_url=dart_url(e.rcept_no),
             evidence=e.evidence.split("\n") if e.evidence else [],
-            note=e.note,
+            note=whole_percent_text(e.note),
         )
         for e in graph.edges
     ]

@@ -93,8 +93,13 @@ function appraisalPlace(item) {
   if (item.appraisal_percentile == null) return null
   const place = `추정 기준 상위 ${item.appraisal_percentile.toFixed(0)}%`
   if (item.appraisal_within_range !== false) return place
-  if (!isNum(item.appraisal_value) || !isNum(item.range_high)) return place
-  return `${place} · 추정 범위보다 ${item.appraisal_value > item.range_high ? '높다' : '낮다'}`
+  // 방향은 API가 반올림 전의 범위로 정한 appraisal_side를 먼저 쓴다(범위는 1억 원 단위로 반올림해 온다)
+  let side = item.appraisal_side
+  if (side == null) {
+    if (!isNum(item.appraisal_value) || !isNum(item.range_high)) return place
+    side = item.appraisal_value > item.range_high ? 'above' : 'below'
+  }
+  return `${place} · 추정 범위보다 ${side === 'above' ? '높다' : '낮다'}`
 }
 
 // ---------- 작은 부품 ----------

@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { MINUS, moneyRange, rangeOf, signedPct, signedRange } from './format.js'
-import { BRIEF_NOTICE, datelineItems, dividendChange, priceRatio, refinancingFinding, rosterRows, sortLedger, valuationFinding } from './findings.js'
+import { BRIEF_NOTICE, attributedOf, datelineItems, dividendChange, loanTotal, priceRatio, refinancingFinding, rosterRows, sideOf, sortLedger, valuationFinding } from './findings.js'
+import { sharePct } from './share.js'
 
 const asset = (over) => ({
   asset_id: 1,
@@ -163,4 +164,36 @@ test('datelineItems: 있는 항목만, 기준일이 여럿이면 범위로', () 
   assert.deepEqual(datelineItems(null, null), [])
   const two = datelineItems([], [reit({}), reit({ reit_id: 2, snapshot_as_of: '2026-03-31' })])
   assert.ok(two.includes('차입 공시 기준일 2026-03-31~2026-06-30'))
+})
+
+// API는 이 서비스가 계산한 값을 화면 자릿수로 반올림해 보낸다(backend/app/precision.py). 반올림한 값으로 다시 비교하거나 곱하지 않는다.
+test('sideOf: 반올림한 범위가 아니라 API가 정한 price_side를 쓴다', () => {
+  // 정밀한 범위 위끝은 999.6억이라 편입가 999.7억은 범위 위. 1억 단위로 반올림한 위끝(1,000억)과 다시 비교하면 방향을 잃는다.
+  const near = asset({ acquisition_price: 999.7e8, range_high: 1000e8, within_range: false, needs_review: true, price_side: 'above' })
+  assert.equal(sideOf(near), '위')
+  assert.equal(sideOf({ ...near, price_side: 'below' }), '아래')
+  assert.equal(sideOf({ ...near, price_side: null }), null)
+  assert.match(valuationFinding([near]).support, /범위 위\)/)
+  // price_side가 없는 예전 응답은 범위와 비교한다
+  assert.equal(sideOf(asset({ acquisition_price: 206e8, within_range: false })), '위')
+})
+
+test('loanTotal: 귀속 원금은 API의 attributed_krw를 쓰고, 지분이 1% 미만으로 반올림돼도 사라지지 않는다', () => {
+  const loans = [
+    { principal_krw: 500e8, share: 1, attributed_krw: 500e8 },
+    { principal_krw: 990.465e8, share: 0.99, share_bound: 'above', attributed_krw: 990e8 },
+    { principal_krw: 300e8, share: 0, share_bound: 'below', attributed_krw: 1.2e8 },
+  ]
+  assert.equal(attributedOf(loans[2]), 1.2e8)
+  assert.equal(loanTotal({ loans }), 1491.2e8)
+  assert.equal(sharePct(loans[1].share, loans[1].share_bound), '99% 초과')
+  assert.equal(sharePct(loans[2].share, loans[2].share_bound), '1% 미만')
+  assert.equal(attributedOf({ principal_krw: 500e8, share: 0.5 }), 250e8) // attributed_krw가 없는 예전 응답
+})
+
+test('dividendChange: API가 반올림 전의 배당으로 계산한 dps_change를 쓴다', () => {
+  // 배당 133.29원은 133원으로 반올림돼 온다. 133으로 다시 나누면 −5.0%, 정밀한 값은 −4.8%다.
+  const item = reit({ current_dps: 140, scenarios: [{ shift_pct: 0, dps_low: 133, dps_high: 133, dps_change_low: -0.048, dps_change_high: -0.048 }] })
+  assert.equal(dividendChange(item), -0.048)
+  assert.equal(signedPct(dividendChange(item), 1), `${MINUS}4.8%`)
 })

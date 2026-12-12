@@ -175,7 +175,7 @@ def test_valuation_shows_the_appraisal_with_its_basis_and_a_dart_source(session,
         "편입 시점 감정가: 3,220억 원 (2곳의 평균(이 서비스가 계산) - 가감정평가법인(매수자 측) 3,210억 원, 기준일 2025-01-10; "
         "나감정평가법인 3,230억 원, 기준일 2025-01-10), 원문 이름 '한화 본사빌딩', 출처 한화리츠 투자설명서 [S1]"
     ) in result.content
-    assert "감정가의 위치: 추정 분포에서 상위 38.0%, 추정 범위 안" in result.content
+    assert "감정가의 위치: 추정 분포에서 상위 38%, 추정 범위 안" in result.content  # 분위는 화면처럼 정수로만 준다
     appraisal, valuation = box.sources["S1"], box.sources["S2"]
     assert appraisal.kind == "disclosure" and appraisal.rcept_no == "20250201000001" and appraisal.url.endswith("20250201000001")
     # 공시 근거의 인용은 원문 그대로다. 서비스가 낸 평균(3,220억)은 넣지 않는다
@@ -183,8 +183,8 @@ def test_valuation_shows_the_appraisal_with_its_basis_and_a_dart_source(session,
     assert "3,220" not in appraisal.quote
     # 서비스 계산 근거에는 편입가와 감정가의 위치를 각각 이름을 붙여 적는다
     assert valuation.kind == "valuation"
-    assert "편입가의 위치 추정 분포에서 상위 42.5%, 추정 범위 안" in valuation.quote
-    assert "감정가 3,220억 원, 감정가의 위치 추정 분포에서 상위 38.0%, 추정 범위 안" in valuation.quote
+    assert "편입가의 위치 추정 분포에서 상위 43%, 추정 범위 안" in valuation.quote  # 42.5는 화면처럼 올린다
+    assert "감정가 3,220억 원, 감정가의 위치 추정 분포에서 상위 38%, 추정 범위 안" in valuation.quote
 
 
 def test_refinancing_text_has_assumptions_exclusions_and_a_source(session, reits, monkeypatch):

@@ -16,6 +16,7 @@ from app.current_debts import DebtView
 from app.models import OwnershipEdge, OwnershipEntity
 from app.ownership.build import lookthrough_claims
 from app.ownership.graph import CycleError, Edge, effective_shares
+from app.precision import exact_share_text
 from app.refi_inputs import Attribution, is_lookthrough
 
 CAVEAT = "지분율은 공시의 좌수·주식 수 기준이라 경제적 몫과 다를 수 있다"
@@ -64,5 +65,6 @@ def lookthrough_attributions(session: Session, view: DebtView) -> dict[int, Attr
                     out[debt.id] = Attribution(None, f"지분 구조에서 리츠로부터 {name}까지 닿는 경로가 없다")
                 else:
                     share = min(share, 1.0)
-                    out[debt.id] = Attribution(share, f"지분 구조상 {name}의 실질 지분 {share * 100:.2f}% 만큼만 넣었다({CAVEAT})")
+                    # 계산에는 정밀한 지분을 쓰고, 화면과 Q&A에 나가는 문구에는 정수 %만 적는다(app.precision)
+                    out[debt.id] = Attribution(share, f"지분 구조상 {name}의 실질 지분 {exact_share_text(share)} 만큼만 넣었다({CAVEAT})")
     return out

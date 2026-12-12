@@ -23,9 +23,12 @@ export function sortLedger(items) {
   return [...items].sort((a, b) => flag(b) - flag(a) || dev(b) - dev(a))
 }
 
-// 범위 밖 자산의 위치: 편입가가 범위 위인지 아래인지.
+// 범위 밖 자산의 위치: 편입가가 범위 위인지 아래인지. API가 반올림 전의 범위로 정한 price_side를 먼저 쓴다
+// (범위는 1억 원 단위로 반올림해 오므로 경계 가까운 편입가를 여기서 다시 비교하면 방향이 틀릴 수 있다).
+const SIDES = { above: '위', below: '아래' }
 export function sideOf(item) {
   if (item.acquisition_price == null) return null
+  if (item.price_side !== undefined) return SIDES[item.price_side] ?? null
   if (item.acquisition_price > item.range_high) return '위'
   if (item.acquisition_price < item.range_low) return '아래'
   return null
@@ -78,16 +81,28 @@ export function baseScenario(item) {
   return item.scenarios?.find((s) => s.shift_pct === 0) ?? item.scenarios?.[0] ?? null
 }
 
+// 시나리오 하나의 배당 변화율(낮은 쪽, 높은 쪽). API가 반올림 전의 배당으로 계산한 dps_change를 먼저 쓴다
+// (배당은 원 단위로 반올림해 오므로 다시 나누면 소수 첫째 자리가 달라질 수 있다). 계산할 수 없으면 null.
+export function scenarioChange(scenario, current) {
+  if (!scenario || scenario.dps_low == null || scenario.dps_high == null || !positive(current)) return null
+  if (scenario.dps_change_low != null && scenario.dps_change_high != null) return { low: scenario.dps_change_low, high: scenario.dps_change_high }
+  return { low: (scenario.dps_low - current) / current, high: (scenario.dps_high - current) / current }
+}
+
 // 현재 배당 대비 차환 후 배당의 변화율(중간값 기준). 계산할 수 없으면 null.
 export function dividendChange(item) {
-  const base = baseScenario(item)
-  if (!base || base.dps_low == null || base.dps_high == null || !positive(item.current_dps)) return null
-  return ((base.dps_low + base.dps_high) / 2 - item.current_dps) / item.current_dps
+  const change = scenarioChange(baseScenario(item), item.current_dps)
+  return change == null ? null : (change.low + change.high) / 2
+}
+
+// 차입 하나의 리츠 귀속 원금. API가 반올림 전의 지분으로 곱해 둔 attributed_krw를 먼저 쓴다(지분은 정수 %로 반올림해 온다).
+export function attributedOf(loan) {
+  return loan.attributed_krw ?? loan.principal_krw * (loan.share ?? 1)
 }
 
 // 계산에 들어간 차입의 원금 합(연결 대상이 아닌 차입은 리츠 귀속 지분만큼).
 export function loanTotal(item) {
-  return (item.loans ?? []).reduce((sum, l) => sum + l.principal_krw * (l.share ?? 1), 0)
+  return (item.loans ?? []).reduce((sum, l) => sum + attributedOf(l), 0)
 }
 
 // 리츠 목록 표: 배당 변화가 큰 순, 배당을 환산하지 못한 리츠는 맨 뒤.

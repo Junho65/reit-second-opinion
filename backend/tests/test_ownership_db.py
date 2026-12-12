@@ -255,7 +255,7 @@ def test_the_curated_jr_structure_attributes_the_498_seventh_loan_by_the_disclos
         assert built.unmapped == []  # 차입이 붙을 점이 있다
         attributions = lookthrough_attributions(session, load_debt_view(session))
     (attribution,) = attributions.values()
-    assert attribution.share == pytest.approx(0.499) and "498/7 Owners(뉴욕 공동기업)의 실질 지분 49.90%" in attribution.basis
+    assert attribution.share == pytest.approx(0.499) and "498/7 Owners(뉴욕 공동기업)의 실질 지분 50% 만큼만" in attribution.basis
 
 
 def test_evidence_lines_are_checked_against_the_filing_text(tmp_path):

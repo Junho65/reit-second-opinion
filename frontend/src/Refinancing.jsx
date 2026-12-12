@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Callout, Empty, LoadError, Loading } from './ui.jsx'
-import { baseScenario, loanTotal } from './findings.js'
+import { attributedOf, baseScenario, loanTotal, scenarioChange } from './findings.js'
 import { MINUS, eok, money, moneyParts, moneyRange, pct, periodName, rangeOf, signed, signedPct, signedRange, won } from './format.js'
+import { sharePct } from './share.js'
 import './refinancing.css'
 
 // format.js에 없는 표기 셋만 이 파일에 둔다: 천 단위 쉼표 정수(원 없이), 소수 둘째 자리 환율, 소수 넷째 자리까지 보이는 금리.
@@ -68,14 +69,15 @@ function barOf(scale, s) {
 
 const tick = (v) => (v < 0 ? `${MINUS}${num(-v)}` : num(v))
 
-// 현재 배당 대비 변화: 원 단위는 화면에 찍히는 정수끼리 빼고, 비율은 원래 값으로 계산한다.
+// 현재 배당 대비 변화: 원 단위는 화면에 찍히는 정수끼리 빼고, 비율은 API가 반올림 전의 배당으로 계산한 값을 쓴다.
 function deltaOf(s, c) {
   const low = Math.round(s.dps_low) - Math.round(c)
   const high = Math.round(s.dps_high) - Math.round(c)
+  const change = scenarioChange(s, c)
   return {
     flat: low === 0 && high === 0,
     won: signedRange(low, high),
-    pct: pctRange((s.dps_low - c) / c, (s.dps_high - c) / c),
+    pct: pctRange(change.low, change.high),
   }
 }
 
@@ -452,7 +454,7 @@ function Loans({ item }) {
                       {foreign && l.principal_basis && <small>{l.principal_basis}</small>}
                       {attributed && (
                         <small>
-                          리츠 귀속 {pct(l.share * 100)} → {eok(l.principal_krw * l.share)}
+                          리츠 귀속 {sharePct(l.share, l.share_bound)} → {eok(attributedOf(l))}
                         </small>
                       )}
                     </td>

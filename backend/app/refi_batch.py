@@ -24,6 +24,7 @@ from app.ownership.attribution import lookthrough_attributions
 from app.refi_inputs import (
     BOND_BENCHMARK,
     CURRENCY_BENCHMARK,
+    DISCLOSED_RATE,
     HORIZON_DAYS,
     LOAN_BENCHMARK,
     SUPPORTED_BENCHMARKS,
@@ -310,7 +311,7 @@ def compute_refinancing(
                 f"외화 차입 {len(foreign)}건은 그 통화의 기준금리({', '.join(sorted({l['benchmark'] for l in foreign}))})와 기준일 환율로 계산했다. "
                 "환율이 바뀌면 원화 이자도 달라지고, 환위험 회피와 금리 헤지(스왑)는 반영하지 못했다"
             )
-            if any(loan["rate_basis"] == "공시된 금리" for loan in foreign):
+            if any(loan["rate_basis"] == DISCLOSED_RATE for loan in foreign):
                 notes.append(
                     "외화 고정금리 차입은 공시된 금리를 총금리로 봤다. 공시가 가산금리만 적었거나 금리 헤지 때문에 실제 부담이 다르면 이자 증가도 달라진다"
                 )
