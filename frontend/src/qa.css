@@ -677,6 +677,14 @@
   line-height: 1.6;
 }
 
+/* 답할 수 있는 범위: 질문 칸 바로 아래 한 줄. 힌트와 같은 크기로 쓰되 흐리게 하지 않는다. */
+.qa .qa-scope-line {
+  max-width: 40em;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
 /* 둘째 힌트(서버 기록과 외부 AI 서비스 전달 고지)는 흐리게 하지 않는다. */
 .qa .qa-hint + .qa-hint {
   color: var(--text);

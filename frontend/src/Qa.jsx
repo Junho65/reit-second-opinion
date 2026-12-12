@@ -1,13 +1,15 @@
 import { memo, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import './qa.css'
-import { EXAMPLES, MAX_QUESTION, notReadyNotice } from './qaShared.js'
+import { MAX_HISTORY_TURNS, MAX_QUESTION, SCOPE, buildHistory, examplesFor, notReadyNotice } from './qaShared.js'
 
 // 근거 Q&A(선택 기능). POST /api/qa가 보내는 SSE를 읽어 대화로 보여 준다. 이벤트 약속은 backend/app/qa/__init__.py에 있다.
 
 const KINDS = {
   disclosure: { label: '공시', own: false },
-  valuation: { label: '서비스 계산 · 편입가 검증', own: true },
-  refinancing: { label: '서비스 계산 · 차환 후 배당', own: true },
+  valuation: { label: '서비스 계산, 편입가 검증', own: true },
+  refinancing: { label: '서비스 계산, 차환 후 배당', own: true },
+  // 지분 구조: 공시 표를 정수 %로 반올림하고 경로를 곱해 더한 값이라 서비스 계산으로 칠하고, 근거 공시 링크를 함께 둔다
+  ownership: { label: '서비스 계산, 지분 구조', own: true },
 }
 
 // [S2], [S1, S3]처럼 쓴 근거 표시. 앞의 공백은 칩 앞 간격으로 대신하므로 함께 잡는다.
@@ -84,14 +86,14 @@ function toSource(raw) {
   }
 }
 
-// 도구에 넘긴 입력을 한 줄로 줄인다(예: 롯데리츠 · 차환 배당).
+// 도구에 넘긴 입력을 한 줄로 줄인다(예: 롯데리츠, 차환 배당).
 function toolDetail(input) {
   if (!input || typeof input !== 'object') return null
   const parts = Object.values(input)
     .filter((v) => (typeof v === 'string' && v.trim()) || typeof v === 'number')
     .slice(0, 2)
     .map(String)
-  return parts.length > 0 ? parts.join(' · ') : null
+  return parts.length > 0 ? parts.join(', ') : null
 }
 
 const newTurn = (id, question, scope) => ({
@@ -160,13 +162,14 @@ function turnsReducer(turns, action) {
 }
 
 // 한 번의 질문. 이벤트는 dispatch로 넘기고, 끝나면 (중단이든 끊김이든) 스스로 정리한다.
-async function stream({ id, question, reitId, signal, dispatch }) {
+// history는 같은 대화의 앞선 질문과 답(buildHistory). 후속 질문이 무엇을 가리키는지 서버가 알게 한다.
+async function stream({ id, question, reitId, history, signal, dispatch }) {
   const emit = (event) => dispatch({ type: 'event', id, event })
   try {
     const res = await fetch('/api/qa', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
-      body: JSON.stringify({ question, reit_id: reitId }),
+      body: JSON.stringify({ question, reit_id: reitId, history }),
       signal,
     })
     if (!res.ok || !res.body) {
@@ -253,7 +256,7 @@ function SourceItem({ source, n, flash, itemRef }) {
   const [clipped, setClipped] = useState(false) // 3줄로 줄인 인용이 실제로 잘렸을 때만 "더 보기"를 둔다
   const quoteRef = useRef(null)
   const kind = KINDS[source.kind]
-  const meta = [source.section, source.filedAt && `${source.filedAt} 공시`].filter(Boolean).join(' · ')
+  const meta = [source.section, source.filedAt && `${source.filedAt} 공시`].filter(Boolean).join(', ')
   useEffect(() => {
     const el = quoteRef.current
     if (!el) return undefined
@@ -501,8 +504,9 @@ export default function Qa() {
     abortRef.current = controller
     stick.current = true
     setDraft('')
+    const history = buildHistory(turns) // 새 차례를 넣기 전의 대화에서 고른다. 대화를 지우면 빈 목록이다
     dispatch({ type: 'ask', id, question, scope: reitName })
-    stream({ id, question, reitId, signal: controller.signal, dispatch }).finally(() => {
+    stream({ id, question, reitId, history, signal: controller.signal, dispatch }).finally(() => {
       if (abortRef.current === controller) abortRef.current = null
     })
   }
@@ -540,7 +544,7 @@ export default function Qa() {
     if (e.deltaY < 0 && e.currentTarget.scrollTop > 0) stick.current = false
   }
 
-  const prefix = reitName ? `${reitName}의 ` : ''
+  const examples = examplesFor(reitName)
 
   return (
     <div className="qa stack">
@@ -575,9 +579,9 @@ export default function Qa() {
 
         {turns.length === 0 && (
           <div className="qa-examples" role="group" aria-label="예시 질문">
-            {EXAMPLES.map((q) => (
-              <button key={q} type="button" className="qa-chip" disabled={notReady} onClick={() => fill(prefix + q)}>
-                {prefix + q}
+            {examples.map((q) => (
+              <button key={q} type="button" className="qa-chip" disabled={notReady} onClick={() => fill(q)}>
+                {q}
               </button>
             ))}
           </div>
@@ -601,7 +605,7 @@ export default function Qa() {
             maxLength={MAX_QUESTION}
             disabled={notReady}
             placeholder={notReady ? '지금은 질문할 수 없음' : '질문 입력'}
-            aria-describedby="qa-hint"
+            aria-describedby="qa-scope qa-hint"
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={onKeyDown}
           />
@@ -632,8 +636,11 @@ export default function Qa() {
               {busy ? '답하는 중' : '보내기'}
             </button>
           </div>
+          <p id="qa-scope" className="qa-scope-line">
+            {SCOPE}
+          </p>
           <p id="qa-hint" className="qa-hint">
-            Enter로 전송, Shift+Enter로 줄바꿈.
+            Enter로 전송, Shift+Enter로 줄바꿈. 이어지는 질문에는 이 대화의 최근 질문과 답 {MAX_HISTORY_TURNS}개까지 함께 전달.
           </p>
           <p className="qa-hint">
             질문과 답은 비용 관리와 품질 점검을 위해 서버에 기록되고, 답 생성을 위해 외부 AI 서비스(Anthropic)에 전달된다. 화면의 대화는 페이지를 닫으면 사라지지만 서버 기록은 남는다. 개인정보(이름, 연락처 등)는 입력하지 않는다.

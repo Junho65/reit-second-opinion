@@ -161,7 +161,8 @@
   "question": "신한알파리츠의 최대주주와 지분율은?",
   "expect": {
    "tools": [
-    "search_disclosures"
+    "search_disclosures",
+    "get_ownership"
    ]
   }
  },

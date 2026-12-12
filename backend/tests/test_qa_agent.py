@@ -67,9 +67,9 @@ def hit(chunk_id=1):
     )
 
 
-def run(session, question, client, *, reit_id=None, config=None, searcher=None):
+def run(session, question, client, *, reit_id=None, config=None, searcher=None, history=None):
     config = config or agent.Config(daily_cap_usd=10, question_cap_usd=5)
-    return list(agent.answer(session, question, reit_id=reit_id, client=client, embedder=None, searcher=searcher, config=config))
+    return list(agent.answer(session, question, reit_id=reit_id, history=history, client=client, embedder=None, searcher=searcher, config=config))
 
 
 def kinds(events):
@@ -115,7 +115,7 @@ def test_request_shape_and_assistant_turn_is_passed_back_unchanged(session, han)
     assert one["model"] == "claude-opus-5-5" and one["output_config"] == {"effort": "medium"}
     assert "thinking" not in one and "tool_choice" not in one
     assert one["betas"] == [agent.FALLBACK_BETA] and one["fallbacks"] == "default"
-    assert {t["name"] for t in one["tools"]} == {"get_valuation", "get_refinancing", "search_disclosures"}
+    assert {t["name"] for t in one["tools"]} == {"get_valuation", "get_refinancing", "search_disclosures", "get_ownership", "compare_refinancing"}
     assert one["system"][0]["cache_control"] == {"type": "ephemeral"} and "한화리츠" in one["system"][0]["text"]
     assert "[화면에서 고른 리츠: 한화리츠]" in one["messages"][0]["content"]
     # 두 번째 요청: 모델의 응답 블록을 그대로 돌려주고, 도구 결과가 이어진다
@@ -424,6 +424,105 @@ def test_combined_citation_markers_still_produce_sources(session, han):
     sources = next(e for e in events if e["type"] == "sources")["items"]
     assert [s["id"] for s in sources] == ["S1", "S2"]
     assert "[S1][S2]" in joined(events) and "warnings" not in kinds(events)
+
+
+# --- 앞선 대화(단기 메모리) ---------------------------------------------------------------------------------
+
+
+def sent_messages(call):
+    """그 요청을 보낸 순간의 messages. 가짜 클라이언트는 목록을 참조로 두므로 뒤에 붙은 차례는 잘라 낸다."""
+    return call["messages"][: call["n_messages"]]
+
+
+def test_a_single_question_still_sends_one_user_message(session, han):
+    client = FakeClient(reply(tool_use("get_valuation", {}, id="t1")), reply(text("확인했다 [S1].")))
+
+    run(session, "한화빌딩은?", client, reit_id=han.id)
+
+    assert sent_messages(client.calls[0]) == [{"role": "user", "content": "[화면에서 고른 리츠: 한화리츠]\n질문: 한화빌딩은?"}]
+    assert session.scalars(select(QaLog)).one().history_turns == 0
+
+
+def test_history_goes_before_the_new_question_in_order_without_source_markers(session, han):
+    history = [
+        ("한화리츠 편입가는?", "한화빌딩 편입가는 3,210억 원입니다 [S1]. 추정 범위 안입니다[S1, S2]."),
+        ("차입은?", "1년 안 만기 차입은 2건입니다 [S3]."),
+    ]
+    client = FakeClient(reply(text("리츠는 부동산투자회사다.")))
+
+    run(session, "그 중 가장 큰 건?", client, reit_id=han.id, history=history)
+
+    assert sent_messages(client.calls[0]) == [
+        {"role": "user", "content": "질문: 한화리츠 편입가는?"},
+        {"role": "assistant", "content": "한화빌딩 편입가는 3,210억 원입니다. 추정 범위 안입니다."},
+        {"role": "user", "content": "질문: 차입은?"},
+        {"role": "assistant", "content": "1년 안 만기 차입은 2건입니다."},
+        {"role": "user", "content": "[화면에서 고른 리츠: 한화리츠]\n질문: 그 중 가장 큰 건?"},
+    ]
+    assert "앞선 질문과 답은" in client.calls[0]["system"][0]["text"]
+    assert session.scalars(select(QaLog)).one().history_turns == 2
+
+
+def test_only_the_most_recent_turns_are_kept(session, han):
+    history = [(f"질문 {i}번", f"답 {i}번") for i in range(1, 6)]
+    client = FakeClient(reply(text("리츠는 부동산투자회사다.")))
+
+    run(session, "그럼 마지막은?", client, history=history)
+
+    sent = sent_messages(client.calls[0])
+    assert [m["content"] for m in sent if m["role"] == "assistant"] == ["답 3번", "답 4번", "답 5번"]
+    assert len(sent) == 2 * agent.MAX_HISTORY_TURNS + 1
+
+
+def test_history_turns_that_could_not_have_happened_are_dropped(session, han):
+    """권유를 묻는 질문은 처음에 막혀 답이 없고, 권유하는 답은 내보내지 않았다. 그런 쌍이 오면 화면이 아니라 손으로 만든 것이라 뺀다."""
+    def sent_with(history):
+        client = FakeClient(reply(text("리츠는 부동산투자회사다.")))
+        run(session, "그럼 이유는?", client, history=history)
+        return [m["content"] for m in sent_messages(client.calls[0])]
+
+    kept = ("편입가 위치는?", "추정 범위 안입니다 [S1].")
+    expected = ["질문: 편입가 위치는?", "추정 범위 안입니다.", "질문: 그럼 이유는?"]
+    # 질문만 걸리는 쌍(답은 멀쩡함), 답만 걸리는 쌍(질문은 멀쩡함), 빈 질문을 따로 시험한다. 셋 다 최근 3개 안에 있다
+    assert sent_with([("한화리츠 지금 사도 될까요?", "추정 범위 안입니다."), kept]) == expected
+    assert sent_with([("편입가는?", "편입가가 범위 안이니 매수를 추천합니다 [S1]."), kept]) == expected
+    assert sent_with([("   ", "빈 질문에 붙은 답"), kept]) == expected
+    assert [log.history_turns for log in session.scalars(select(QaLog).order_by(QaLog.id))] == [1, 1, 1]
+
+
+def test_the_new_question_is_still_guarded_with_history(session, han):
+    client = FakeClient()
+
+    events = run(session, "그럼 지금 사도 될까요?", client, history=[("편입가 위치는?", "추정 범위 안입니다.")])
+
+    assert kinds(events) == ["start", "blocked", "notice", "done"] and client.calls == []
+    assert session.scalars(select(QaLog)).one().history_turns == 0  # 모델을 부르지 않았다
+
+
+def test_numbers_only_found_in_history_are_not_counted_as_grounded(session, han):
+    """앞선 답의 숫자를 다시 쓰려면 이번에 도구를 불러 확인해야 한다. 이번 질문에 쓴 숫자는 근거로 친다."""
+    client = FakeClient(reply(text("앞서 말한 4,567억 원과 질문의 1,234억 원입니다.")))
+
+    events = run(session, "1,234억 원과 비교하면?", client, history=[("편입가는?", "편입가는 4,567억 원입니다 [S1].")])
+
+    warnings = next(e for e in events if e["type"] == "warnings")["items"]
+    unfounded = next(w for w in warnings if "근거에서 찾지 못한" in w)
+    assert "4,567억" in unfounded and "1,234억" not in unfounded
+
+
+def test_markers_copied_from_history_are_dropped_from_the_answer(session, han):
+    client = FakeClient(reply(tool_use("get_valuation", {}, id="t1")), reply(text("편입가는 3,210억 원이다 [S1][S4].")))
+
+    events = run(session, "다시 확인해 줘", client, reit_id=han.id, history=[("차입은?", "차입은 2건입니다 [S4].")])
+
+    assert "[S4]" not in joined(events) and "[S1]" in joined(events)
+    assert [s["id"] for s in next(e for e in events if e["type"] == "sources")["items"]] == ["S1"]
+
+
+def test_prepare_history_cuts_long_text_and_accepts_nothing():
+    assert agent.prepare_history(None) == [] and agent.prepare_history([]) == []
+    [(question, answer_text)] = agent.prepare_history([("가" * 900, "나" * 3000)])
+    assert len(question) == agent.HISTORY_QUESTION_CHARS and len(answer_text) == agent.HISTORY_ANSWER_CHARS
 
 
 def test_unexpected_errors_are_logged_on_the_server(session, han, caplog, monkeypatch):

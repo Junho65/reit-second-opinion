@@ -32,13 +32,29 @@ def get_store() -> Neo4jStore:
     return _store()
 
 
+def coarse_share(value: float | None) -> tuple[float | None, str | None]:
+    """지분율을 정수 %(소수 둘째 자리 비율)로 반올림해 내보낸다. 정밀한 값은 공시 원문 링크로 확인한다.
+
+    0%와 100% 사이의 끝값은 반올림이 뜻을 바꾼다(0.3%가 0%, 99.98%가 100%). 그래서 0 초과 1% 미만은 0으로 두고 "below"를,
+    99% 초과 100% 미만은 0.99로 두고 "above"를 함께 돌려준다. 화면은 이것을 "1% 미만", "99% 초과"로 쓴다.
+    """
+    if value is None:
+        return None, None
+    if 0 < value < 0.01:
+        return 0.0, "below"
+    if 0.99 < value < 1:
+        return 0.99, "above"
+    return round(value, 2), None
+
+
 class GraphNode(BaseModel):
     key: str
     name: str
     label: str
     kind: str  # reit, holder, subsidiary, fund, company, asset
     role: str  # root(기준 리츠), holder(위쪽 주주), investee(아래쪽 출자처)
-    effective_share: float | None  # 기준 리츠가 이 점에서 가진 실질 지분(0.505 = 50.5%). 주주는 null
+    effective_share: float | None  # 기준 리츠가 이 점에서 가진 실질 지분을 정수 %로 반올림한 비율(0.51 = 51%). 주주는 null
+    effective_share_bound: str | None  # below(1% 미만), above(99% 초과), 그 밖에는 null(coarse_share)
     total_assets_krw: int | None
     liabilities_krw: int | None
     financials_as_of: str | None
@@ -51,7 +67,8 @@ class GraphNode(BaseModel):
 class GraphEdge(BaseModel):
     owner: str
     owned: str
-    share: float
+    share: float  # 정수 %로 반올림한 비율(coarse_share)
+    share_bound: str | None
     basis: str  # shares(주식 수), units(펀드 전체 좌수), asset(자산 전체)
     as_of: str | None
     origin: str  # dart(OpenDART 표), curated(사람이 공시 원문에서 확인)
@@ -105,7 +122,8 @@ def to_response(reit: Reit, graph: Neighborhood) -> dict[str, Any]:
                 label=node.label or node.name,
                 kind=node.kind,
                 role="root" if node.key == graph.root else "investee" if in_below else "holder",
-                effective_share=graph.effective.get(node.key),
+                effective_share=coarse_share(graph.effective.get(node.key))[0],
+                effective_share_bound=coarse_share(graph.effective.get(node.key))[1],
                 total_assets_krw=node.total_assets_krw,
                 liabilities_krw=node.liabilities_krw,
                 financials_as_of=node.financials_as_of,
@@ -119,7 +137,8 @@ def to_response(reit: Reit, graph: Neighborhood) -> dict[str, Any]:
         GraphEdge(
             owner=e.owner,
             owned=e.owned,
-            share=e.share,
+            share=coarse_share(e.share)[0],
+            share_bound=coarse_share(e.share)[1],
             basis=e.basis,
             as_of=e.as_of,
             origin=e.origin,

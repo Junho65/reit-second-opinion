@@ -424,6 +424,7 @@ class QaLog(Base):
     answer: Mapped[str | None] = mapped_column(Text)
     model: Mapped[str | None] = mapped_column(String(40))
     steps: Mapped[int] = mapped_column(SmallInteger, server_default=text("0"))
+    history_turns: Mapped[int] = mapped_column(SmallInteger, server_default=text("0"))  # 함께 보낸 앞선 대화(질문과 답 한 쌍) 수. 0이면 첫 질문
     input_tokens: Mapped[int] = mapped_column(Integer, server_default=text("0"))
     output_tokens: Mapped[int] = mapped_column(Integer, server_default=text("0"))
     cache_read_tokens: Mapped[int] = mapped_column(Integer, server_default=text("0"))

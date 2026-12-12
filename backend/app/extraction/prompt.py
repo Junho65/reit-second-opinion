@@ -29,3 +29,21 @@ Put anything ambiguous in notes."""
 
 def user_message(*, reit: str, report_name: str, filed_at: str, text: str) -> str:
     return f"리츠: {reit}\n보고서: {report_name}\n접수일: {filed_at}\n\n<document>\n{text}\n</document>"
+
+
+def feedback_block(attempt: int, issues: list[dict]) -> str:
+    """다시 읽힐 때 user_message 뒤에 붙이는 글. 앞선 답이 원문 대조(checks.verify)에서 걸린 오류(error)만 알려 준다(app.extraction.graph).
+    경고(warn, 예: 서식 금액과 합계가 다름)는 다시 읽게 하는 이유가 아니므로 싣지 않는다."""
+    lines = []
+    for issue in issues:
+        if issue.get("level") != "error":
+            continue
+        where = "filing" if issue.get("tranche") is None else f"tranche {issue['tranche']}"
+        lines.append(f"- [{issue['level']}] {where}, {issue['field']}: {issue['message']}")
+    return (
+        f"\n\n<previous_attempt_review attempt=\"{attempt}\">\n"
+        "Your previous answer was compared with the document by code and failed these checks:\n"
+        + "\n".join(lines)
+        + "\nRead the document again and answer from scratch. Copy every quote character for character from the document. "
+        "If a value is not stated, leave it null instead of guessing.\n</previous_attempt_review>"
+    )

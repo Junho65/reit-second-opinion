@@ -1,5 +1,7 @@
 """POST /qa: 질문 하나에 근거와 함께 답한다(SSE). GET /qa/status: 켜져 있는지, 색인 규모, 오늘 쓴 비용.
 
+요청: {"question": "...", "reit_id": 15|null, "history": [{"question": "...", "answer": "..."}]}. history는 없어도 된다.
+history는 같은 대화의 앞선 질문과 답(오래된 것부터)이다. 가장 최근 3개만 쓰고, 질문은 500자, 답은 1,500자에서 자른다.
 이벤트 형식은 app/qa/__init__.py에 있다. 답을 만드는 일은 app/qa/agent.py가 한다.
 인증이 없다. 공개하기 전에는 로그인 뒤에 두고, 그전까지는 하루 비용 한도(QA_DAILY_COST_CAP_USD)가 지출을 막는다.
 """
@@ -14,7 +16,7 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -62,11 +64,36 @@ def get_embedder_dep() -> Any:
     return get_embedder()
 
 
+class HistoryTurn(BaseModel):
+    """앞선 질문과 답 한 쌍. 화면이 보내는 값이라 길면 자르기만 하고 거절하지 않는다(모양이 틀리면 422)."""
+
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+
+    question: str
+    answer: str
+
+    @field_validator("question")
+    @classmethod
+    def _cut_question(cls, value: str) -> str:
+        return value[: agent.HISTORY_QUESTION_CHARS]
+
+    @field_validator("answer")
+    @classmethod
+    def _cut_answer(cls, value: str) -> str:
+        return value[: agent.HISTORY_ANSWER_CHARS]
+
+
 class AskBody(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)  # 공백만 보낸 질문이 길이 검사를 지나 모델 호출까지 가지 않게 한다
 
     question: str = Field(min_length=2, max_length=500)
     reit_id: int | None = None
+    history: list[HistoryTurn] = Field(default_factory=list)  # 오래된 것부터. 가장 최근 몇 개만 쓴다
+
+    @field_validator("history")
+    @classmethod
+    def _keep_recent(cls, value: list[HistoryTurn]) -> list[HistoryTurn]:
+        return value[-agent.MAX_HISTORY_TURNS :]
 
 
 class QaStatus(BaseModel):
@@ -111,7 +138,8 @@ def ask(
     def stream() -> Iterator[bytes]:
         with factory() as session:
             try:
-                for event in agent.answer(session, body.question, reit_id=body.reit_id, client=client, embedder=embedder, config=config):
+                history = [(turn.question, turn.answer) for turn in body.history]
+                for event in agent.answer(session, body.question, reit_id=body.reit_id, history=history, client=client, embedder=embedder, config=config):
                     yield _sse(event)
             except Exception:  # noqa: BLE001  answer()가 잡지 못한 오류도 스트림은 정상으로 닫는다
                 log.exception("POST /qa 처리 중 예기치 못한 오류")

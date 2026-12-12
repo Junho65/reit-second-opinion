@@ -1,7 +1,8 @@
 import cytoscape from 'cytoscape'
 import dagre from 'cytoscape-dagre'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { eok, pct } from './format.js'
+import { eok } from './format.js'
+import { sharePct } from './share.js'
 import { Callout, Empty, LoadError, Loading } from './ui.jsx'
 import './ownership.css'
 
@@ -18,8 +19,6 @@ const KIND = {
 const BASIS = { shares: '주식 수 기준', units: '펀드 전체 좌수 기준', asset: '자산 전체' }
 const ORIGIN = { curated: '공시 원문에서 확인해 적음', dart: 'OpenDART 표' }
 
-// 지분율(0~1 비율)을 %로 쓴다. 값이 없으면 0%가 아니라 -로 둔다.
-const sharePct = (v) => (v == null ? '-' : pct(v * 100))
 
 // 전체를 한 화면에 맞췄을 때 이보다 작아지면(좁은 화면) 글자를 읽을 수 없으므로 이 배율까지 키운다(14px 글자가 약 11px).
 const READABLE_ZOOM = 0.8
@@ -140,7 +139,7 @@ function elementsOf(graph) {
     data: {
       id: n.key,
       kind: n.kind,
-      text: n.role === 'root' || n.effective_share == null ? n.label : `${n.label}\n${sharePct(n.effective_share)}`,
+      text: n.role === 'root' || n.effective_share == null ? n.label : `${n.label}\n${sharePct(n.effective_share, n.effective_share_bound)}`,
       ...(n.borrowings_due_1y_krw > 0 ? { dueSoon: true } : {}),
     },
   }))
@@ -151,8 +150,8 @@ function elementsOf(graph) {
       target: e.owned,
       basis: e.basis,
       share: e.share,
-      text: e.basis === 'asset' ? '' : sharePct(e.share),
-      ...(e.share < 0.01 ? { small: true } : {}),
+      text: e.basis === 'asset' ? '' : sharePct(e.share, e.share_bound),
+      ...(e.share < 0.01 || e.share_bound === 'below' ? { small: true } : {}),
     },
   }))
   return [...nodes, ...edges]
@@ -308,14 +307,14 @@ function NodeDetail({ graph, node }) {
       <h4>{node.label}</h4>
       <p className="sub">
         {KIND[node.kind] ?? node.kind}
-        {node.label !== node.name && ` · 공시 이름: ${node.name}`}
+        {node.label !== node.name && `, 공시 이름: ${node.name}`}
       </p>
       {hasFigures && (
         <dl>
           {showShare && (
             <div>
               <dt>{graph.reit}의 실질 지분</dt>
-              <dd>{sharePct(node.effective_share)}</dd>
+              <dd>{sharePct(node.effective_share, node.effective_share_bound)}</dd>
             </div>
           )}
           <Money label="자산총계" value={node.total_assets_krw} asOf={node.financials_as_of} />
@@ -326,14 +325,15 @@ function NodeDetail({ graph, node }) {
       )}
       {paths.length > 0 && (
         <>
-          <p className="sub">실질 지분 = 경로별 지분율의 곱을 모두 더한 값</p>
+          <p className="sub">실질 지분 = 경로별 지분율의 곱을 모두 더한 값. 표시한 지분율은 정수로 반올림한 값이라 곱과 합이 1%p 안팎 다를 수 있음</p>
           <ul className="chain">
             {paths.map(({ trail, product }, i) => {
-              const factors = trail.filter((e) => e.basis !== 'asset').map((e) => sharePct(e.share))
+              const factors = trail.filter((e) => e.basis !== 'asset').map((e) => sharePct(e.share, e.share_bound))
+              const tiny = trail.some((e) => e.share_bound === 'below')
               return (
                 <li key={i}>
                   {[graph.reit, ...trail.map((e) => names[e.owned])].join(' → ')}: {factors.length > 1 ? `${factors.join(' × ')} = ` : ''}
-                  {sharePct(product)}
+                  {tiny ? '1% 미만' : sharePct(product)}
                 </li>
               )
             })}
@@ -342,7 +342,7 @@ function NodeDetail({ graph, node }) {
       )}
       {incoming.map((e, i) => (
         <p className="sub" key={i}>
-          {names[e.owner]}: {sharePct(e.share)}
+          {names[e.owner]}: {sharePct(e.share, e.share_bound)}
           {[BASIS[e.basis], e.as_of].some(Boolean) && ` (${[BASIS[e.basis], e.as_of].filter(Boolean).join(', ')})`}
         </p>
       ))}
@@ -354,13 +354,13 @@ function NodeDetail({ graph, node }) {
 
 function EdgeDetail({ graph, edge }) {
   const names = Object.fromEntries(graph.nodes.map((n) => [n.key, n.label]))
-  const facts = [`직접 지분 ${sharePct(edge.share)}`, BASIS[edge.basis], edge.as_of && `${edge.as_of} 기준`, ORIGIN[edge.origin]].filter(Boolean)
+  const facts = [`직접 지분 ${sharePct(edge.share, edge.share_bound)}`, BASIS[edge.basis], edge.as_of && `${edge.as_of} 기준`, ORIGIN[edge.origin]].filter(Boolean)
   return (
     <div className="graph-detail">
       <h4>
         {names[edge.owner]} → {names[edge.owned]}
       </h4>
-      <p className="sub">{facts.join(' · ')}</p>
+      <p className="sub">{facts.join(', ')}</p>
       {edge.evidence?.length > 0 && (
         <ul className="quotes">
           {edge.evidence.map((line, i) => (
@@ -420,8 +420,8 @@ function PickList({ graph, onPick }) {
                   {n.label}
                   <small>
                     {KIND[n.kind] ?? n.kind}
-                    {n.role === 'investee' && n.effective_share != null && ` · 실질 지분 ${sharePct(n.effective_share)}`}
-                    {n.borrowings_due_1y_krw > 0 && ' · 1년 안에 만기인 차입 있음'}
+                    {n.role === 'investee' && n.effective_share != null && `, 실질 지분 ${sharePct(n.effective_share, n.effective_share_bound)}`}
+                    {n.borrowings_due_1y_krw > 0 && ', 1년 안에 만기인 차입 있음'}
                   </small>
                 </button>
               </li>
@@ -435,7 +435,7 @@ function PickList({ graph, onPick }) {
               <li key={i}>
                 <button type="button" className="pick" onClick={() => onPick({ type: 'edge', id: i })}>
                   {names[e.owner]} → {names[e.owned]}
-                  <small>{e.basis === 'asset' ? '자산 보유' : `직접 지분 ${sharePct(e.share)}`}</small>
+                  <small>{e.basis === 'asset' ? '자산 보유' : `직접 지분 ${sharePct(e.share, e.share_bound)}`}</small>
                 </button>
               </li>
             ))}

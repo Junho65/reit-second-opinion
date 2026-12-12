@@ -946,6 +946,14 @@ td {
   background: var(--accent-bg);
 }
 
+/* 답할 수 있는 범위: 입력 상자 바로 아래 한 줄 */
+.ask-scope {
+  margin: 0;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
 .ask-hint {
   margin: 0;
   max-width: 40em;

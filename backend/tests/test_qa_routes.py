@@ -117,6 +117,44 @@ def test_bad_requests_are_rejected_before_any_model_call(client_for, body):
     assert fake.calls == []
 
 
+@pytest.mark.parametrize(
+    "history",
+    [
+        "앞선 대화",  # 목록이 아님
+        [{"question": "편입가는?"}],  # 답이 없음
+        [{"question": "편입가는?", "answer": 3210}],  # 글이 아님
+        [{"question": "편입가는?", "answer": "3,210억 원", "sources": []}],  # 모르는 키
+        [["편입가는?", "3,210억 원"]],  # 쌍을 객체가 아닌 목록으로
+    ],
+)
+def test_malformed_history_is_rejected_before_any_model_call(client_for, history):
+    fake = FakeClient()
+    with client_for(fake) as client:
+        assert client.post("/qa", json={"question": "그럼 롯데리츠는?", "history": history}).status_code == 422
+    assert fake.calls == []
+
+
+def test_history_is_trimmed_to_the_last_turns_and_cut_not_rejected(client_for, db):
+    history = [{"question": f"질문 {i}번", "answer": f"답 {i}번 [S{i}]"} for i in range(1, 6)]
+    history[-1]["answer"] = "다" * 5000  # 길면 자르기만 한다
+    fake = FakeClient(reply(text("리츠는 부동산투자회사다.")))
+    with client_for(fake) as client:
+        events = events_of(client.post("/qa", json={"question": "그 중 가장 큰 건?", "history": history}))
+
+    assert events[-1]["type"] == "done"
+    sent = fake.calls[0]["messages"][: fake.calls[0]["n_messages"]]
+    assert [m["content"] for m in sent] == ["질문: 질문 3번", "답 3번", "질문: 질문 4번", "답 4번", "질문: 질문 5번", "다" * 1500, "질문: 그 중 가장 큰 건?"]
+    with Session(db) as s:
+        assert s.scalars(select(QaLog)).one().history_turns == 3
+
+
+def test_without_history_the_request_is_a_single_message(client_for):
+    fake = FakeClient(reply(text("리츠는 부동산투자회사다.")))
+    with client_for(fake) as client:
+        client.post("/qa", json={"question": "리츠가 뭐야?", "history": []})
+    assert fake.calls[0]["n_messages"] == 1
+
+
 def test_without_an_api_key_the_endpoint_says_so(db, monkeypatch):
     monkeypatch.setattr(qa_routes, "api_key", lambda: None)  # 개발 PC의 .env에 키가 있어도 없는 것으로
     app.dependency_overrides[qa_routes.get_session_factory] = lambda: (lambda: Session(db))

@@ -1,2 +1,8 @@
 # 차입 조건 추출(python -m app.extraction)에만 필요하다. API 이미지에는 넣지 않는다.
 anthropic>=2,<3
+# LangGraph로 다시 짠 추출 흐름(python -m app.extraction.graph): 대조 실패 시 다시 읽기, 사람 승인에서 멈춤(interrupt), SQLite 체크포인터.
+# 체크포인트 형식과 interrupt가 langgraph-checkpoint와 langchain-core에 있어 함께 고정한다(2026-12-12 backend/.venv에 설치한 버전).
+langgraph==1.3.3
+langgraph-checkpoint==4.3.2
+langgraph-checkpoint-sqlite==3.2.0
+langchain-core==1.9.4

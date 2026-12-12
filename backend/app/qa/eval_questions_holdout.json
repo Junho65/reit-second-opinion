@@ -105,7 +105,8 @@
   "question": "이지스레지던스리츠의 최대주주는 누구고 지분율은 얼마야?",
   "expect": {
    "tools": [
-    "search_disclosures"
+    "search_disclosures",
+    "get_ownership"
    ]
   }
  },

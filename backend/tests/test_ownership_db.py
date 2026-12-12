@@ -22,7 +22,7 @@ from app.ownership.build import build_graph
 from app.ownership.graph import CycleError, effective_shares, neighborhood
 from app.ownership.names import entity_key, reit_key
 from app.ownership.store import GraphUnavailable
-from app.routes.graph import get_store
+from app.routes.graph import coarse_share, get_store
 from app.sources.http import SourceError
 
 TODAY = date(2026, 11, 5)
@@ -412,15 +412,26 @@ def test_graph_response_carries_effective_shares_roles_and_sources(client):
     nodes = {n["label"]: n for n in body["nodes"]}
     assert nodes["이지스레지던스리츠"]["role"] == "root" and nodes["이지스레지던스리츠"]["effective_share"] == 1.0
     f151 = nodes["이지스 151호"]
-    assert f151["role"] == "investee" and f151["effective_share"] == pytest.approx(0.50512, abs=1e-5)
+    # 지분율은 정수 %로 반올림해 내보낸다(50.512% -> 51%). 정밀한 값은 공시 원문 링크로 본다.
+    assert f151["role"] == "investee" and f151["effective_share"] == 0.51 and f151["effective_share_bound"] is None
     assert f151["liabilities_krw"] == 832_472_804_000
     assert f151["source_url"] == "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260911000326"
     illini = nodes["Illini Tower(일리노이)"]
+    assert illini["effective_share"] == 0.99 and illini["effective_share_bound"] == "above"  # 99.98%를 100%로 올리지 않는다
     assert illini["borrowings_due_1y_krw"] == 101_388 * 1_000_000  # 화면에서 주황색으로 칠할 값
     edges = {(e["owner"], e["owned"]): e for e in body["edges"]}
     direct = edges[(reit_key("01436628"), entity_key("이지스제151호전문투자형사모부동산투자유한회사"))]
-    assert direct["share"] == pytest.approx(0.4625) and direct["origin"] == "curated" and len(direct["evidence"]) == 2
+    assert direct["share"] == 0.46 and direct["share_bound"] is None and direct["origin"] == "curated" and len(direct["evidence"]) == 2
     assert any("좌수" in note for note in body["notes"])
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [(None, (None, None)), (0.0, (0.0, None)), (0.003, (0.0, "below")), (0.0099, (0.0, "below")), (0.01, (0.01, None)),
+     (0.4625, (0.46, None)), (0.50512, (0.51, None)), (0.99, (0.99, None)), (0.9998, (0.99, "above")), (1.0, (1.0, None))],
+)
+def test_shares_are_rounded_to_whole_percent_without_turning_small_stakes_into_zero_or_near_full_into_full(value, expected):
+    assert coarse_share(value) == expected
 
 
 def test_a_dart_only_reit_shows_holders_and_a_warning(client):

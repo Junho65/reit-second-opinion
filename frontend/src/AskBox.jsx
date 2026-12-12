@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { EXAMPLES, MAX_QUESTION, notReadyNotice } from './qaShared.js'
+import { EXAMPLES, MAX_QUESTION, SCOPE, notReadyNotice } from './qaShared.js'
 import { go } from './route.js'
 import { useApi } from './useApi.js'
 
@@ -63,7 +63,7 @@ export default function AskBox() {
           maxLength={MAX_QUESTION}
           placeholder="예) 롯데리츠의 1년 안에 만기가 오는 차입은 얼마인가?"
           enterKeyHint="send"
-          aria-describedby="ask-keys ask-hint"
+          aria-describedby="ask-scope ask-keys ask-hint"
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={onKeyDown}
         />
@@ -81,6 +81,10 @@ export default function AskBox() {
           </button>
         </div>
       </div>
+
+      <p id="ask-scope" className="ask-scope">
+        {SCOPE}
+      </p>
 
       <div className="ask-try">
         <p className="ask-caption">예시 질문</p>
