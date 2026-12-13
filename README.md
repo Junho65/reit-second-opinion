@@ -30,16 +30,19 @@ graph LR;
 	api --> pg[("Postgres + pgvector")];
 	api --> neo[("Neo4j 지분 그래프")];
 	api -->|"근거 Q&A"| claude[Anthropic API];
-	subgraph batch["로컬 배치"]
-		src["OpenDART, ECOS, 공공데이터포털, 해외 기준금리"] --> jobs["수집, 추출과 승인, 계산"];
-		bundle["학습 번들"] --> jobs;
+	subgraph batch["로컬 배치 (개발자 PC)"]
+		src["OpenDART, ECOS, 공공데이터포털, 해외 기준금리"] --> collect["수집: 공시, 시세, 금리"];
+		collect --> extract["차입 조건 추출 (LangGraph): 추출, 검증, 사람 승인"];
+		extract -->|"승인한 차입"| calc["계산: 편입가 검증, 차환 후 배당"];
+		bundle["학습 번들"] --> calc;
 	end
-	jobs -->|"차입 조건 추출"| claude;
-	jobs --> pg;
+	extract -->|"추출 호출"| claude;
+	collect --> pg;
+	calc -->|"계산 결과"| pg;
 	pg -->|"적재"| neo;
 ```
 
-편입가 검증과 차환 후 배당 API는 모델이나 엔진을 돌리지 않고 배치가 미리 계산해 둔 표(`valuation_cache`, `refi_cache`)를 읽는다. 지분 그래프 API는 요청 때 Neo4j에서 실질 지분을 계산하고, 근거 Q&A는 질문마다 검색과 모델 호출을 한다. 학습과 배치는 로컬에서 돌리고 결과 DB를 서버에 올린다(`deploy/README.md`).
+편입가 검증과 차환 후 배당 API는 모델이나 엔진을 돌리지 않고 배치가 미리 계산해 둔 표(`valuation_cache`, `refi_cache`)를 읽는다. 지분 그래프 API는 요청 때 Neo4j에서 실질 지분을 계산하고, 근거 Q&A는 질문마다 검색과 모델 호출을 한다. 학습과 배치는 로컬에서 돌리고 결과 DB를 서버에 올린다(`deploy/README.md`). 로컬 배치 중 차입 조건 추출은 LangGraph StateGraph로 짰고, 사람 승인 단계에서 멈춰 기다린다(아래 "차입 조건 추출을 LangGraph로").
 
 ## 실행
 
