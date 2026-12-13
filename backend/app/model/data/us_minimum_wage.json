@@ -1,5 +1,5 @@
 {
- "_readme": "US minimum wages for investor_tools/modeling/us_minimum_wage.py (price model residential term, user's decision 2026-09-29). Every rate from an official source (entry `sources`): US DOL, state labor agencies, city/county governments. Researched as the rate in force on reference_date; schedules carry the effective date and any change already scheduled. `confirmed: false` = the rate could not be confirmed from an official source -- the lookup refuses (NaN) inside it rather than use the state rate. Re-collect when MIN_WAGE_AS_OF moves. Boundaries: us_minimum_wage_boundaries.geojson (fetch_us_minimum_wage_boundaries).",
+ "_readme": "US minimum wages for investor_tools/modeling/us_minimum_wage.py (price model residential term). Every rate from an official source (entry `sources`): US DOL, state labor agencies, city/county governments. Researched as the rate in force on reference_date; schedules carry the effective date and any change already scheduled. `confirmed: false` = the rate could not be confirmed from an official source -- the lookup refuses (NaN) inside it rather than use the state rate. Re-collect when MIN_WAGE_AS_OF moves. Boundaries: us_minimum_wage_boundaries.geojson (fetch_us_minimum_wage_boundaries).",
  "reference_date": "2026-09-28",
  "compiled_on": "2026-09-29",
  "federal": {

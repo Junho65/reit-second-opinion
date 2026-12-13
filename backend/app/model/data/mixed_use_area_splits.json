@@ -1,5 +1,5 @@
 {
-  "description": "Per-asset floor-area weights for Mixed-use ('type': Mixed) comps and REIT assets. Read by investor_tools.subtype_taxonomy.compute_type_dummies to weight the Mixed parent type_ dummies by each use's floor-area share (instead of a flat 1.0), so they sum to 1. Keyed by normalized asset name and/or address; an asset with no entry here has its subtype components split equally. RULE (revised 2026-09-14 on the user's decision): weight by the floor area of every revenue use on any floor, basement included, so basement shops and restaurants count toward Retail; normalize to sum 1. Parking, mechanical space and storage map to no property type and are excluded -- EXCEPT a separate parking structure or parking stake bought in the same deal as the main asset, which a comp names as a 'Parking' subtype component (user's decision 2026-09-15): that component weighs as Industrial by its bought area. Prefer per-use areas from the building register's floor overview (층별개요) or the owner's own lease disclosure over floor counts. Where a register row mixes a revenue use with non-revenue space, take the revenue use's area from a disclosure; each entry's note says how its mixed rows were treated.",
+  "description": "Per-asset floor-area weights for Mixed-use ('type': Mixed) comps and REIT assets. Read by investor_tools.subtype_taxonomy.compute_type_dummies to weight the Mixed parent type_ dummies by each use's floor-area share (instead of a flat 1.0), so they sum to 1. Keyed by normalized asset name and/or address; an asset with no entry here has its subtype components split equally. RULE (revised 2026-09-14): weight by the floor area of every revenue use on any floor, basement included, so basement shops and restaurants count toward Retail; normalize to sum 1. Parking, mechanical space and storage map to no property type and are excluded -- EXCEPT a separate parking structure or parking stake bought in the same deal as the main asset, which a comp names as a 'Parking' subtype component: that component weighs as Industrial by its bought area. Prefer per-use areas from the building register's floor overview (층별개요) or the owner's own lease disclosure over floor counts. Where a register row mixes a revenue use with non-revenue space, take the revenue use's area from a disclosure; each entry's note says how its mixed rows were treated.",
   "assets": [
     {
       "names": [
@@ -28,7 +28,7 @@
         "Office": 0.39443771139785966,
         "Retail": 0.03696046513470053
       },
-      "note": "Building register floor overview (층별개요, 수송동 156, 광화문G타워): hotel 13,325.7㎡ above ground + B2 hotel amenities and storage 1,030.7㎡, counted as hotel on the user's decision 2026-09-14; office 9,522.7 above ground + B1 office 436.3; retail = above-ground shops 398.0 + bank branch 45.3 + snack bar 21.5 + B1 shop 468.4. Total 25,248.6㎡. Parking, mechanical and electrical rooms and storage (B1 staff lounge and storage 922.9, B3-B4 storage) are excluded. The hotel is 신라스테이 광화문, master-leased to Hotel Shilla to about 2030-12."
+      "note": "Building register floor overview (층별개요, 수송동 156, 광화문G타워): hotel 13,325.7㎡ above ground + B2 hotel amenities and storage 1,030.7㎡, counted as hotel; office 9,522.7 above ground + B1 office 436.3; retail = above-ground shops 398.0 + bank branch 45.3 + snack bar 21.5 + B1 shop 468.4. Total 25,248.6㎡. Parking, mechanical and electrical rooms and storage (B1 staff lounge and storage 922.9, B3-B4 storage) are excluded. The hotel is 신라스테이 광화문, master-leased to Hotel Shilla to about 2030-12."
     },
     {
       "names": [
@@ -173,7 +173,7 @@
         "Office": 0.7870652894945956,
         "Industrial": 0.21293471050540436
       },
-      "note": "Comp row (NH올원리츠's 2025-05-14 purchase, subtype Office + Parking). NH올원리츠 투자설명서 rcp 20250829000112: one 2,400억 price for 하이트진로 서초사옥 6~17층 21,582.44㎡ and 마티스 주차장 5,838.97㎡ (지하1층~5층 전체 지분의 48.64%, 서초동 1426-5). The parking stake weighs as Industrial by its bought area (user's decision 2026-09-15). The REIT asset row of the same name is type Office, so these weights do not reach it."
+      "note": "Comp row (NH올원리츠's 2025-05-14 purchase, subtype Office + Parking). NH올원리츠 투자설명서 rcp 20250829000112: one 2,400억 price for 하이트진로 서초사옥 6~17층 21,582.44㎡ and 마티스 주차장 5,838.97㎡ (지하1층~5층 전체 지분의 48.64%, 서초동 1426-5). The parking stake weighs as Industrial by its bought area. The REIT asset row of the same name is type Office, so these weights do not reach it."
     },
     {
       "names": [
@@ -186,7 +186,7 @@
         "Office": 0.5676798302447781,
         "Industrial": 0.43232016975522203
       },
-      "note": "Comp row (NH올원리츠's 2020-01-07 purchase, subtype Office + Parking). NH올원리츠 투자설명서 rcp 20250829000112: one 1,902억 price for 분당스퀘어 업무시설 지상 9~20층 27,073.9㎡ and 비전월드 주차장 (서현동 256) 지하1층 일부·지상 4~7층 20,618.3㎡. The parking floors weigh as Industrial by their bought area (user's decision 2026-09-15). The REIT asset row of the same name is type Office, so these weights do not reach it."
+      "note": "Comp row (NH올원리츠's 2020-01-07 purchase, subtype Office + Parking). NH올원리츠 투자설명서 rcp 20250829000112: one 1,902억 price for 분당스퀘어 업무시설 지상 9~20층 27,073.9㎡ and 비전월드 주차장 (서현동 256) 지하1층 일부·지상 4~7층 20,618.3㎡. The parking floors weigh as Industrial by their bought area. The REIT asset row of the same name is type Office, so these weights do not reach it."
     },
     {
       "names": [
