@@ -10,13 +10,13 @@
 | `pooled_price_features.py` | `investor_tools/modeling/pooled_price_features.py` | `b4f5482830ad65b6963498197037383033df5502` | `7e85d30d402602f13df0683f8f248087e52c1f3f2f600fa69a2f800c6253fce2` | 없음 |
 | `subtype_taxonomy.py` | `investor_tools/subtype_taxonomy.py` | `de71932cc203fa6d8b6c5b9b8b3766e58f6b81be` | `9965d015c73117c362952546cbc9ef48e6a008b4127a9b2264ba749846a3d497` | `investor_tools.paths` import 1줄을 `data/` 경로로, 주석 |
 | `us_minimum_wage.py` | `investor_tools/modeling/us_minimum_wage.py` | `56a7c6de7759801eb2bfd245273d731d4a4047e3` | `fa732afeab476455685073ea1f660fa4ae52028ae72b99ddb87f73e5686fd138` | 데이터 경로 3줄 |
-| `data/mixed_use_area_splits.json` | `data/reference/mixed_use_area_splits.json` | | `f861c839e6a38a44088c31cea4ea4d3a98b4889b86d07db8b19d433a37d90859` | 없음 |
-| `data/us_minimum_wage.json` | `data/reference/us_minimum_wage.json` | | `b043dab3d0d695bd0969f112f88f3adf0d4395a5a179647512490053b4d53507` | 없음 |
+| `data/mixed_use_area_splits.json` | `data/reference/mixed_use_area_splits.json` | | `f861c839e6a38a44088c31cea4ea4d3a98b4889b86d07db8b19d433a37d90859` | 설명 문자열의 귀속 표현 |
+| `data/us_minimum_wage.json` | `data/reference/us_minimum_wage.json` | | `b043dab3d0d695bd0969f112f88f3adf0d4395a5a179647512490053b4d53507` | 설명 문자열의 귀속 표현 |
 | `data/us_minimum_wage_boundaries.geojson` | `data/reference/us_minimum_wage_boundaries.geojson` | | `cacbb7217485dce868e160f9a055ae611d0bdef59f1f4be8c7021362c0251caa` | 없음 |
 
 `builders_model.py`의 코드에서 고친 곳은 `investor_tools.*` import를 이 패키지로 바꾼 11줄이다(주석에 남은 `investor_tools` 언급은 그대로 뒀다).
 
-이 파일들은 이 과목 이전에 작성자가 따로 진행한 개인 프로젝트(milleans)의 코드다. 원본 주석에는 그 프로젝트를 AI 코딩 도구와 함께 개발하며 남긴 설계 결정 기록("user's decision 2026-09-29" 같은 귀속 표현과, 결정 때 쓴 한국어 문장 인용)이 있었다. 2026-12-13에 `builders_model.py`와 `subtype_taxonomy.py`의 주석에서 그 귀속 표현과 인용만 지우고("decided 2026-09-29" 식으로), 결정 날짜와 측정 근거는 남겼다. 같은 이유로 `FIXED_TIME_RATES_SOURCES`(출처 설명, 코드에서 읽지 않음)의 문자열 1줄도 고쳤다. 남은 "user"는 데이터센터의 실사용자(end user)를 뜻한다.
+이 파일들은 이 과목 이전에 작성자가 따로 진행한 개인 프로젝트(milleans)의 코드다. 원본 주석에는 그 프로젝트를 AI 코딩 도구와 함께 개발하며 남긴 설계 결정 기록("user's decision 2026-09-29" 같은 귀속 표현과, 결정 때 쓴 한국어 문장 인용)이 있었다. 2026-12-13에 `builders_model.py`와 `subtype_taxonomy.py`의 주석, 데이터 JSON 2개의 설명 문자열(모델이 읽는 값은 그대로)에서 그 귀속 표현과 인용만 지우고("decided 2026-09-29" 식으로), 결정 날짜와 측정 근거는 남겼다. 같은 이유로 `FIXED_TIME_RATES_SOURCES`(출처 설명, 코드에서 읽지 않음)의 문자열 1줄도 고쳤다. 남은 "user"는 데이터센터의 실사용자(end user)를 뜻한다.
 
 원본이 CRLF라서 `.py`는 LF로 바꿨다. 표의 SHA-256은 milleans 원본(CRLF) 바이트의 값이라, 고친 파일(`builders_model.py`, `subtype_taxonomy.py`, `us_minimum_wage.py`)은 이 값과 같지 않다. milleans는 복사한 뒤에도 계속 바뀌었으므로 비교는 복사한 시점의 커밋과 한다. 주석 줄을 무시하고 비교하면 코드에서 다른 줄은 import 11줄과 위 문자열 1줄뿐이다.
 
