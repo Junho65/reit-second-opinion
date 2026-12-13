@@ -150,16 +150,74 @@ export function refinancingFinding(items) {
   }
 }
 
-// 맨 위 한 줄(dateline): 이 화면의 값이 어느 모델과 어느 기준일로 계산됐는지. 없는 항목은 뺀다.
+// 기준금리 코드의 화면 이름. API와 캐시의 문자열은 코드 그대로 두고 화면에서만 바꾼다.
+export const BENCHMARK_LABELS = {
+  CD_91D: 'CD 91일',
+  KTB_3Y: '국고채 3년',
+  KTB_5Y: '국고채 5년',
+  SOFR: 'SOFR',
+  EURIBOR_3M: 'EURIBOR 3개월',
+  SONIA: 'SONIA',
+  MOR_3M: 'MOR 3개월',
+  MOR_6M: 'MOR 6개월',
+  OTHER: '기타 기준금리',
+}
+
+// 목록에 없는 MOR 만기(MOR_12M 등)도 같은 규칙으로 읽는다. 모르는 코드는 그대로 둔다.
+export function benchmarkName(code) {
+  if (Object.hasOwn(BENCHMARK_LABELS, code ?? '')) return BENCHMARK_LABELS[code]
+  const mor = /^MOR_(\d+)M$/.exec(code ?? '')
+  return mor ? `MOR ${mor[1]}개월` : code
+}
+
+// 받침 유무에 따라 고르는 조사 짝(받침 없음, 받침 있음). '로/으로'는 받침이 ㄹ일 때도 '로'다.
+// 정규식에서 '으로'가 '로'보다 먼저 맞도록 받침 있는 꼴을 앞에 둔다.
+const PARTICLES = [
+  ['는', '은'],
+  ['가', '이'],
+  ['를', '을'],
+  ['와', '과'],
+  ['로', '으로'],
+]
+const PARTICLE_ALTERNATION = PARTICLES.flatMap(([plain, final]) => [final, plain]).join('|')
+// 조사는 한 글자로 끝날 때만 본다('CD_91D가산금리'의 '가'는 조사가 아니다).
+const CODE_IN_TEXT = new RegExp(`(?<![A-Za-z0-9_])(${Object.keys(BENCHMARK_LABELS).join('|')}|MOR_\\d+M)(?![A-Za-z0-9_])(?:(${PARTICLE_ALTERNATION})(?![가-힣]))?`, 'g')
+
+function finalOf(word) {
+  const code = word.charCodeAt(word.length - 1) - 0xac00
+  return code >= 0 && code <= 11171 ? code % 28 : null
+}
+
+// 서버 문장 속 기준금리 코드를 화면 이름으로 바꾼다. 바로 뒤 조사는 바뀐 이름의 받침에 맞춘다('MOR_3M는' → 'MOR 3개월은').
+export function readableCodes(text) {
+  if (typeof text !== 'string') return text
+  const replaced = text.replace(CODE_IN_TEXT, (_, code, particle) => {
+    const name = benchmarkName(code)
+    if (!particle) return name
+    const final = finalOf(name)
+    const pair = PARTICLES.find((p) => p.includes(particle))
+    if (final == null) return name + particle
+    const takesFinalForm = pair[0] === '로' ? final !== 0 && final !== 8 : final !== 0
+    return name + pair[takesFinalForm ? 1 : 0]
+  })
+  // '기준금리 OTHER'가 '기준금리 기타 기준금리'로 겹치지 않게 한다.
+  return replaced.replaceAll('기준금리 기타 기준금리', '기타 기준금리')
+}
+
+// 맨 위 한 줄(dateline): 이 화면의 값이 어느 모델과 어느 기준일로, 언제 계산됐는지. 없는 항목은 뺀다.
+// 계산일은 편입가 검증과 차환 후 배당의 계산 시각(UTC)을 날짜로 합쳐, 여럿이면 범위로 쓴다.
 export function datelineItems(valuation, refinancing) {
   const uniq = (list) => [...new Set(list.filter(Boolean))]
+  const span = (list) => (list.length === 1 ? list[0] : `${list[0]}~${list.at(-1)}`)
   const models = uniq((valuation ?? []).map((i) => i.model_version))
   const asOf = uniq((refinancing ?? []).map((i) => i.as_of))
   const snapshots = uniq((refinancing ?? []).map((i) => i.snapshot_as_of)).sort()
+  const computed = uniq([...(valuation ?? []), ...(refinancing ?? [])].map((i) => i.computed_at?.slice(0, 10))).sort()
   const items = []
   if (models.length) items.push(`추정 모델 ${models.join(', ')}`)
   if (asOf.length) items.push(`기준금리 ${asOf.sort().at(-1)}`)
-  if (snapshots.length) items.push(snapshots.length === 1 ? `차입 공시 기준일 ${snapshots[0]}` : `차입 공시 기준일 ${snapshots[0]}~${snapshots.at(-1)}`)
+  if (snapshots.length) items.push(`차입 공시 기준일 ${span(snapshots)}`)
+  if (computed.length) items.push(`계산일 ${span(computed)}`)
   return items
 }
 

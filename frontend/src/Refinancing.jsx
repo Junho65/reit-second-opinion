@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Callout, Empty, LoadError, Loading } from './ui.jsx'
-import { attributedOf, baseScenario, loanTotal, scenarioChange } from './findings.js'
+import { attributedOf, baseScenario, benchmarkName, loanTotal, readableCodes, scenarioChange } from './findings.js'
 import { MINUS, eok, money, moneyParts, moneyRange, pct, periodName, rangeOf, signed, signedPct, signedRange, won } from './format.js'
 import { sharePct } from './share.js'
 import './refinancing.css'
@@ -24,20 +24,10 @@ function pctRange(low, high) {
 }
 
 const KRW_BENCHMARKS = ['CD_91D', 'KTB_3Y', 'KTB_5Y']
-const labels = {
-  CD_91D: 'CD 91일',
-  KTB_3Y: '국고채 3년',
-  KTB_5Y: '국고채 5년',
-  SOFR: 'SOFR',
-  EURIBOR_3M: 'EURIBOR 3개월',
-  SONIA: 'SONIA',
-  MOR_3M: 'MOR 3개월',
-  MOR_6M: 'MOR 6개월',
-}
 
 // 기준금리 값과 읽은 날. 월평균 값(EURIBOR)은 어느 달 평균인지, 기준일보다 앞선 값은 그 날짜를 같이 보여 준다.
 function benchText(code, b, asOf) {
-  const name = labels[code] ?? code
+  const name = benchmarkName(code)
   if (b.monthly_average) return `${name} ${pct(b.value_pct)}(${(b.as_of ?? '').slice(0, 7)} 월평균)`
   if (b.as_of && b.as_of !== asOf) return `${name} ${pct(b.value_pct)}(${b.as_of.slice(5)} 기준)`
   return `${name} ${pct(b.value_pct)}`
@@ -104,7 +94,8 @@ function Lead({ item }) {
   if (converts(item)) {
     const c = item.current_dps
     const d = deltaOf(base, c)
-    const end = item.dps_period_end ? `(${item.dps_period_end} 결산)` : ''
+    // dps_period_end는 사업보고서의 결산일이거나 금전배당결정의 배당기준일이라 둘 다에 맞는 '기준'으로 쓴다.
+    const end = item.dps_period_end ? `(${item.dps_period_end} 기준)` : ''
     hero = { from: num(c), to: rangeOf(base.dps_low, base.dps_high, num), name }
     sentences.push(`현재 ${name} 배당 ${won(c)}${end}, 현재 금리 기준 차환 후 ${hero.to}원.`)
     sentences.push(d.flat ? '현재 대비 변화 없음.' : `현재 대비 ${d.won}원(${d.pct}).`)
@@ -291,7 +282,7 @@ function Scenarios({ item }) {
 
 function rateText(a) {
   if (a.rate_pct != null) return `금리 ${pct(a.rate_pct)}`
-  if (a.benchmark && a.spread_pct != null) return `${a.benchmark} + ${pct(a.spread_pct)}`
+  if (a.benchmark && a.spread_pct != null) return `${benchmarkName(a.benchmark)} + ${pct(a.spread_pct)}`
   return '금리 미확정'
 }
 
@@ -353,7 +344,7 @@ function fieldText(name, value) {
   const label = FIELD_LABELS[name] ?? name
   if (name === 'rate_pct' || name === 'spread_pct') return `${label} ${exactPct(value)}`
   if (name === 'rate_type') return `${label} ${RATE_TYPES[value] ?? value}`
-  if (name === 'benchmark_index') return `${label} ${labels[value] ?? value}`
+  if (name === 'benchmark_index') return `${label} ${benchmarkName(value)}`
   return `${label} ${value}`
 }
 
@@ -396,7 +387,7 @@ function Corrections({ corrected }) {
                         </a>
                       </span>
                     ))}
-                    {c.note && <small>{c.note}</small>}
+                    {c.note && <small>{readableCodes(c.note)}</small>}
                   </li>
                 ))}
               </ul>
@@ -444,14 +435,14 @@ function Loans({ item }) {
                     <td className="c-name">
                       {l.name}
                       <small>
-                        {l.rate_basis} · 가산금리: {l.spread_basis}
+                        {readableCodes(l.rate_basis)} · 가산금리: {readableCodes(l.spread_basis)}
                       </small>
-                      {l.benchmark_basis && l.benchmark_basis !== '공시된 기준금리' && <small>기준금리: {l.benchmark_basis}</small>}
-                      {attributed && l.share_basis && <small>{l.share_basis}</small>}
+                      {l.benchmark_basis && l.benchmark_basis !== '공시된 기준금리' && <small>기준금리: {readableCodes(l.benchmark_basis)}</small>}
+                      {attributed && l.share_basis && <small>{readableCodes(l.share_basis)}</small>}
                     </td>
                     <td className="c-amt num">
                       {eok(l.principal_krw)}
-                      {foreign && l.principal_basis && <small>{l.principal_basis}</small>}
+                      {foreign && l.principal_basis && <small>{readableCodes(l.principal_basis)}</small>}
                       {attributed && (
                         <small>
                           리츠 귀속 {sharePct(l.share, l.share_bound)} → {eok(attributedOf(l))}
@@ -460,7 +451,7 @@ function Loans({ item }) {
                     </td>
                     <td className="num">{pct(l.current_rate_pct)}</td>
                     <td>
-                      {labels[l.benchmark] ?? l.benchmark} {bm == null ? '' : pct(bm.value_pct)}
+                      {benchmarkName(l.benchmark)} {bm == null ? '' : pct(bm.value_pct)}
                       {bm?.monthly_average ? '(월평균)' : ''} + {spread}
                     </td>
                     <td>{l.maturity_date}</td>
@@ -497,7 +488,7 @@ function Excluded({ item }) {
             {excluded.map((e, i) => (
               <li key={i}>
                 {e.name}
-                {e.principal_krw != null && ` (${eok(e.principal_krw)})`}: {e.reason}
+                {e.principal_krw != null && ` (${eok(e.principal_krw)})`}: {readableCodes(e.reason)}
               </li>
             ))}
           </ul>
@@ -527,6 +518,12 @@ function Entry({ item }) {
         <p className="entry-meta meta-list">
           <span>차입 공시 기준일 {item.snapshot_as_of ?? '없음(확인한 공시만)'}</span>
           <span>기준금리 {item.as_of}</span>
+          {item.computed_at && <span>계산일 {item.computed_at.slice(0, 10)}</span>}
+          {item.horizon_from && item.horizon_to && (
+            <span>
+              대상 만기 {item.horizon_from}~{item.horizon_to}
+            </span>
+          )}
         </p>
       </header>
 
@@ -536,11 +533,11 @@ function Entry({ item }) {
       {notes.length > 0 && (
         <Callout tone="info">
           {notes.length === 1 ? (
-            <p>{notes[0]}</p>
+            <p>{readableCodes(notes[0])}</p>
           ) : (
             <ul className="note-list">
               {notes.map((note) => (
-                <li key={note}>{note}</li>
+                <li key={note}>{readableCodes(note)}</li>
               ))}
             </ul>
           )}
@@ -551,6 +548,7 @@ function Entry({ item }) {
         <span className="assume-label">가정</span>{' '}
         {bench.length > 0 ? `만기 차입을 ${bench.map(([code, b]) => benchText(code, b, item.as_of)).join(', ')} 기준에 가산금리를 더한 금리로 재조달.` : '만기 차입을 기준금리에 가산금리를 더한 금리로 재조달.'}{' '}
         가산금리는 공시 값, 없으면 같은 유형 공시 차입의 16~84% 분위(외화 차입은 같은 통화의 공시 가산금리 분포). 추정치이며 확정이 아니다.
+        금리 ±1%p 시나리오는 대상 만기 안 차입의 차환 금리에만 적용, 그 뒤 만기인 변동금리 차입의 이자 변화는 미반영.
         {fx.length > 0 &&
           ` 외화 차입은 ${fx.map(([currency, f]) => `${currency} ${rate2(f.krw_per_unit)}원`).join(', ')}(${(fx[0][1].as_of ?? '').slice(5)} 기준) 환율로 원화로 바꿨고, 환위험 회피와 금리 헤지(스왑)는 반영하지 못했다.`}
         {withDps && ' 주가는 현재 주가와 연 배당의 비율을 그대로 둔 환산값이며 주가 전망을 제시하지 않는다.'}

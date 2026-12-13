@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from app.current_debts import load_debt_view
 from app.debt_corrections import (
     CORRECTIONS,
+    DUPLICATE_LINKS,
     KTOP_BENCHMARKS,
     KTOP_RATES,
     SHINHAN_HEADER,
@@ -85,6 +86,21 @@ def test_nh_rows_add_up_to_the_listed_amount_and_rate(item):
     weighted = (sum(rate * amount for _, rate, amount in loans) / total).quantize(D("0.0001"))
     assert weighted == item.values["rate_pct"]
     assert ("가중평균" in item.note) == (len({rate for _, rate, _ in loans}) > 1)
+
+
+def test_each_double_counted_list_adds_up_to_the_amount_of_its_filing():
+    """두 번 센 차입: 일괄 적재 행(대주별)의 금액을 합치면 같은 돈을 적은 공시(근거)의 차입금액(원)이다.
+    이미 만기가 지나 차환된 차입(한화리츠 전단채)은 그 차환 행에 이으므로 근거 공시와 잇는 행의 공시가 다를 수 있다."""
+    groups: dict[tuple, list[Link]] = {}
+    for item in DUPLICATE_LINKS:
+        if isinstance(item.row, Listed):
+            groups.setdefault((item.reit, item.row.file, item.new), []).append(item)
+    assert len(groups) == 4
+    for (_, _, new), items in groups.items():
+        source = items[0].sources[0]
+        filed = [line for line in source.evidence if line.startswith("차입금액(원)|")]
+        assert len(filed) == 1
+        assert sum(D(item.row.amount_million_krw) for item in items) * 1_000_000 == D(filed[0].split("|")[1].replace(",", ""))
 
 
 SRC = Source("20260101000001", "가리츠 사업보고서", "2026-03-01", ("근거 줄",))
@@ -167,7 +183,7 @@ TODAY = date(2026, 11, 26)
 FILED = "20260301000001"
 
 
-def base_debt(reit_id: int, lender: str, amount: int, **kw) -> Debt:
+def base_debt(reit_id: int, lender: str | None, amount: int, **kw) -> Debt:
     return Debt(
         reit_id=reit_id, instrument="loan", lender=lender, amount_million_krw=amount, snapshot_as_of=SNAPSHOT,
         import_source=f"milleans:{FILE}", **kw,
@@ -211,7 +227,7 @@ def src(*evidence: str) -> Source:
     return Source("20260301000002", "가리츠 분기보고서 (2026.09)", "2026-11-10", evidence or ("근거",))
 
 
-def listed(lender: str, amount: str = "1000", maturity: str | None = None) -> Listed:
+def listed(lender: str | None, amount: str = "1000", maturity: str | None = None) -> Listed:
     return Listed(FILE, lender, amount, SNAPSHOT.isoformat(), maturity)
 
 
@@ -310,6 +326,20 @@ def test_a_row_that_is_not_in_the_database_is_reported_and_left_alone(seeded, it
         assert [r.status for r in apply_corrections(session, (item,))] == ["no_row"]
     a = rows(seeded)["A은행:False"]
     assert a.rate_pct is None and a.superseded_by_id is None and a.corrections is None
+
+
+def test_a_listed_row_without_a_lender_is_found_by_its_missing_lender(seeded):
+    """대주 칸이 빈 일괄 적재 행(사모사채 등)은 대주 None으로 찾는다. 대주가 있는 같은 금액의 행과는 섞이지 않는다."""
+    with Session(seeded) as session, session.begin():
+        session.add(base_debt(session.scalar(select(Reit.id)), None, 700))
+    same = Link("가리츠", listed(None, "700"), Filed(FILED), (src("차입금액(원)|700,000,000"),), "같은 차입")
+    other = Fill("가리츠", listed(None, "1000"), {"rate_pct": D("4")}, "2025-12-31", (src(),))
+    with Session(seeded) as session, session.begin():
+        assert [r.status for r in apply_corrections(session, (same, other))] == ["set", "no_row"]
+    by = rows(seeded)
+    assert by["None:False"].superseded_by_id == by["None:True"].id
+    assert by["A은행:False"].rate_pct is None
+    assert "대주 없음" in same.row.describe()
 
 
 def test_a_debt_already_replaced_by_another_row_is_not_relinked(seeded):

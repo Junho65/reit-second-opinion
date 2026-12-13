@@ -395,6 +395,16 @@ function Key() {
   )
 }
 
+// 표 위 한 줄: 어떤 자산을 추정하고 어떤 자산을 추정하지 않는지. 추정한 곳 수는 데이터에서 센다.
+function Scope({ count }) {
+  return (
+    <p className="assume" style={{ marginTop: 0, marginBottom: '20px' }}>
+      <span className="assume-label">추정 대상</span> 표본에 같은 건물의 행이 있는 국내 사무소 {count}곳. 그 밖의 편입
+      자산(호텔, 소규모 상가, 구분소유 등)과 해외 자산은 같은 건물의 표본이 없어 미추정.
+    </p>
+  )
+}
+
 function Ledger({ model }) {
   const { rows, axis } = model
   return (
@@ -450,7 +460,13 @@ export default function Valuation({ data, error, onRetry }) {
   if (error) body = <LoadError onRetry={onRetry}>편입가 검증을 불러오지 못했다({error})</LoadError>
   else if (data == null) body = <Loading label="편입가 검증을 불러오는 중" cards={2} />
   else if (!model) body = <Empty>아직 계산된 추정 가치가 없다</Empty>
-  else body = <Ledger model={model} />
+  else
+    body = (
+      <>
+        <Scope count={model.rows.length} />
+        <Ledger model={model} />
+      </>
+    )
 
   return <div className="valuation">{body}</div>
 }

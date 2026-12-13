@@ -2,7 +2,21 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { MINUS, moneyRange, rangeOf, signedPct, signedRange } from './format.js'
-import { BRIEF_NOTICE, attributedOf, datelineItems, dividendChange, loanTotal, priceRatio, refinancingFinding, rosterRows, sideOf, sortLedger, valuationFinding } from './findings.js'
+import {
+  BRIEF_NOTICE,
+  attributedOf,
+  benchmarkName,
+  datelineItems,
+  dividendChange,
+  loanTotal,
+  priceRatio,
+  readableCodes,
+  refinancingFinding,
+  rosterRows,
+  sideOf,
+  sortLedger,
+  valuationFinding,
+} from './findings.js'
 import { sharePct } from './share.js'
 
 const asset = (over) => ({
@@ -164,6 +178,29 @@ test('datelineItems: 있는 항목만, 기준일이 여럿이면 범위로', () 
   assert.deepEqual(datelineItems(null, null), [])
   const two = datelineItems([], [reit({}), reit({ reit_id: 2, snapshot_as_of: '2026-03-31' })])
   assert.ok(two.includes('차입 공시 기준일 2026-03-31~2026-06-30'))
+})
+
+test('datelineItems: 계산일은 계산 시각의 날짜, 여럿이면 범위로', () => {
+  const one = datelineItems([asset({ computed_at: '2026-11-26T10:42:21Z' })], [reit({ computed_at: '2026-11-26T13:58:16Z' })])
+  assert.equal(one.at(-1), '계산일 2026-11-26')
+  const two = datelineItems([], [reit({ computed_at: '2026-12-04T04:30:09Z' }), reit({ reit_id: 2, computed_at: '2026-11-26T13:58:16Z' })])
+  assert.equal(two.at(-1), '계산일 2026-11-26~2026-12-04')
+})
+
+test('기준금리 코드: 화면 이름으로 바꾸고, 바로 뒤 조사를 받침에 맞춘다', () => {
+  assert.equal(benchmarkName('OTHER'), '기타 기준금리')
+  assert.equal(benchmarkName('MOR_12M'), 'MOR 12개월')
+  assert.equal(benchmarkName('XYZ'), 'XYZ')
+  assert.equal(readableCodes('공시 기준일(2026-06-30) CD_91D + 가산금리'), '공시 기준일(2026-06-30) CD 91일 + 가산금리')
+  assert.equal(readableCodes('기준금리 MOR_3M는 KRW 차입에서 아직 지원하지 않는다'), '기준금리 MOR 3개월은 KRW 차입에서 아직 지원하지 않는다')
+  assert.equal(readableCodes('기준금리 OTHER는 KRW 차입에서 아직 지원하지 않는다'), '기타 기준금리는 KRW 차입에서 아직 지원하지 않는다')
+  assert.equal(readableCodes('그 통화의 기준금리(EURIBOR_3M)와 기준일 환율'), '그 통화의 기준금리(EURIBOR 3개월)와 기준일 환율')
+  assert.equal(readableCodes('사채의 기본 기준금리 KTB_3Y로 봤다'), '사채의 기본 기준금리 국고채 3년으로 봤다')
+  assert.equal(readableCodes('CD_91D로'), 'CD 91일로')
+  assert.equal(readableCodes('SOFR가 오르면'), 'SOFR가 오르면') // 한글로 끝나지 않는 이름은 조사를 두고
+  assert.equal(readableCodes('CD_91D가산'), 'CD 91일가산') // 조사가 아닌 낱말 앞은 그대로
+  assert.equal(readableCodes('OTHERS, KTB_3YX'), 'OTHERS, KTB_3YX') // 코드의 일부만 맞는 말은 두고
+  assert.equal(readableCodes(null), null)
 })
 
 // API는 이 서비스가 계산한 값을 화면 자릿수로 반올림해 보낸다(backend/app/precision.py). 반올림한 값으로 다시 비교하거나 곱하지 않는다.

@@ -197,6 +197,7 @@ def test_refinancing_text_has_assumptions_exclusions_and_a_source(session, reits
     assert result.ok
     assert "CD 91일 2.8%" in result.content
     assert "차환 후 1주 배당 240 ~ 248원" in result.content
+    assert "(기준일 2026-06-30, 연 " in result.content  # 결산일이거나 배당기준일이라 '기준일'로 쓴다
     assert "계산에서 뺀 차입 1건" in result.content and "B사채" in result.content
     assert "예측이 아니다" in result.content
     assert "차환 후 1주 배당 = 현재 1회 배당 − 차환으로 늘어난 연 이자 ÷ 주식 수 ÷ 연 배당 횟수" in result.content  # 계산식도 결과에 있어야 한다

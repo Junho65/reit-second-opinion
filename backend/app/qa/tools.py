@@ -23,6 +23,7 @@ from app.ownership.build import build_graph
 from app.ownership.graph import neighborhood
 from app.ownership.names import reit_key
 from app.precision import EOK, public_refinancing, public_valuation, round_eok, round_half_up, share_text
+from app.refi_inputs import UNKNOWN_MATURITY  # 만기 없는 차입에 다는 이유. 이 차입만 1년 안 만기인지 모른다
 from app.refinancing import latest_refinancing
 from app.routes.graph import to_response
 from app.valuation import latest_valuations
@@ -73,7 +74,6 @@ METRIC_DEFINITIONS = {
 }
 METRIC_NAMES = {"debt_due_1y": "1년 안 만기 차입", "extra_interest": "연 이자 증가", "dividend_change": "배당 변화"}
 ORDER_NAMES = {"desc": "큰 값부터", "asc": "작은 값부터"}
-UNKNOWN_MATURITY = "만기를 알 수 없다"  # refi_inputs.plan_loans가 만기 없는 차입에 다는 이유. 이 차입만 1년 안 만기인지 모른다
 UNSETTLED = "1위를 단정할 수 없다"  # 이 문구가 있으면 모델은 '가장'을 쓰지 않는다(agent.SYSTEM_TEMPLATE)
 SETTLED = "'가장'이라고 말할 수 있다"  # 1위가 바뀌지 않을 때의 줄 머리
 
@@ -572,9 +572,9 @@ class Toolbox:
         lines.append("기준금리: " + ", ".join(f"{names.get(code, code)} {info['value_pct']}%" for code, info in bench.items() if isinstance(info, dict) and "value_pct" in info))
         if row["current_dps"] is not None:
             lines.append(
-                f"현재 배당: 1주당 {_won(row['current_dps'])}(결산 {row['dps_period_end']}, 연 {row['periods_per_year']}회), 주가 {_won(row['price'])}({row['price_as_of']}), 주식 수 {row['shares']:,}주"
+                f"현재 배당: 1주당 {_won(row['current_dps'])}(기준일 {row['dps_period_end']}, 연 {row['periods_per_year']}회), 주가 {_won(row['price'])}({row['price_as_of']}), 주식 수 {row['shares']:,}주"
                 if row["shares"]
-                else f"현재 배당: 1주당 {_won(row['current_dps'])}(결산 {row['dps_period_end']})"
+                else f"현재 배당: 1주당 {_won(row['current_dps'])}(기준일 {row['dps_period_end']})"
             )
         else:
             lines.append("현재 배당 자료가 없어 주당 배당과 주가 환산은 계산하지 못했다.")

@@ -18,7 +18,7 @@ from app.db import get_session
 from app.main import app
 from app.market import collect_market
 from app.models import BenchmarkRate, Debt, FxRate, OwnershipEdge, OwnershipEntity, RefiCache, Reit, ReitMarket
-from app.refi_batch import MissingBenchmarks, compute_refinancing
+from app.refi_batch import MissingBenchmarks, compute_refinancing, excluded_summary
 from app.refinancing import latest_refinancing
 from app.sources import overseas
 from app.sources.http import SourceError
@@ -273,6 +273,37 @@ def test_a_loan_without_a_known_amount_is_named_in_the_left_out_note(migrated_en
     base = rows_by_shift(migrated_engine)[0.0]
     note = next(n for n in base.assumptions["notes"] if "계산에서 뺐다" in n)
     assert "2건" in note and "금액을 모르는 차입 포함" in note
+
+
+def excluded(reason, principal):
+    return {"name": "차입", "reason": reason, "principal_krw": principal, "currency": "KRW"}
+
+
+@pytest.mark.parametrize(
+    "items, expected",
+    [
+        ([excluded("현재 금리를 알 수 없다", 100e9)], "1년 안 만기 차입 1건(원금 합계 1,000억 원)"),
+        ([excluded("만기를 알 수 없다", 50e9), excluded("만기를 알 수 없다", None)], "만기를 알 수 없는 차입 2건(원금 합계 500억 원, 금액을 모르는 차입 포함)"),
+        (
+            [excluded("현재 금리를 알 수 없다", 100e9), excluded("만기를 알 수 없다", 50e9), excluded("가산금리를 추정할 근거가 없다", 20e9)],
+            "1년 안 만기 차입 2건(원금 합계 1,200억 원)과 만기를 알 수 없는 차입 1건(원금 합계 500억 원)",
+        ),
+        ([excluded("만기를 알 수 없다", None)], "만기를 알 수 없는 차입 1건(금액 알 수 없음)"),
+    ],
+)
+def test_the_left_out_note_separates_unknown_maturities_from_debts_due_within_a_year(items, expected):
+    assert excluded_summary(items) == expected
+
+
+def test_a_debt_without_a_maturity_is_not_called_due_within_a_year_in_the_note(migrated_engine):
+    with Session(migrated_engine) as session, session.begin():
+        add_rates(session)
+        reit = add_reit(session)
+        session.add(Debt(reit_id=reit.id, instrument="loan", lender="B은행", spread_pct=1.0, amount_million_krw=100000, snapshot_as_of=SNAPSHOT))
+        compute_refinancing(session, today=TODAY)
+    base = rows_by_shift(migrated_engine)[0.0]
+    note = next(n for n in base.assumptions["notes"] if "계산에서 뺐다" in n)
+    assert note.startswith("만기를 알 수 없는 차입 1건(원금 합계 1,000억 원)은") and "1년 안 만기" not in note
 
 
 # --- 수집 -----------------------------------------------------------------------------------------------

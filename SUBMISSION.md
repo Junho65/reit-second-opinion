@@ -13,7 +13,7 @@
 | 편입가 검증: 편입한 건물의 가치를 독립 모델로 추정해 편입가가 추정 범위 안인지 본다 | `backend/app/valuation_batch.py`, `valuation.py`, `routes/valuation.py`, 모델 `app/model/`(이전 작업, 4절) | `test_valuation.py`, `test_valuation_report.py`, `test_model_bundle.py`, `test_model_reproduction.py` | `python -m app.valuation_report --bundle artifacts/kr-2026-11-13.json` | [docs/evidence/valuation.md](docs/evidence/valuation.md) |
 | 차환 후 배당: 1년 안 만기 차입을 현재 금리로 갈아탈 때의 이자 증가와 배당 범위 | 엔진 `app/engine/refinancing.py`, 입력 `refi_inputs.py`(`plan_loans`), 배치 `refi_batch.py`, 원문 고침 `debt_corrections.py` | `test_refinancing.py`(기획서 예시 화면 재현), `test_refi_inputs.py`, `test_refinancing_batch.py`, `test_debt_corrections.py` | `python -m app.refi_batch`, 과거 사례 검증 `python -m app.refi_backtest` | [docs/evidence/refinancing_backtest.md](docs/evidence/refinancing_backtest.md) |
 | 지분 구조: 리츠에서 자리츠, 펀드, 자산까지의 실질 지분과 점마다의 차입 | `app/ownership/`(수집 `dart.py`, 손으로 확인한 구조 `data/*.json`, 실질 지분 계산 `graph.py`, 차입 붙이기 `build.py`, Neo4j 적재와 Cypher 계산 `store.py`), `routes/graph.py` | `test_ownership_graph.py`, `test_ownership_db.py`, `test_ownership_neo4j.py` | `python -m app.ownership verify`(근거 구절을 공시 원문과 대조), `python -m app.ownership load` | 이지스레지던스리츠 구조 17점 19선, Python과 Cypher 계산 일치(README "지분 그래프") |
-| 공시 수집과 차입 조건 추출: 자금차입 공시를 LLM이 읽고 원문과 대조한 뒤 사람이 승인 | `app/filings.py`, `app/extraction/`(`graph.py` LangGraph, `checks.py` 원문 대조, `review.py` 승인) | `test_filings.py`, `test_filing_parsers.py`, `test_extraction.py`, `test_extraction_graph.py`, `test_extraction_review.py` | `python -m app.extraction.graph draw`, `python -m app.extraction --recheck`(모델 호출 없이 다시 대조) | 자금차입 공시 81건, 차입 91개 추출, 전부 원문 대조 통과(2026-11-05, README "상태") |
+| 공시 수집과 차입 조건 추출: 자금차입 공시를 LLM이 읽고 원문과 대조한 뒤 사람이 승인 | `app/filings.py`, `app/extraction/`(`graph.py` LangGraph, `checks.py` 원문 대조, `review.py` 승인) | `test_filings.py`, `test_filing_parsers.py`, `test_extraction.py`, `test_extraction_graph.py`, `test_extraction_review.py` | `python -m app.extraction.graph draw`, `python -m app.extraction --recheck`(모델 호출 없이 다시 대조) | 자금차입 공시 81건, 차입 91개 추출, 전부 원문 대조 통과(2026-11-05, README "상태"). 항목별 정확도 [docs/evidence/extraction_accuracy.md](docs/evidence/extraction_accuracy.md) |
 | 근거 Q&A: 공시 원문과 서비스 계산 결과를 근거 번호와 함께 답한다 | `app/qa/`(색인 `chunking.py`, `embedding.py`, 검색 `retrieval.py`, 에이전트 `agent.py`, 도구 `tools.py`, 가드레일 `guard.py`, 평가 `eval.py`), `routes/qa.py`, 화면 `frontend/src/Qa.jsx`, `AskBox.jsx` | `test_qa_*.py` 10개 파일 | 검색만 `python -m app.qa search "..."`, 평가 `python -m app.qa.eval run --questions app/qa/eval_questions_holdout.json` | [docs/evidence/qa.md](docs/evidence/qa.md) |
 | API 정밀도: 서버 밖으로는 화면 자릿수까지만 내보낸다 | `app/precision.py`, 각 라우트의 응답 변환 | `test_public_precision.py` | `pytest tests/test_public_precision.py` | README "API 정밀도 원칙" |
 
@@ -25,7 +25,7 @@
 |---|---|---|---|
 | 가치 모델 표본 외 중앙값 오차(MdAPE) | 24.5% → 20% | 22.5%(5겹 교차검증, 427건) | 목표 미달. 22.5%는 모델이 나아진 것이 아니라 검증할 5곳을 학습에서 뺀 데서 나온 값이라 개선으로 쓰지 않는다 |
 | 추정 범위가 실제 가격을 담는 비율 | 63~73% | 교차검증 67.9%, 학습에서 뺀 편입 자산 3/5(60%) | 67.9%는 범위 폭을 정한 방법상 나오는 값이다. 5곳으로는 맞다 틀리다를 말할 수 없다 |
-| 차환 가정 범위에 과거 실제 금리가 든 비율 | 63~73% | 19건 중 8건(42%, 95% 구간 23~64%) | 점추정이 목표에 못 미친다. 원인 세 가지와 대안은 README "차환 가정의 과거 사례 검증" |
+| 차환 가정 범위에 과거 실제 금리가 든 비율 | 63~73% | 19건 중 7건(37%, 95% 구간 19~59%) | 점추정과 95% 구간 모두 목표에 못 미친다(미달). 원인 세 가지와 대안은 README "차환 가정의 과거 사례 검증" |
 | 근거 Q&A Faithfulness(주장 단위) | 95% 이상 | 98.7%(228/231, 새 문항 20개) | 2026-11-12, 도구 3개일 때 잰 값이다. 도구 5개와 후속 질문을 더한 지금의 에이전트로는 다시 재지 않았다 |
 
 목표에 못 미친 지표의 최소 기준과 대안(오차를 숨기지 않고 범위로 보이기, 범위 폭 1.5 FSD 대안, 판정 문구 제한)은 README "오차 기준과 미달 시 대안"에 있다.
@@ -52,9 +52,11 @@
 | 구분 | 무엇 | 위치 | 근거 |
 |---|---|---|---|
 | 이전 작업(작성자의 개인 프로젝트 milleans, 이 과목 전) | 가치 모델 코드(토지 + 건물 분해 모형) | `backend/app/model/builders_model.py`, `pooled_price_features.py`, `subtype_taxonomy.py`, `us_minimum_wage.py`, `model/data/*`, 원본의 상수와 함수를 옮겨 담은 `proximity.py`, `rail_access_kr.py` | `backend/app/model/VENDORED.md`(원본 커밋, SHA-256, 고친 줄), 들여온 커밋 `638edce`(2026-11-03) |
+| 이전 작업(이전 프로젝트 환경에서 낸 출력) | 한화빌딩 재현 fixture: milleans의 모델과 데이터로 milleans venv에서 학습한 spec, 철도 접근도를 담은 대상 행, milleans가 낸 추정값 | `backend/tests/fixtures/hanwha_loo/`(`spec.json`, `target.parquet`, `milleans_numbers.json`) | 꺼낸 스크립트는 이번 학기에 쓴 `tools/export_loo_fixture.py`, 커밋 `638edce`(2026-11-03), `VENDORED.md` "재현 검증 (2026-11-03)" |
 | 이전 작업 | 학습 표본(거래, 감정평가)과 리츠 차입 자료 수집 | 저장소에 없음. `app/ingest/`가 읽어 DB에 적재 | 적재 커밋 `dcfe1e2`(2026-10-29), 학습 데이터 파일은 milleans 커밋 `f40c95ec` |
 | 이번 학기(첫 커밋 `f301360`, 2026-10-29부터) | 위를 뺀 전부: 차환 후 배당 엔진과 배치, OpenDART, ECOS, 공공데이터 수집, 원문 고침, LLM 차입 추출과 LangGraph, 사람 승인, 지분 그래프, 근거 Q&A와 평가, 과거 사례 검증, API, 화면, 배포 | 위 표의 파일 밖 모두 | `git log` |
-| 이번 학기에 새로 쓴 모델 주변부 | 번들 읽기와 추정(`bundle.py`), 학습 번들 만들기(`tools/train_bundle.py`), 복사본 검증 도구(`tools/check_vendored_fit.py`, `tools/export_loo_fixture.py`) | `backend/app/model/`, `backend/tools/` | `VENDORED.md` "새로 만든 파일", "학습은 이 복사본으로", 커밋 `5caa91b`(2026-11-05) |
+| 이번 학기에 새로 쓴 모델 주변부 | 복사본 검증 도구(`tools/check_vendored_fit.py`, `tools/export_loo_fixture.py`. milleans venv에서 실행) | `backend/tools/` | `VENDORED.md` "재현 검증 (2026-11-03)", 커밋 `638edce`(2026-11-03) |
+| 이번 학기에 새로 쓴 모델 주변부 | 번들 읽기와 추정(`bundle.py`), 학습 번들 만들기(`tools/train_bundle.py`) | `backend/app/model/`, `backend/tools/` | `VENDORED.md` "새로 만든 파일", "학습은 이 복사본으로", 커밋 `5caa91b`(2026-11-05) |
 
 복사본의 주석은 이전 프로젝트의 설계 결정 기록(날짜와 측정 근거)이다. 결정 귀속 표현과 인용 문장은 2026-12-13에 지웠고, 원본과의 비교 방법은 `VENDORED.md`에 있다.
 

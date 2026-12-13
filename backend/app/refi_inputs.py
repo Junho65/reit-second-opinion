@@ -36,6 +36,9 @@ MAX_GAP_DAYS = {"EURIBOR_3M": 45}
 # 공시 값을 그대로 쓴 차입의 근거 문구. 이 문구가 아니면 이 서비스가 맞추거나 가정한 값이다(app.precision이 자릿수를 줄인다).
 DISCLOSED_RATE = "공시된 금리"
 DISCLOSED_SPREAD = "공시된 가산금리"
+# 만기 없는 차입을 뺄 때의 이유. 이 이유가 아닌 뺀 차입은 모두 1년 안에 만기가 온다(app.refi_batch, app.qa.tools가 나눠 센다).
+UNKNOWN_MATURITY = "만기를 알 수 없다"
+CONVERTIBLE_MARKERS = ("전환", "convertible")  # 사채 종류(bond_type)에 이 말이 있으면 전환사채
 
 TYPE_LABELS = {
     "loan:real_estate_lien": "부동산 담보대출",
@@ -164,21 +167,52 @@ def percentile(values: Sequence[float], pct: float) -> float:
     return xs[low] + (xs[high] - xs[low]) * (position - low)
 
 
+def is_convertible(debt: Any) -> bool:
+    """전환사채. 금리에 주식 전환권 값이 섞여 있어 가산금리 표본으로 쓰지 않는다."""
+    bond_type = (getattr(debt, "bond_type", None) or "").lower()
+    return any(marker in bond_type for marker in CONVERTIBLE_MARKERS)
+
+
+def issue_key(debt: Any, spread: float) -> tuple[Any, ...] | None:
+    """한 번의 사채 발행을 인수 기관별로 나눠 적은 행을 한 표본으로 묶는 기준. 대출과, 차입일이나 만기를 모르는 사채는 묶지 않는다."""
+    if debt.instrument == "loan" or debt.drawdown_date is None or debt.maturity_date is None:
+        return None
+    return (getattr(debt, "reit_id", None), debt.instrument, debt.drawdown_date, debt.maturity_date, known_rate(debt), spread)
+
+
+def _krw_spread(debt: Any, history: BenchmarkHistory, seen_issues: set[tuple[Any, ...]]) -> float | None:
+    """원화 차입의 가산금리 표본 값(공시 값, 없으면 거꾸로 구한 값). 전환사채와 이미 센 발행은 None."""
+    if is_convertible(debt):
+        return None
+    spread = disclosed_spread(debt)
+    if spread is None:
+        spread = implied_spread(debt, history)
+    if spread is None:
+        return None
+    issue = issue_key(debt, spread)
+    if issue is not None:
+        if issue in seen_issues:
+            return None
+        seen_issues.add(issue)
+    return spread
+
+
 def spread_samples(debts: Iterable[Any], history: BenchmarkHistory) -> dict[str, list[float]]:
     """유형별 가산금리 표본. 원화는 공시 값과 거꾸로 구한 값을 차입 유형별로, 외화는 공시 값만 통화별로 모은다.
 
     담보 불명 대출은 대출 전체 표본을 쓴다. 외화 고정금리 차입은 금리에서 차입일 기준금리를 빼도 스왑 같은 사정이 섞여 있어
     가산금리로 보지 않는다. 같은 외화 차입이 정정 공시로 두 번 들어와 있어도 한 건으로 센다.
+    원화는 전환사채를 빼고, 같은 사채 발행을 인수 기관별로 나눈 행(리츠, 종류, 차입일, 만기, 금리, 가산금리가 같다)은 한 건으로 센다.
     """
     samples: dict[str, list[float]] = {}
     seen_foreign: set[tuple[Any, ...]] = set()
+    seen_issues: set[tuple[Any, ...]] = set()
     for debt in debts:
         if benchmark_for(debt) is None:
             continue
         spread = disclosed_spread(debt)
         if is_krw(debt):
-            if spread is None:
-                spread = implied_spread(debt, history)
+            spread = _krw_spread(debt, history, seen_issues)
         elif spread is not None:
             marker = (getattr(debt, "reit_id", None), currency_of(debt), spread, debt.amount_million_krw)
             if marker in seen_foreign:
@@ -195,14 +229,14 @@ def spread_samples(debts: Iterable[Any], history: BenchmarkHistory) -> dict[str,
 
 
 def instrument_samples(debts: Iterable[Any], history: BenchmarkHistory) -> dict[str, list[float]]:
-    """한 리츠의 원화 가산금리 표본을 대출, 담보부사채, 무담보사채별로 모은다(유형 표본이 모자랄 때의 대체 기준)."""
+    """한 리츠의 원화 가산금리 표본을 대출, 담보부사채, 무담보사채별로 모은다(유형 표본이 모자랄 때의 대체 기준).
+    전환사채와 같은 발행의 중복 행은 spread_samples와 같은 규칙으로 뺀다."""
     samples: dict[str, list[float]] = {}
+    seen_issues: set[tuple[Any, ...]] = set()
     for debt in debts:
         if not is_krw(debt) or benchmark_for(debt) is None:
             continue
-        spread = disclosed_spread(debt)
-        if spread is None:
-            spread = implied_spread(debt, history)
+        spread = _krw_spread(debt, history, seen_issues)
         if spread is not None:
             samples.setdefault(debt.instrument, []).append(spread)
     return samples
@@ -263,7 +297,7 @@ def plan_loans(
     horizon = today + timedelta(days=HORIZON_DAYS)
     for debt in debts:
         if debt.maturity_date is None:
-            _exclude(plan, debt, "만기를 알 수 없다", fx)
+            _exclude(plan, debt, UNKNOWN_MATURITY, fx)
             continue
         if debt.maturity_date < today:
             plan.already_matured += 1

@@ -268,7 +268,7 @@ class ReitMarket(Base):
     price: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
     shares: Mapped[int | None] = mapped_column(BigInteger)
     dps: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))  # 최근 1회(한 기) 보통주 주당 배당
-    dps_period_end: Mapped[date | None] = mapped_column(Date)  # 그 배당의 결산일
+    dps_period_end: Mapped[date | None] = mapped_column(Date)  # 그 배당의 결산일 또는 금전배당결정의 배당기준일
     periods_per_year: Mapped[int | None] = mapped_column(Integer)  # 연간 배당 횟수(결산일 간격으로 추정)
     sources: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default=text("'{}'::jsonb"))
     fetched_at: Mapped[datetime] = _created_at()

@@ -28,6 +28,7 @@ from app.refi_inputs import (
     HORIZON_DAYS,
     LOAN_BENCHMARK,
     SUPPORTED_BENCHMARKS,
+    UNKNOWN_MATURITY,
     BenchmarkHistory,
     instrument_samples,
     is_krw,
@@ -237,6 +238,22 @@ def corrected_debts(session: Session, reit_id: int, snapshot: date | None) -> li
     ]
 
 
+def excluded_summary(excluded: Sequence[dict[str, Any]]) -> str:
+    """뺀 차입을 1년 안 만기인 것과 만기를 모르는 것으로 나눠 센 문구. 만기를 모르는 차입 말고는 모두 1년 안 만기다(plan_loans)."""
+
+    def part(what: str, items: list[dict[str, Any]]) -> str:
+        known = [e["principal_krw"] for e in items if e.get("principal_krw") is not None]
+        if not known:
+            return f"{what} {len(items)}건(금액 알 수 없음)"
+        amount = f"원금 합계 {sum(known) / 1e8:,.0f}억 원" + ("" if len(known) == len(items) else ", 금액을 모르는 차입 포함")
+        return f"{what} {len(items)}건({amount})"
+
+    due = [e for e in excluded if e["reason"] != UNKNOWN_MATURITY]
+    unknown = [e for e in excluded if e["reason"] == UNKNOWN_MATURITY]
+    parts = ([part("1년 안 만기 차입", due)] if due else []) + ([part("만기를 알 수 없는 차입", unknown)] if unknown else [])
+    return "과 ".join(parts)
+
+
 def compute_refinancing(
     session: Session, *, today: date, shifts: Sequence[float] = SHIFTS, reit_names: Sequence[str] | None = None
 ) -> Run:
@@ -322,11 +339,7 @@ def compute_refinancing(
                 "지분율은 공시의 좌수·주식 수 기준이라 배당을 받는 권리가 다르면 경제적 몫과 다를 수 있다"
             )
         if plan.excluded:
-            known = [e["principal_krw"] for e in plan.excluded if e["principal_krw"]]
-            amount = f"원금 합계 {sum(known) / 1e8:,.0f}억 원" + ("" if len(known) == len(plan.excluded) else ", 금액을 모르는 차입 포함")
-            notes.append(
-                f"1년 안에 만기가 오는 차입 {len(plan.excluded)}건({amount})은 아래 이유로 계산에서 뺐다. 이 결과에는 들어가 있지 않다"
-            )
+            notes.append(f"{excluded_summary(plan.excluded)}은 아래 이유로 계산에서 뺐다. 이 결과에는 들어가 있지 않다")
         assumptions = {
             "benchmarks": shown_benchmarks,
             "fx": shown_fx,

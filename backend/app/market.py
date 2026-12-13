@@ -80,7 +80,7 @@ def collect_market(
             "dps_period_end": dividend.period_end if dividend else None,
             "periods_per_year": dividend.periods_per_year if dividend else None,
             "sources": {
-                "price": "공공데이터포털 주식시세정보(getStockPriceInfo)",
+                "price": "공공데이터포털 주식시세정보(getStockPriceInfo_V2)",
                 "dps": "OpenDART 사업보고서 주당 현금배당금(alotMatter)" if dividend else None,
                 # 결산일 -> 주당 배당. 최근 배당이 일회성인지 가리는 데 쓴다.
                 "dps_history": {day.isoformat(): value for day, value in sorted(dividend.history.items())} if dividend else {},

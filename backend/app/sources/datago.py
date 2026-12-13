@@ -7,7 +7,9 @@ from datetime import date, timedelta
 from app.config import get_key
 from app.sources.http import Fetch, SourceError, fetch, fetch_json
 
-URL = "https://apis.data.go.kr/1160100/service/GetStockSecuritiesInfoService/getStockPriceInfo"
+# 2026-12 기준 예전 주소(service/GetStockSecuritiesInfoService/getStockPriceInfo)는 "서비스 없음(12)"으로 막히고
+# 같은 키로 V2 주소만 응답한다. 요청 변수와 응답 필드는 같다.
+URL = "https://apis.data.go.kr/1160100/GetStockSecuritiesInfoService_V2/getStockPriceInfo_V2"
 
 
 @dataclass(frozen=True)

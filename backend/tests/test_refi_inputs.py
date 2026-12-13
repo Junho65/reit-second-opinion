@@ -124,6 +124,34 @@ def test_foreign_samples_use_disclosed_spreads_only_and_count_a_reannounced_loan
     assert "JPY" not in samples
 
 
+def test_convertible_bonds_are_left_out_of_the_spread_samples():
+    issued = dict(instrument="unsecured_bond", drawdown_date=date(2024, 1, 2), maturity_date=date(2027, 1, 2))
+    debts = [
+        debt(**issued, bond_type="convertible bond", rate_pct=3.0),
+        debt(**issued, bond_type="전환사채(제1회 무기명식 이권부 무보증 사모)", rate_pct=3.5),
+        debt(**issued, bond_type="공모회사채", rate_pct=4.0, evidence="사모전환사채도 '무보증'"),  # 근거 문구만 전환사채를 말한다
+    ]
+    assert spread_samples(debts, HISTORY)["unsecured_bond"] == pytest.approx([0.7])
+    assert instrument_samples(debts, HISTORY)["unsecured_bond"] == pytest.approx([0.7])
+
+
+def test_one_bond_issue_split_by_underwriter_counts_as_one_sample():
+    issued = dict(instrument="unsecured_bond", bond_type="전자단기사채", rate_pct=4.0, drawdown_date=date(2024, 1, 2), maturity_date=date(2024, 4, 2))
+    split = [debt(**issued, lender=lender, amount_million_krw=amount) for lender, amount in [("가증권", 50000), ("나증권", 40000), ("다증권", 20000)]]
+    other_maturity = debt(**{**issued, "maturity_date": date(2024, 7, 2)})  # 만기가 다르면 다른 발행
+    other_reit = debt(**issued, reit_id=2)
+    undated = [debt(instrument="unsecured_bond", spread_pct=1.0), debt(instrument="unsecured_bond", spread_pct=1.0)]  # 날짜를 모르면 묶지 않는다
+    samples = spread_samples([*split, other_maturity, other_reit, *undated], HISTORY)
+    assert samples["unsecured_bond"] == pytest.approx([0.7, 0.7, 0.7, 1.0, 1.0])
+    assert instrument_samples(split, HISTORY)["unsecured_bond"] == pytest.approx([0.7])
+
+
+def test_loans_split_by_lender_stay_separate_samples():
+    issued = dict(collateral_type="real_estate_lien", spread_pct=1.5, drawdown_date=date(2024, 1, 2), maturity_date=date(2027, 1, 2))
+    samples = spread_samples([debt(**issued, lender="A은행"), debt(**issued, lender="B은행")], HISTORY)
+    assert samples["loan:real_estate_lien"] == [1.5, 1.5]
+
+
 def test_only_debts_maturing_within_a_year_are_planned_and_the_rest_are_counted():
     result = plan([
         debt(maturity_date=date(2027, 3, 1), rate_pct=5.0, spread_pct=1.0),
