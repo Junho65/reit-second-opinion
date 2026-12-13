@@ -75,9 +75,9 @@
 
 ## 6. 테스트와 CI
 
-- 백엔드: pytest 794개. 2026-12-13 로컬 실행에서 Postgres만 띄우면 790개 통과, 4개 건너뜀(Neo4j 적재 테스트), Neo4j를 띄우면 그 파일의 7개도 모두 통과. BGE-M3 모델이 없는 환경(CI 포함)에서는 임베딩 테스트 3개를 더 건너뛴다
-- 프런트엔드: `npm test`(node --test) 24개 통과, `npm run lint`(oxlint), `npm run build`
-- CI(`.github/workflows/ci.yml`, 최근 통과 run `49049114030`, 커밋 `069745d`): push마다 Postgres(pgvector) 서비스를 띄워 백엔드 테스트를 DB 테스트까지 돌리고(`REQUIRE_DB=1`이라 DB에 못 붙으면 실패), 프런트엔드는 lint, 테스트, 빌드를 돈다. 위 run의 백엔드 결과는 787개 통과, 7개 건너뜀(Neo4j 4개, 임베딩 3개)
+- 백엔드: pytest 804개. 2026-12-13 로컬 실행에서 Postgres만 띄우면 800개 통과, 4개 건너뜀(Neo4j 적재 테스트), Neo4j를 띄우면 그 파일의 7개도 모두 통과. BGE-M3 모델이 없는 환경(CI 포함)에서는 임베딩 테스트 3개를 더 건너뛴다
+- 프런트엔드: `npm test`(node --test) 26개 통과, `npm run lint`(oxlint), `npm run build`
+- CI(`.github/workflows/ci.yml`, 테스트 코드가 마지막으로 바뀐 커밋 `5aad6c0`의 통과 run `49096472946`): push마다 Postgres(pgvector) 서비스를 띄워 백엔드 테스트를 DB 테스트까지 돌리고(`REQUIRE_DB=1`이라 DB에 못 붙으면 실패), 프런트엔드는 lint, 테스트, 빌드를 돈다. 위 run의 백엔드 결과는 797개 통과, 7개 건너뜀(Neo4j 4개, 임베딩 3개)
 
 ## 7. 읽지 않아도 되는 파일
 
