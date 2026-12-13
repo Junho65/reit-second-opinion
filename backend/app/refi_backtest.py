@@ -43,7 +43,6 @@ from typing import Any, Mapping, Sequence
 from app.refi_inputs import (
     SUPPORTED_BENCHMARKS,
     BenchmarkHistory,
-    benchmark_for,
     instrument_samples,
     known_rate,
     plan_loans,

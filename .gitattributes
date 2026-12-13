@@ -1,2 +1,11 @@
 *.sh text eol=lf
 frontend/Caddyfile text eol=lf
+
+# GitHub 언어 통계와 diff에서 이전 작업의 복사본, 생성 파일, 참조 데이터를 구분한다(내용과 실행에는 영향 없음)
+backend/app/model/builders_model.py linguist-vendored
+backend/app/model/pooled_price_features.py linguist-vendored
+backend/app/model/subtype_taxonomy.py linguist-vendored
+backend/app/model/us_minimum_wage.py linguist-vendored
+backend/app/model/data/** linguist-vendored
+frontend/src/fonts.css linguist-generated
+frontend/package-lock.json linguist-generated

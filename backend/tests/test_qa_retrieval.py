@@ -451,7 +451,7 @@ def test_the_index_command_rejects_unknown_kinds_and_dry_runs_without_writing(cl
         main(["index", "--reit", "없는리츠"])
 
 
-# --- 검토에서 나온 보완 --------------------------------------------------------------------------------------------
+# --- 경계 사례(구두점, 숫자와 기호 표기, 점수 상한)와 보고서 색인 교체 --------------------------------------------------------------------------------------------
 
 
 def test_query_terms_split_on_punctuation_and_trim_sentence_final_periods():

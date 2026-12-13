@@ -6,7 +6,7 @@
 
 | 이 폴더 | milleans 원본 | 원본 git blob | 원본 SHA-256 (작업 트리 바이트) | 고친 곳 |
 |---|---|---|---|---|
-| `builders_model.py` | `investor_tools/modeling/builders_model.py` | `84ba137e8b25241ba1896cbc58ceb9d3b1cc494f` | `b4f8c210e59835069954386903b105dd6bf2338ecc5044a86e41c2c181f6eee0` | import 10줄 |
+| `builders_model.py` | `investor_tools/modeling/builders_model.py` | `84ba137e8b25241ba1896cbc58ceb9d3b1cc494f` | `b4f8c210e59835069954386903b105dd6bf2338ecc5044a86e41c2c181f6eee0` | import 11줄 |
 | `pooled_price_features.py` | `investor_tools/modeling/pooled_price_features.py` | `b4f5482830ad65b6963498197037383033df5502` | `7e85d30d402602f13df0683f8f248087e52c1f3f2f600fa69a2f800c6253fce2` | 없음 |
 | `subtype_taxonomy.py` | `investor_tools/subtype_taxonomy.py` | `de71932cc203fa6d8b6c5b9b8b3766e58f6b81be` | `9965d015c73117c362952546cbc9ef48e6a008b4127a9b2264ba749846a3d497` | `investor_tools.paths` import 1줄을 `data/` 경로로 |
 | `us_minimum_wage.py` | `investor_tools/modeling/us_minimum_wage.py` | `56a7c6de7759801eb2bfd245273d731d4a4047e3` | `fa732afeab476455685073ea1f660fa4ae52028ae72b99ddb87f73e5686fd138` | 데이터 경로 3줄 |
@@ -14,13 +14,19 @@
 | `data/us_minimum_wage.json` | `data/reference/us_minimum_wage.json` | | `b043dab3d0d695bd0969f112f88f3adf0d4395a5a179647512490053b4d53507` | 없음 |
 | `data/us_minimum_wage_boundaries.geojson` | `data/reference/us_minimum_wage_boundaries.geojson` | | `cacbb7217485dce868e160f9a055ae611d0bdef59f1f4be8c7021362c0251caa` | 없음 |
 
-`builders_model.py`의 고친 곳은 `investor_tools.*` import를 이 패키지로 바꾼 10줄뿐이다(주석에 남은 `investor_tools` 언급은 그대로 뒀다). 원본이 CRLF라서 `.py`는 LF로 바꿨고, 비교는 이렇게 한다.
+`builders_model.py`의 고친 곳은 `investor_tools.*` import를 이 패키지로 바꾼 11줄뿐이다(주석에 남은 `investor_tools` 언급은 그대로 뒀다).
+
+이 파일들은 이 과목 이전에 작성자가 따로 진행한 개인 프로젝트(milleans)의 코드다. 주석에 자주 나오는 "user's decision", "user's call"과 따옴표 속 한국어 문장은 그 프로젝트를 AI 코딩 도구와 함께 개발하며 남긴 설계 결정 기록이고, 여기서 "user"는 작성자 본인이다. 원본과 같은 파일임을 위 커밋과의 `diff`로 확인할 수 있도록 주석도 고치지 않고 그대로 뒀다. 원본이 CRLF라서 `.py`는 LF로 바꿨다. 표의 SHA-256은 milleans 원본(CRLF) 바이트의 값이라, 이 저장소의 파일로는 고치지 않은 `.py`를 CRLF로 되돌렸을 때만 같은 값이 나온다. milleans는 복사한 뒤에도 계속 바뀌었으므로 비교는 복사한 시점의 커밋과 한다.
 
 ```bash
-diff --strip-trailing-cr C:/pywork/milleans/investor_tools/modeling/builders_model.py backend/app/model/builders_model.py
+git -C C:/pywork/milleans show 97bed1e7a:investor_tools/modeling/builders_model.py | diff --strip-trailing-cr - backend/app/model/builders_model.py
 ```
 
-## 새로 쓴 파일
+## 새로 만든 파일
+
+- `bundle.py`(이번 학기에 새로 씀, 커밋 `5caa91b`): `tools/train_bundle.py`가 만든 학습 번들을 읽어 학습에서 뺀 행을 추정한다.
+
+아래 두 파일은 파일만 새로 만들고 내용은 원본에서 옮겼다(이전 작업).
 
 - `proximity.py`: 원본 `modeling/create_training_dataset.py`(7,919줄, scikit-learn, requests, tqdm 의존)에서 모델이 쓰는 상수만 옮겼다(역세권 밴드 경계, 고속도로 밴드 경계, 수급 중립값). 원본 2213-2216, 2262, 2294행.
 - `rail_access_kr.py`: 원본 `investor_tools/rail_access_kr.py`(Django `settings`와 matplotlib을 import함)에서 데이터가 필요 없는 함수(`coverable`, `month_key`, `site_key`, `frame_months`, `frame_keys`)를 그대로 옮겼다. 철도망과 인구로 접근도를 계산하는 부분은 옮기지 않았다.

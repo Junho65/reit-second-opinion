@@ -1,7 +1,8 @@
 """모델을 부르는 두 방법. 둘 다 같은 모양(Result)을 돌려주고, 추출 흐름(run.py)은 어느 쪽인지 모른다.
 
 - api(기본): Anthropic API를 키(ANTHROPIC_API_KEY)로 직접 부른다. 크레딧이 차감된다.
-- claude-code: `claude -p`를 하위 프로세스로 실행한다. 사용자의 Claude 구독(Claude Code 사용량)으로 처리되고 API 크레딧을 쓰지 않는다.
+- claude-code: `claude -p`를 하위 프로세스로 실행한다. 실행하는 사람의 Claude 구독(Claude Code 사용량)으로 처리되고 API 크레딧을 쓰지 않는다.
+  개발자가 공시를 한꺼번에 다시 읽을 때만 쓰는 선택지이고, 서버(API 이미지)는 이 방법을 쓰지 않는다.
   인증은 `claude setup-token`으로 만든 토큰(.env의 CLAUDE_CODE_OAUTH_TOKEN)이나 `claude auth login`으로 한 로그인이다.
   도구를 모두 끄고(--tools "") 설정, MCP, 슬래시 명령도 읽지 않아서, 공시 원문에 지시문이 섞여 있어도 모델이 할 수 있는 일은 JSON으로 답하는 것뿐이다.
 """

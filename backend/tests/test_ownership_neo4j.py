@@ -1,6 +1,6 @@
 """Neo4j에 실제로 올려 Cypher 질의가 graph.py의 계산과 같은 값을 내는지 확인한다.
 
-개발용 Neo4j(docker compose up -d neo4j)가 떠 있어야 한다. 없으면 건너뛰고, CI처럼 반드시 돌아야 하는 곳에서는 REQUIRE_NEO4J=1로 연결 실패를 오류로 만든다.
+개발용 Neo4j(docker compose up -d neo4j)가 떠 있어야 한다. 없으면 건너뛰고, Neo4j가 반드시 있어야 하는 환경에서는 REQUIRE_NEO4J=1로 연결 실패를 오류로 만든다.
 테스트는 다른 레이블(EntityTest)로 올려서 개발용 그래프(Entity)를 지우지 않는다.
 """
 import os

@@ -1,4 +1,4 @@
-"""Q&A 도구 3개: 리츠 찾기, 입력 검사, 가치 조회·배당 계산 글, 공시 검색의 근거 번호. 임시 Postgres에서 확인한다."""
+"""Q&A 도구(get_valuation, get_refinancing, search_disclosures): 리츠 찾기, 입력 검사, 가치 조회·배당 계산 글, 공시 검색의 근거 번호. 임시 Postgres에서 확인한다."""
 from datetime import date, datetime
 from decimal import Decimal
 from types import SimpleNamespace
