@@ -105,7 +105,7 @@ from app.model.proximity import (
 # best instead of 26.1%, the live US row count stopped moving (52 in every order) and the
 # US MdAPE spread fell from 8.4 points to 1.5.
 #
-# Widened to 19 on 2026-09-11, on the user's decision, at 7.8x the fit time (a retrain
+# Widened to 19 on 2026-09-11, at 7.8x the fit time (a retrain
 # goes from about two minutes to about fifteen). The grid is uniform only because that is
 # the readable way to write nineteen numbers -- since placement does not matter, any
 # nineteen would serve. If the count is ever revisited, pick it from the confidence
@@ -166,7 +166,7 @@ TIME_SHRINKAGE = 0.0
 LAND_PRICE_ANCHOR_COUNTRIES: Tuple[str, ...] = ("Republic of Korea", "Japan")
 
 # Whether a fit anchors those countries' land term to their published land price at all. OFF by default since
-# 2026-10-13 (user's decision): with the published price in k, k is that price times a multiple, every location
+# 2026-10-13: with the published price in k, k is that price times a multiple, every location
 # effect on land value sits inside the price, and none of them can be read off the model. Off, Korea and Japan
 # build k the way the US does -- an intercept plus the location terms (expressway, rail x population, lot size,
 # CBD, population). Measured that day on the Korean model, in-sample: MdAPE 15.5% -> 24.3%, MSLE 0.074 -> 0.199,
@@ -175,7 +175,7 @@ LAND_PRICE_ANCHOR_COUNTRIES: Tuple[str, ...] = ("Republic of Korea", "Japan")
 # records which countries it anchored (land_price_countries), so prediction follows the form it was trained in.
 LAND_PRICE_ANCHOR = False
 
-# 용도지역 in an UNANCHORED land term (user's decisions 2026-10-13, Korea only). What may be built on a parcel
+# 용도지역 in an UNANCHORED land term (decided 2026-10-13, Korea only). What may be built on a parcel
 # is a legal fact about it and moves its price; with 공시지가 off it was the largest thing the location terms
 # missed (decomposing log 공시지가: adjusted R^2 0.749 -> 0.833 adding zoning to the five location terms;
 # location alone priced 일반상업 land at x0.48 and 준주거 at x1.89 of the 공시지가 basis).
@@ -238,7 +238,7 @@ LAND_PRICE_MIN_ROWS = 20
 #
 # Rerun scripts/modeling/compare_location_encoding.py after the proxy data changes.
 #
-# "none" is the user's call (2026-09-07), and the measurements back it: the four arms
+# "none" was chosen on 2026-09-07, and the measurements back it: the four arms
 # scored 33.5 / 34.6 / 33.6 / 34.1% CV MdAPE, and permuting the two distance columns
 # across rows -- destroying the row-to-value link while keeping the marginals -- scored
 # 33.4%, i.e. better than the real values and bracketing every arm. The distances do
@@ -292,8 +292,8 @@ LAND_PRICE_MIN_ROWS = 20
 # Japan +0.4) come through shared m coefficients, not through any road term.
 #
 #   "expressway_exp" -- ONE column, exp(-km / expw_decay_km) of dist_to_nearest_expressway_km,
-#                       a missing distance reading as no premium. What k uses since 2026-09-19
-#                       (user's decision). Re-measured after fit()'s scaling fix, one in-sample fit
+#                       a missing distance reading as no premium. What k uses since 2026-09-19.
+#                       Re-measured after fit()'s scaling fix, one in-sample fit
 #                       per arm at seed 42, dBIC against the banded "expressway" encoding: linear km
 #                       -25.2, exp(-km/1) -25.1, exp(-km/3) -24.7, 1/(km+0.1) -24.0, exp(-km/0.3)
 #                       -23.5, i.e. every one-column form ties within the ~3-point noise between
@@ -311,7 +311,7 @@ ROAD_CLASS_ENCODINGS: Tuple[str, ...] = ("motorway_or_trunk", "motorway_and_trun
 LOCATION_ENCODING = "expressway_exp"
 EXPRESSWAY_DECAY_KM = 1.0
 
-# EXPERIMENTAL (added 2026-09-13, being measured before the user decides) -- whether the
+# EXPERIMENTAL (added 2026-09-13, being measured before a decision) -- whether the
 # expressway bands should differ by asset type.
 #
 #   "off" -- the shipped form: one set of band columns per unanchored land-term country,
@@ -389,7 +389,7 @@ EXPRESSWAY_TYPE_MIN_ROWS = 15
 # Consequence worth knowing: k now depends on the subject's own building area, so it
 # reads as "the unit land price of a site built out this far", not a vacant-land price.
 #
-# OFF since 2026-09-24 (user's decision). With it on, the permitted-density block
+# OFF since 2026-09-24. With it on, the permitted-density block
 # (log_far_permitted, log_height_permitted, density_unknown, far_over_max) took the whole
 # location gradient and the continuous location terms collapsed: US log_pop went from
 # +5,466 before the 2026-09-23 land comps to -33 after them, and expw_exp to +4. Off, they
@@ -406,8 +406,8 @@ DENSITY_COLUMNS: Tuple[str, ...] = ("far",)
 DENSITY_IN_K = False
 
 # Two proxies for the permitted density, in the land term of every UNANCHORED land-term country (the
-# US: Korea and Japan are anchored and the UK, France and Belgium carry only a flat land price). Added 2026-09-24
-# on the user's decision, after DENSITY_IN_K went off: both are on file for every row, need no
+# US: Korea and Japan are anchored and the UK, France and Belgium carry only a flat land price). Added 2026-09-24,
+# after DENSITY_IN_K went off: both are on file for every row, need no
 # ordinance reading, and follow the permitted FAR where it is known (Spearman on the 90 US rows with
 # one: rail distance -0.81, and -0.66 / -0.75 within and outside New York; lot size -0.61).
 #
@@ -419,7 +419,7 @@ DENSITY_IN_K = False
 #   each): none 0.312, 50 km 0.302, 30 km 0.310, 10 km 0.307, 7 km 0.301, 5 km 0.291, 3 km 0.281,
 #   2 km 0.275, 1 km 0.282 (1 km also fits the 5 suburban land deals to 0.15 on a -13,878 slope,
 #   which reads as overfitting). At 2 km the column is in effect "within walking reach of urban
-#   rail", with about 4,500 USD/sqm of land between a station and 2 km out. 2 km was the user's
+#   rail", with about 4,500 USD/sqm of land between a station and 2 km out. 2 km was the
 #   pick; it is chosen on in-sample fit over nine caps, not a documented band, and 2 km against 3 km
 #   is within noise. Frozen on the spec (rail_log_cap_km), so a saved model keeps reading it the same
 #   way.
@@ -443,7 +443,7 @@ DENSITY_IN_K = False
 RAIL_LOG_IN_K = False
 RAIL_LOG_CAP_KM = 2.0
 
-# The rail premium scaled by how many people live around the site (user's decision 2026-09-29):
+# The rail premium scaled by how many people live around the site (decided 2026-09-29):
 #
 #     rail_prox_x_pop = (log1p(cap) - log1p(min(rail_km, cap))) * population_1km / RAIL_POP_SCALE
 #
@@ -463,13 +463,13 @@ RAIL_LOG_CAP_KM = 2.0
 # rail_log1p_km above: no builder's-model price rather than a site read as "no rail" or "nobody here".
 # RAIL_POP_SCALE only sets the coefficient's units, and is frozen on the spec with the cap.
 #
-# OFF (user's decision 2026-09-29, after the retrain): switching it on flipped the US Residential size
+# OFF (decided 2026-09-29, after the retrain): switching it on flipped the US Residential size
 # slope (sz_Residential -0.071 -> +0.282; the minimum-wage term alone moves it to +0.028), and a REIT asset
 # 20x the largest residential training building then extrapolates on it -- Spring Creek Towers (556,137
 # sqm, 5,881 units) went $2.23B -> $10.26B against a ~$1.86B recapitalisation. Held until Spring Creek's
 # affordability restriction and a size guard are settled. Turn on together with RAIL_LOG_IN_K = False.
 #
-# ON since later on 2026-09-29 (user's decision), once RESIDENTIAL_DENSITY_COUNTRIES had replaced the
+# ON since later on 2026-09-29, once RESIDENTIAL_DENSITY_COUNTRIES had replaced the
 # residential size slope that Spring Creek extrapolated on. Re-measured then, US building rows,
 # in-sample, one fit, against the shipped model (density on, RevPAR off): MSLE 0.286 -> 0.271
 # (residential 0.512 -> 0.394, the rest 0.221 -> 0.236), MdAPE 29.6% -> 30.2%, MAPE 48.1% -> 44.4%.
@@ -479,7 +479,7 @@ RAIL_X_POP_IN_K = True
 RAIL_POP_SCALE = 10000.0
 RAIL_X_POP_COLUMN = "rail_prox_x_pop"
 
-# Labor-market access by urban rail, in the land term of these countries (user's decision 2026-10-16, after the
+# Labor-market access by urban rail, in the land term of these countries (decided 2026-10-16, after the
 # prime-CBD land saturation analysis): residents reachable by rail weighted by exp(-minutes / tau),
 #
 #     rail_access = sum_j P_j * exp(-t_j / tau)   (people; the k column is rail_access / RAIL_ACCESS_SCALE)
@@ -531,7 +531,7 @@ def rail_access_values(frame: pd.DataFrame, tau: float) -> pd.Series:
         out[ok] = own[ok]
     return out
 
-# Residential price scaled by the local minimum wage (user's decision 2026-09-29): a whole-price multiplier
+# Residential price scaled by the local minimum wage (decided 2026-09-29): a whole-price multiplier
 # exp(gamma * (log(min_wage) - center) * residential_share), the same slot as is_strata_residential. The
 # wage is the one in force at the site on MIN_WAGE_AS_OF -- max(federal, state or state-set region, city or
 # county ordinance), decided by the coordinate (us_minimum_wage.py) -- and it is the SAME date for every row,
@@ -552,12 +552,12 @@ def rail_access_values(frame: pd.DataFrame, tau: float) -> pd.Series:
 # column NaN for a residential row, so that asset gets no builder's-model price; a non-residential row reads 0
 # and is never looked up.
 #
-# OFF (user's decision 2026-09-29) together with RAIL_X_POP_IN_K: on its own it still takes Spring Creek
+# OFF (decided 2026-09-29) together with RAIL_X_POP_IN_K: on its own it still takes Spring Creek
 # Towers (NYC, $17 against a $11.92 centre -> x1.46) from $2.23B to $5.42B. The lookup and its reference
 # files stay in place; () here means make_spec adds no column and old bundles are untouched.
 #
-# Re-tested later on 2026-09-29 on the density model (RESIDENTIAL_DENSITY_COUNTRIES) and still OFF (user's
-# decision): residential MSLE 0.512 -> 0.345 in-sample, but gamma 1.26, Spring Creek $2.89B -> $4.96B and
+# Re-tested later on 2026-09-29 on the density model (RESIDENTIAL_DENSITY_COUNTRIES) and still OFF:
+# residential MSLE 0.512 -> 0.345 in-sample, but gamma 1.26, Spring Creek $2.89B -> $4.96B and
 # Chauncey Square (West Lafayette, IN; sold for $67.2M in 2026) $51M -> $32M on the $7.25 floor (x0.63).
 # 26 of the 55 residential training rows sit at $7.25, so the term mostly splits federal-floor states from
 # the rest.
@@ -565,7 +565,7 @@ MIN_WAGE_RESIDENTIAL_COUNTRIES: Tuple[str, ...] = ()
 MIN_WAGE_RESIDENTIAL_COUNTRIES_WHEN_ON: Tuple[str, ...] = ("United States",)
 
 # Residential building form: log(units per hectare of land) in m on residential rows, IN PLACE OF the
-# Residential size term (user's decision 2026-09-29). A per-area price has to tell a 2-storey garden
+# Residential size term (decided 2026-09-29). A per-area price has to tell a 2-storey garden
 # complex from a tower, and total floor area cannot: Spring Creek Towers (556,137 sqm over 46 buildings,
 # 20x the largest residential training building) extrapolated on the size slope, and the slope's sign
 # flipped between specifications (-0.07 now, +0.28 with RAIL_X_POP_IN_K), which is what took it to
@@ -626,7 +626,7 @@ DENSITY_SOURCE = "permitted_first"
 DENSITY_SPLIT_BY_SOURCE = True
 # Whether the realized-ratio half of that split earns its k column at all. It is the
 # endogenous half -- see far_over_max on why only a binary is safe to take from the
-# subject's own building -- so it is OFF (user's decision, 2026-09-08). Measured
+# subject's own building -- so it is OFF (2026-09-08). Measured
 # in-sample MdAPE, with far_unknown carrying the rows that then have no density at all:
 #
 #                        all     US   US-covered   US-uncovered   land-only(10)
@@ -711,7 +711,7 @@ LOCATION_IN_M = True
 # city_tier gives way to the number of people living within 1 km of the asset in its own year:
 # population_1km, official small-area counts spread evenly over each unit and shared out by the area
 # a 1 km circle covers (investor_tools/population_radius.py, filled by `manage.py fill_population_1km`).
-# The user's design and decision, 2026-09-14.
+# Designed and decided 2026-09-14.
 #
 # It enters as centred log population, in the places city_tier held: in m as one slope per country
 # (POPULATION_SLOPE_BY_COUNTRY, below -- it was one shared coefficient until 2026-09-20), and in k for
@@ -719,7 +719,7 @@ LOCATION_IN_M = True
 # count, or a Belgian year whose Statbel file is not saved -- keeps city_tier in m. In k a population
 # country has no tier column left, so such a row sits at the centre there and the term adds nothing.
 #
-# Korea and Japan joined 2026-09-15 (user's decision), once fill_population_1km covered both: Korea via
+# Korea and Japan joined 2026-09-15, once fill_population_1km covered both: Korea via
 # 통계청 SGIS 행정동 (403 of 456 comps, all 389 REIT assets, both mortgage comps), Japan via e-Stat's 250m
 # census mesh (63 of 67 comps, its one REIT asset with coordinates). This reaches ONLY m for them -- k
 # is unaffected either way. Their land term stays anchored to published land prices
@@ -751,7 +751,7 @@ POPULATION_COLUMN = "population_1km"
 POPULATION_TIER_COUNTRIES = ()          # empty: every supported country now swaps population in (see above)
 
 # Each population country gets its OWN log_pop slope in m, not one slope shared by all of them.
-# The user's call, 2026-09-20, after measuring it. The shared slope is rejected: fitted per country
+# Decided 2026-09-20, after measuring it. The shared slope is rejected: fitted per country
 # (698 rows, on a pooled dataset rebuilt AFTER the 2026-09-19 UK/FR/BE population fill -- the
 # data/datasets parquet on disk that day predated the fill) the slopes are
 #
@@ -791,7 +791,7 @@ POPULATION_SLOPE_BY_COUNTRY = True
 
 # Korea's own log_pop slope splits further, by property type, into Office / Industrial / Rest --
 # each row's TYPE SHARE of log_pop (the same area-weighted split the t_<type> building terms use
-# for a Mixed row), not a one-hot. The user's question, 2026-09-22: with is_cbd already splitting
+# for a Mixed row), not a one-hot. The question, 2026-09-22: with is_cbd already splitting
 # office from non-office per country (CBD_OFFICE_SPLIT), could log_pop be masking a similar
 # type-specific effect behind one pooled near-zero coefficient?
 #
@@ -816,14 +816,14 @@ POPULATION_SLOPE_BY_COUNTRY = True
 # The country-level log_pop coefficient this replaces had been sitting near zero (-0.01) for Korea
 # specifically because it was averaging a positive office effect against a negative industrial one.
 #
-# User's call, 2026-09-22 ("도입하자"): adopt the 3-column split (Office/Industrial/Rest) for Korea
+# Decided 2026-09-22: adopt the 3-column split (Office/Industrial/Rest) for Korea
 # only. Not measured for any other population country -- POPULATION_TYPE_SPLIT_COUNTRIES stays
 # scoped to exactly what was tested.
 POPULATION_TYPE_SPLIT_COUNTRIES: Tuple[str, ...] = ("Republic of Korea",)
 POPULATION_TYPE_SPLIT_TYPES: Tuple[str, ...] = ("Office", "Industrial")
 
-# Each country gets its OWN is_cbd coefficient in m, not one shared by all six. The user's call,
-# 2026-09-21, made together with narrowing is_cbd to each country's top-tier business districts
+# Each country gets its OWN is_cbd coefficient in m, not one shared by all six. Decided
+# 2026-09-21, together with narrowing is_cbd to each country's top-tier business districts
 # (docs/LOCATION_PROXY_CLASSIFICATION.md: Seoul's three districts plus 판교 are the Korean bar;
 # a regional downtown is 0). The two decisions belong together, because the labels decided the test:
 #
@@ -831,7 +831,7 @@ POPULATION_TYPE_SPLIT_TYPES: Tuple[str, ...] = ("Office", "Industrial")
 #     "all six equal" survives a 1 km cluster-robust Wald test, chi2(5) = 3.16, p = 0.67.
 #   new labels: shared coefficient 0.77 -- the regional downtowns had been diluting it -- and split
 #     per country the test fails, chi2(5) = 18.2, p = 0.003, measured with is_cbd out of the US land
-#     term (the user then chose to keep it there; see the measured form below).
+#     term (it was then kept there; see the measured form below).
 #
 # Measured on the form shipped here, on the pooled dataset rebuilt after the relabel (685 scored
 # rows, in-sample, one 19-start fit per arm at seed 42; the old-label shared form scored 0.2185):
@@ -847,7 +847,7 @@ POPULATION_TYPE_SPLIT_TYPES: Tuple[str, ...] = ("Office", "Industrial")
 # BE 0.27 (0.22, 10); "all six equal" chi2(5) = 27.8, p < 0.0001. The US premium lives in its land term
 # instead (k's is_cbd +20,663 USD per sqm of land in this fit), so the US m coefficient reads as ~0.
 #
-# is_cbd stays in the US land term as well (the user's decision, 2026-09-21, against dropping it).
+# is_cbd stays in the US land term as well (2026-09-21, against dropping it).
 # There is deliberately no minimum row count per country, as for the population slopes: Japan carries
 # 2 CBD training rows and France 3 under the new labels, so their coefficients are fitted to those
 # rows. Frozen on the spec (cbd_slope_by_country) so a bundle trained with the shared column keeps
@@ -856,7 +856,7 @@ CBD_SLOPE_BY_COUNTRY = True
 
 # Each country's is_cbd splits into an OFFICE and a NON-OFFICE coefficient in m: the row's Office
 # share loads is_cbd_office_<country>, the rest is_cbd_other_<country> (a Mixed row splits by area, as
-# every type term in m). The user's call, 2026-09-22, asking whether one CBD premium for every type
+# every type term in m). Decided 2026-09-22, asking whether one CBD premium for every type
 # was right. It was not: the Korean premium belongs to offices alone, and one column had been handing
 # it to CBD hotels and shops as well (5 CBD hotels over-predicted by +0.37 in log). Measured on the
 # rebuilt dataset, in-sample, one 19-start fit per arm at seed 42:
@@ -936,7 +936,7 @@ TEMP_CONTROL_IN_M = True
 # where log m is log RevPAR minus log(sqm per room) rather than log RevPAR. That extra
 # term varies across assets and would need its own column; 37 rows cannot pay for one.
 #
-# OFF since 2026-09-29 (user's decision), in every country. The fit above is real, but the
+# OFF since 2026-09-29, in every country. The fit above is real, but the
 # term only ever described comps: no REIT hotel has a published RevPAR, so every asset this
 # model exists to price sat on the revpar_unknown branch, and that branch was fitted on the
 # few comp hotels that also lacked one. Measured in-sample on the shipped frame with the
@@ -950,8 +950,8 @@ TEMP_CONTROL_IN_M = True
 #   Korea                  unchanged (MSLE 0.078, MdAPE 15.8%)
 #
 # The six Korean REIT hotels moved -0.3% to -5.4% (신라스테이 마포 1,854억 -> 1,754억,
-# L7 홍대 2,902억 -> 2,758억). So the comps fit worse and the assets barely move; the user
-# took that trade over a term the assets can never feed. A bundle fitted while it was on
+# L7 홍대 2,902억 -> 2,758억). So the comps fit worse and the assets barely move; that
+# trade was taken over a term the assets can never feed. A bundle fitted while it was on
 # still names log_revpar / revpar_unknown in m_columns and keeps building them
 # (_spec_has_m_column).
 REVPAR_IN_M = False
@@ -1001,7 +1001,7 @@ LODGING_SUBTYPE_MIN_ROWS = 3
 # not. Interacting the two is how you buy the second without paying for the first.
 LODGING_SUBTYPE_ONLY_WHEN_REVPAR_UNKNOWN = True
 
-# EXPERIMENTAL (added 2026-09-13, being measured before the user decides) -- subtypes that get
+# EXPERIMENTAL (added 2026-09-13, being measured before a decision) -- subtypes that get
 # their own building-term intercept although they fall short of the SUBTYPE_MIN_ROWS bar that
 # pooled_price_features sets for its own subtype slopes.
 #
@@ -1043,12 +1043,12 @@ LODGING_SUBTYPE_ONLY_WHEN_REVPAR_UNKNOWN = True
 # re-levelling US Industrial (predictions down about 9%) moves them. Five rows cannot pay for
 # a shared shift of that size.
 #
-# ON since 2026-09-13 by the user's decision, for "Data Center", nested under the Industrial share
+# ON since 2026-09-13, for "Data Center", nested under the Industrial share
 # (SUBTYPE_PARENT_TYPE). The measurement above predates that: it scored an exact-match term on
 # five single-use data centres and was left off then. DATA_CENTER_OWN_TYPE records the comparison
 # against giving data centres their own type.
 #
-# "Parking" is deliberately NOT here (user's decision 2026-09-15). A parking building or stake bought
+# "Parking" is deliberately NOT here (decided 2026-09-15). A parking building or stake bought
 # with the main asset is a Parking use of a Mixed row ("Office + Parking"), and subtype_taxonomy
 # weights that area as Industrial, so it prices at the Industrial share without a term of its own.
 # A nested st_Parking term was tried on the 4 such rows and the standard fit did not settle: once it
@@ -1058,7 +1058,7 @@ LODGING_SUBTYPE_ONLY_WHEN_REVPAR_UNKNOWN = True
 # is_strata -- and every other comp keeps its parking inside its 연면적, priced at its own type's rate,
 # so nothing else informs a parking price. Tried again through the garage rows, which vary their parking
 # share across every Korean office: see PARKING_SUBTYPE_TERM.
-# Korean big-format retail joined 2026-09-20 (the user's call). Retail's own m level is set by the 103 petrol
+# Korean big-format retail joined 2026-09-20. Retail's own m level is set by the 103 petrol
 # stations that dominate the type, and the department stores, hypermarkets and outlet malls priced against it
 # came out 23% over-predicted as a block. Each format gets its own level, nested under Retail like Automotive:
 #
@@ -1076,21 +1076,21 @@ LODGING_SUBTYPE_ONLY_WHEN_REVPAR_UNKNOWN = True
 #
 # Read the coefficients with care. A level dummy on the very rows that show the misfit improves the in-sample
 # fit almost by construction; "are the three different from EACH OTHER" was only chi2(2) = 4.7, p = 0.094, so one
-# combined 대형 리테일 term (1 df instead of 3, -56%, z -3.3) fitted almost as well (MSLE 0.2297). The user chose
-# the three.
+# combined 대형 리테일 term (1 df instead of 3, -56%, z -3.3) fitted almost as well (MSLE 0.2297). The three were
+# kept.
 #
 # LATER THE SAME DAY the whole retail subtype vocabulary moved to 대규모점포, the five statutory categories of
 # 유통산업발전법 시행령 별표1, applied to Korean and non-Korean rows alike on a building-area gate of 3,000 sqm
-# (the user's decision; the statute itself measures 매장면적 excluding 용역의 제공장소, so the gate is
+# (the statute itself measures 매장면적 excluding 용역의 제공장소, so the gate is
 # over-inclusive). Tokens are the English equivalents: 대형마트 Hypermarket, 전문점 Specialty Store,
 # 백화점 Department Store, 쇼핑센터 Shopping Centre, 복합쇼핑몰 Complex Shopping Mall. Three consequences here:
 #
-#   - 아울렛 has no statutory category and the user filed it under 쇼핑센터, so all six outlet rows became
+#   - 아울렛 has no statutory category and was filed under 쇼핑센터, so all six outlet rows became
 #     Shopping Centre and "Outlet" has no rows left. It is dropped from the tuple below rather than left as a
 #     token the row floor would silently discard.
 #   - Hypermarket is Korean again, and the round trip is worth recording. Under 대규모점포 the token briefly
 #     spanned KR/UK/US on 9 rows, because 대형마트 is a definition rather than a country and two US warehouse
-#     clubs (BJ's) and a UK Morrisons meet it. Hours later the user moved the pool to PER-COUNTRY standards --
+#     clubs (BJ's) and a UK Morrisons meet it. Hours later the pool moved to PER-COUNTRY standards --
 #     Korea 대규모점포, US ICSC U.S., Japan/Australia ICSC Asia-Pacific, UK/France/Belgium ICSC Europe -- and
 #     none of the three foreign standards has a class for a single-tenant store, so those three rows took the
 #     shared use value Grocery/Convenience Store instead. The token is back to the Korean 대형마트 rows.
@@ -1112,7 +1112,7 @@ EXTRA_OWN_SUBTYPES: Tuple[str, ...] = ("Data Center", "Department Store", "Hyper
 EXTRA_OWN_SUBTYPE_MIN_ROWS = 3
 
 # Subtypes given their own level although a single building carries them -- exempt from
-# EXTRA_OWN_SUBTYPE_MIN_ROWS by the user's decision, one at a time.
+# EXTRA_OWN_SUBTYPE_MIN_ROWS, one at a time.
 #
 # "Water Treatment Center" (2026-09-26). SK하이닉스 수처리센터 (이천) is the only one: comp 680, the
 # 2023-09 sale at 1조 1,203억, and comp 586, its 2025-06 appraisal at 1조 1,859억. Priced as plain
@@ -1125,13 +1125,13 @@ EXTRA_OWN_SUBTYPE_MIN_ROWS = 3
 # longer pulling the other Korean Industrial coefficients toward them.
 SINGLE_BUILDING_OWN_SUBTYPES: Tuple[str, ...] = ("Water Treatment Center",)
 
-# Subtypes given their own level in ONE country's model only, from a single row up (user's decision
-# 2026-09-27: "한국 가격 모델에도 Multifamily 랑, 코리빙 서브타입 반영해"). Each is an st_ term nested
+# Subtypes given their own level in ONE country's model only, from a single row up (decided
+# 2026-09-27). Each is an st_ term nested
 # under Residential (SUBTYPE_PARENT_TYPE). Scoping works because every country fits its own model: the
 # term is added only when THAT country's frame carries the subtype, so the 44 US Multifamily rows gain
 # nothing from this entry.
 #
-# NOT IDENTIFIED on the frame it was switched on for, and the user chose it knowing that. Korea's
+# NOT IDENTIFIED on the frame it was switched on for, and was chosen knowing that. Korea's
 # Residential rows were 5 Co-living and 1 Multifamily (더샵 부평, comp 1796), and 부평 is also the only
 # row the rent-restriction term (RENT_RESTRICTION_COLUMN) touches. So t_Residential = st_Co-living +
 # st_Multifamily on those rows, and st_Multifamily moves with gamma_rent: the fitted values cannot change,
@@ -1141,16 +1141,16 @@ SINGLE_BUILDING_OWN_SUBTYPES: Tuple[str, ...] = ("Water Treatment Center",)
 # They did the same day: 11 non-공공지원 rental comps (1802-1812, 오피스텔·도생 buildings and two REIT
 # assets) now fix the Multifamily level, and the Korean rent term is off (RENT_RESTRICTION_OFF_COUNTRIES).
 #
-# "Self Storage" in the US model (user's decision 2026-09-30: "별도 서브타입으로 모델에 반영해줘"), nested
-# under Retail through investor_tools.subtype_taxonomy (moved from Industrial the same day: "self storage는
-# 앞으로 리테일로 바꾸자"). One row carries it (comp 1661, SoCal Self Storage Hollywood), so like Water
+# "Self Storage" in the US model (decided 2026-09-30), nested
+# under Retail through investor_tools.subtype_taxonomy (moved from Industrial the same
+# day). One row carries it (comp 1661, SoCal Self Storage Hollywood), so like Water
 # Treatment Center the term reproduces that row and stops it pulling the other Retail coefficients; it says
 # nothing yet about self storage in general.
 COUNTRY_OWN_SUBTYPES: Dict[str, Tuple[str, ...]] = {"Republic of Korea": ("Multifamily", "Co-living"),
                                                     "United States": ("Self Storage",)}
 COUNTRY_OWN_SUBTYPE_MIN_ROWS = 1
 
-# EXPERIMENTAL (added 2026-09-13, being measured before the user decides) -- Korean scale terms
+# EXPERIMENTAL (added 2026-09-13, being measured before a decision) -- Korean scale terms
 # by asset type.
 #
 # Out-of-fold residuals on the shipped model split by type in opposite directions once cut by
@@ -1201,7 +1201,7 @@ KR_LAND_SIZE_IN_K_TYPES: Tuple[str, ...] = ()
 KR_SCALE_COUNTRY = "Republic of Korea"
 KR_SCALE_MIN_ROWS = 20
 
-# Building size elasticity by main type, every country. ON by the user's decision 2026-09-18.
+# Building size elasticity by main type, every country. ON since 2026-09-18.
 #
 # m*size alone is linear in size: a building twice the size is worth exactly twice as much.
 # Each main type with SIZE_IN_M_MIN_ROWS area-basis rows gets share x (log size - centre) in m,
@@ -1216,7 +1216,7 @@ KR_SCALE_MIN_ROWS = 20
 # the types cancelling. Lodging's is not pinned: -0.32 without the largest row, -0.10 without
 # the 4 smallest and 4 largest.
 #
-# THE FORM IS KNOWN TO BE WRONG and was kept on the user's decision, with the nonlinearity left
+# THE FORM IS KNOWN TO BE WRONG and was kept, with the nonlinearity left
 # for when the pool is larger. A free per-sqm level per size bin (6 bins for the big types, 3 for
 # Lodging/Residential) is not a line: Industrial and Lodging are a step, the smallest bin dearer
 # and flat above it; Office rises to about 30,000 sqm and then flattens; Residential is cheaper
@@ -1227,7 +1227,7 @@ KR_SCALE_MIN_ROWS = 20
 SIZE_IN_M_BY_TYPE = True
 SIZE_IN_M_MIN_ROWS = 20
 
-# Per-type exceptions to SIZE_IN_M_MIN_ROWS (user's decision 2026-09-29). Since the per-country split
+# Per-type exceptions to SIZE_IN_M_MIN_ROWS (decided 2026-09-29). Since the per-country split
 # Korea's Lodging falls just short of 20 area-basis rows (15.6 share-weighted: parking floors read as
 # Industrial), so it lost its size term. Measured in-sample, Korea, 368 rows, one fit: Korea MSLE
 # 0.0782 -> 0.0763, MdAPE 15.83% -> 15.39%; the 20 Korean Lodging rows 0.0642 -> 0.0332, MdAPE 18.8% ->
@@ -1238,7 +1238,7 @@ SIZE_IN_M_MIN_ROWS = 20
 # reaches 15 today; the other countries' Lodging rows are mostly priced per key.
 SIZE_IN_M_MIN_ROWS_BY_TYPE: Dict[str, float] = {"Lodging": 15.0}
 
-# One building-rate level per AREA BASIS. ON by the user's decision 2026-09-20.
+# One building-rate level per AREA BASIS. ON since 2026-09-20.
 #
 # effective_size coalesces five columns into one `size` (pooled_price_features.AREA_COLUMNS:
 # GFA -> GBA -> GLA -> NRA -> NLA) and returns which one it took. Until now m priced all five at
@@ -1316,12 +1316,12 @@ SIZE_BASIS_MIN_ROWS = 3
 # 16.2% -> 9.3%, Marignan and 131-01 39th Avenue. The two that worsened were the carrier hotels,
 # 60 Hudson 53.4% -> 64.6% and One Wilshire 40.1% -> 50.9%, because their data-centre share landed
 # on the Industrial reference, which is the logistics level; that is why DATA_CENTER_OWN_TYPE
-# exists. On by the user's decision: Mixed is a placeholder label, not a type, and a Mixed row is
+# exists. On: Mixed is a placeholder label, not a type, and a Mixed row is
 # always spread across the sectors it contains.
 MIXED_AREA_WEIGHTED = True
 
-# Every row's type shares by the floor area each use takes, not by its one label (user's decision
-# 2026-10-15: "학습할 때는 유형별로 면적 비율대로 인코딩해야"). The areas are the register's 층별개요 per use
+# Every row's type shares by the floor area each use takes, not by its one label (decided
+# 2026-10-15). The areas are the register's 층별개요 per use
 # (USE_AREA_COLUMNS, collect_building_register --uses): an office tower's podium shops are Retail, its 오피스텔
 # floors Residential. The garage and common space are in no use (the garage enters through parking_area at its
 # share of 연면적, PARKING_AS_INDUSTRIAL_SHARE) and other_area (clinics, schools, ...) leaves the denominator,
@@ -1336,8 +1336,8 @@ MIXED_AREA_WEIGHTED = True
 # data (garage areas filled, 종로타워's unsourced 2018 renovation cleared and its label Office): label shares
 # 0.1353, these shares 0.1409 (Office rows 0.1476 -> 0.1612, Lodging 0.1674 -> 0.1921 -- a hotel's restaurants
 # and banquet floors and an office's podium cafés take the Retail rate the department stores and marts set);
-# with a non-Retail building's retail floors read as its own use instead, 0.1357. The user chose these
-# shares as registered all the same (2026-10-15): the encoding states what the building is, and a rate that
+# with a non-Retail building's retail floors read as its own use instead, 0.1357. These shares were
+# kept as registered all the same (2026-10-15): the encoding states what the building is, and a rate that
 # fits podium retail is for the model to learn, not for the encoding to hide.
 USE_AREA_SHARES = True
 USE_AREA_COLUMNS: Dict[str, str] = {
@@ -1366,13 +1366,13 @@ USE_AREA_COLUMNS: Dict[str, str] = {
 #
 # The structures differ in one place: inside Industrial the three 분당 IDC deals enter the Korean
 # Industrial 건폐율 term, and that coefficient flips from +0.58 to -0.09. The data-centre
-# coefficient itself barely moves, 0.71 against 0.69. Off by the user's decision with these
+# coefficient itself barely moves, 0.71 against 0.69. Off with these
 # numbers in hand: data centres stay an Industrial subtype, with the carrier-hotel term nested
 # under it (CARRIER_HOTEL_FLAG_IN_M).
 DATA_CENTER_OWN_TYPE = False
 DATA_CENTER_TYPE = "Data Center"
 
-# Subtype terms nest inside their main type (user decision 2026-09-13). For each main type a row
+# Subtype terms nest inside their main type (decided 2026-09-13). For each main type a row
 # carries share x (type coefficient + the coefficients of the subtypes it names), i.e.
 # is_industrial x (is_logistics x b_logistics + is_datacenter x b_datacenter + ...). The share is 1
 # on a single-use row's own type and the floor-area split on a Mixed row (MIXED_AREA_WEIGHTED), so
@@ -1392,21 +1392,21 @@ SUBTYPE_PARENT_TYPE: Dict[str, str] = {"Automotive": "Retail", DATA_CENTER_TYPE:
                                        "Multifamily": "Residential", "Co-living": "Residential"}
 
 # Carrier-hotel term, read from CARRIER_HOTEL_COLUMN (ComparableTransaction.is_carrier_hotel,
-# migration 0109). ON by the user's decision 2026-09-13. It nests under the data-centre subtype the
+# migration 0109). ON since 2026-09-13. It nests under the data-centre subtype the
 # way that subtype nests under Industrial: share of the parent type x has a data-centre use x flag,
 # so 60 Hudson carries 0.905 of it and a flagged row with no data-centre use carries nothing. A
 # null flag means nobody checked and reads as 0. Two buildings carry it (60 Hudson, One Wilshire),
-# and it was not measured on its own: the run that would have was stopped once the user settled
-# the structure. Data-centre tier is deliberately not in the model. Every tier on record is 3, so
-# it cannot vary, and the user chose to leave it out for now.
+# and it was not measured on its own: the run that would have was stopped once the structure was
+# settled. Data-centre tier is deliberately not in the model. Every tier on record is 3, so
+# it cannot vary, and it is left out for now.
 CARRIER_HOTEL_FLAG_IN_M = True
 CARRIER_HOTEL_COLUMN = "is_carrier_hotel"
 
 # Data-centre market segment in m, read from DATA_CENTER_SEGMENT_COLUMN
 # (ComparableTransaction.data_center_segment, migration 0118): who actually uses the building --
 # hyperscale (a cloud/platform company taking 4 MW or more), wholesale (anyone else on data halls
-# or MW blocks) or retail (many customers on racks/cages; carrier hotels are retail). ON by the
-# user's decision 2026-09-18.
+# or MW blocks) or retail (many customers on racks/cages; carrier hotels are retail). ON since
+# 2026-09-18.
 #
 # The three are one-hots that REPLACE st_Data Center, nested exactly where it was: share of the
 # parent type x has a data-centre use x segment. A data-centre row whose segment was never
@@ -1431,8 +1431,8 @@ CARRIER_HOTEL_COLUMN = "is_carrier_hotel"
 # multipliers over the logistics reference are hyperscale x4.0, wholesale x2.1, retail x1.7, with
 # carrier hotel x2.5 on top of retail. The known cost is Vadata-Ashburn, an AWS powered shell
 # that is one of only three hyperscale buildings in the frame: hold it out and the hyperscale
-# coefficient is fitted on the other two, and its own error goes from 142% to 342%. The user
-# turned both on with these numbers in hand; revisit when the hyperscale count grows.
+# coefficient is fitted on the other two, and its own error goes from 142% to 342%. Both were
+# turned on with these numbers in hand; revisit when the hyperscale count grows.
 DATA_CENTER_SEGMENT_IN_M = True
 DATA_CENTER_SEGMENT_COLUMN = "data_center_segment"
 DATA_CENTER_SEGMENTS: Tuple[str, ...] = ("hyperscale", "wholesale", "retail")
@@ -1443,7 +1443,7 @@ DATA_CENTER_SEGMENT_MIN_ROWS = 1
 # one company that resells the space and power to other users (Hostway at 분당 IDC, LG CNS at
 # 하남 데이터센터 with Kakao as the real user, Equinix at 2020 Fifth Avenue). It is NOT the same
 # fact as single tenancy, which top_tenant_area_share already carries: it says the tenant is not
-# the end user. ON by the user's decision 2026-09-18, measured in the table above. Nested like
+# the end user. ON since 2026-09-18, measured in the table above. Nested like
 # the carrier-hotel term, and a null flag reads as 0.
 MASTER_LEASE_FLAG_IN_M = True
 MASTER_LEASE_COLUMN = "is_operator_master_lease"
@@ -1458,7 +1458,7 @@ MASTER_LEASE_COLUMN = "is_operator_master_lease"
 # fact about how and for whom the building was originally developed, fixed at construction,
 # independent of who occupies it now or what they later install.
 #
-# Nested under the Logistics subtype exactly where is_smart_logistics was (user's decision
+# Nested under the Logistics subtype exactly where is_smart_logistics was (decided
 # 2026-09-18, unchanged by the swap): share of the parent type (Industrial) x has a
 # Logistics use x flag. "Logistics" already resolves to Industrial through
 # subtype_taxonomy's plain token map, no SUBTYPE_PARENT_TYPE entry needed.
@@ -1632,7 +1632,7 @@ SUPPLY_DEMAND_TIER_COLUMN = "supply_demand_tier"
 # information beyond what city_tier/population_1km already contribute in the location
 # block" -- rather than the more natural "does a location's development difficulty explain
 # unit land or building value." Kept here, in the same slot as supply_demand_tier and not
-# in the location block, specifically because the user's ask was a same-slot comparison
+# in the location block, specifically because the ask was a same-slot comparison
 # (with vs. without vs. supply_demand_tier replaced by it) -- a fair three-way test needs
 # both terms to compete for the same coefficient, not sit in structurally different places
 # where "which one wins" would not be answerable.
@@ -1647,7 +1647,7 @@ EASE_OF_DEVELOPMENT_COLUMN = "ease_of_development"
 # convention rather than an empirical mean.
 EASE_OF_DEVELOPMENT_NEUTRAL = 2.0
 
-# Rent regulation (user's decision 2026-09-27): a 공공지원민간임대주택 is let at a regulated first rent
+# Rent regulation (decided 2026-09-27): a 공공지원민간임대주택 is let at a regulated first rent
 # (시세 95% 이하), to eligible tenants, with rises capped at 5%/yr, and cannot be sold until its
 # 의무임대 ends -- so it prices below the same building unencumbered. 더샵 부평센트럴시티 is the case:
 # its 2017 purchase was 74% of the market appraisal made the same month, and the model with no such
@@ -1661,7 +1661,7 @@ EASE_OF_DEVELOPMENT_NEUTRAL = 2.0
 # present value of the rents forgone before the building can be let and sold at market, and it
 # vanishes once it can. H = RENT_RESTRICTION_HORIZON_YEARS, the current statutory 의무임대 (10 years).
 #
-# Only RENT_RESTRICTION_KINDS count. 장기일반민간임대주택 is NOT one (user's decision, same day): its
+# Only RENT_RESTRICTION_KINDS count. 장기일반민간임대주택 is NOT one (same day): its
 # first rent is set at market and the 5% cap rarely binds -- 디어스 판교, registered 민간임대주택 per its
 # 등기부, prices at 0.98x its appraisal with no term. The column is added per country only when the
 # frame holds both restricted and unrestricted rows (like is_appraisal), so a country with none fits
@@ -1671,7 +1671,7 @@ RENT_RESTRICTION_KINDS = ("public_support",)
 RENT_RESTRICTION_HORIZON_YEARS = 10.0
 RENT_RESTRICTION_COLUMN = "rent_restricted"
 
-# Countries whose rows never carry the term (user's decision 2026-09-27, the same day it was added).
+# Countries whose rows never carry the term (decided 2026-09-27, the same day it was added).
 # Korea is off because the discount was measured directly and is close to nothing: 더샵 부평's 공공지원
 # block, appraised at 7.64M 원/전용㎡ on 2025-12-31, sits 2.7% below the 조합원 units of the same
 # complex traded 2025-07..2026-03 (RTMS, mix-weighted 7.85M; -2.4% to -3.5% across windows), i.e.
@@ -1681,7 +1681,7 @@ RENT_RESTRICTION_COLUMN = "rent_restricted"
 # PREMIUM for 공공지원), the opposite of the measurement. The columns stay recorded on the rows.
 RENT_RESTRICTION_OFF_COUNTRIES: Tuple[str, ...] = ("Republic of Korea",)
 
-# 구분소유 scale term split by use (user's decision 2026-09-27). An apartment is owned by the unit as a
+# 구분소유 scale term split by use (decided 2026-09-27). An apartment is owned by the unit as a
 # matter of course, so a unit carries little of the discount that buying a few floors of an office tower
 # does (no control of the building, one owner among many). One pooled is_strata mixed the two once the
 # 더샵 부평 조합원 units (1813-1821) joined 10 non-residential Korean strata rows. MEASURED the same day,
@@ -1693,7 +1693,7 @@ STRATA_BY_RESIDENTIAL = True
 STRATA_RESIDENTIAL_COLUMN = "is_strata_residential"
 STRATA_OTHER_COLUMN = "is_strata_other"
 
-# 구분소유 discount on the LAND in an anchored country (user's decision 2026-10-13). What a strata owner
+# 구분소유 discount on the LAND in an anchored country (decided 2026-10-13). What a strata owner
 # lacks is control of the land, not the use of its floors: the 대지권 cannot be sold apart from the unit
 # (집합건물법 제20조) and a rebuild needs 4/5 of the owners and of the votes (제47조), so the smaller the
 # share it owns, the less of the land's value it can realise. A non-residential strata row's 공시지가
@@ -1714,7 +1714,7 @@ STRATA_OTHER_COLUMN = "is_strata_other"
 #
 # With the land term NOT anchored (LAND_PRICE_ANCHOR off, the default since 2026-10-13) there is no published
 # price to scale, so the same discount multiplies the location-built unit land price instead:
-# k x (1 + c x (1 - owned share)), c fitted per country (strata_factor; user's decision 2026-10-13). The
+# k x (1 + c x (1 - owned share)), c fitted per country (strata_factor; decided 2026-10-13). The
 # multiplier is floored at 0, so no value of c can make a land price negative.
 STRATA_LAND_TERM = True
 STRATA_LAND_COUNTRIES: Tuple[str, ...] = ("Republic of Korea",)
@@ -1825,7 +1825,7 @@ def lending_appraisal_flag(frame: pd.DataFrame) -> pd.Series:
 #   appreciation in mature Western European markets over the long run (the same pattern
 #   the France/UK commercial numbers show against typical residential indices for those
 #   countries). Given no commercial-specific number is obtainable at any price, the
-#   user's explicit call (2026-09-18) was to anchor Belgium to its two verified,
+#   explicit call (2026-09-18) was to anchor Belgium to its two verified,
 #   comparable, mature-market commercial neighbors instead of its own mismatched
 #   residential proxy: 2.5% is the midpoint of France (2.0%) and the UK (2.8%).
 #
@@ -1864,12 +1864,12 @@ FIXED_TIME_RATES_SOURCES: Dict[str, str] = {
         "series is a RESIDENTIAL index (BIS/Statbel via FRED QBEN628BIS, 1970-2025, "
         "CAGR 5.4%/yr), rejected as a commercial proxy for sitting well above both "
         "verified commercial neighbors. Rate used instead: midpoint of France (2.0%) "
-        "and UK (2.8%), the user's explicit choice (2026-09-18) over both the "
+        "and UK (2.8%), chosen explicitly (2026-09-18) over both the "
         "residential number and a flat 0% fallback."
     ),
 }
 
-# Per-type time slopes (user's decision 2026-10-13). One country slope prices every type as if it
+# Per-type time slopes (decided 2026-10-13). One country slope prices every type as if it
 # rose with the whole market, so a type that rose more slowly is overpriced at a later valuation date.
 # Korea showed it: the SK리츠 gas stations listed for sale in 2026 ask a median 1.21 times what the
 # 2021 portfolio allocated to them, while the country slope (+5.3%/yr) put the same span at 1.30,
@@ -1889,7 +1889,7 @@ FIXED_TIME_RATES_SOURCES: Dict[str, str] = {
 # sit in one or two years (Korean Residential: 16 of 26 dated 2025-26) is only weakly identified;
 # the row and year floors are the guard, and more years of its deals are the remedy.
 #
-# Korea went back to ONE slope on 2026-10-15 (user's decision: "그냥 단일 시간 지수로 되돌아가"), with the growth
+# Korea went back to ONE slope on 2026-10-15 (decided that day), with the growth
 # decay below and its listings out of training, after a day of finer groupings (type by area share, land-only rows
 # apart, Retail by size or land intensity, 용도지역 class) each needed a further fix. The cost, measured that day on
 # the 438 transactions at seed 42, in-sample: MSLE 0.1379 against 0.1238 for the finest grouping and 0.1334 for the
@@ -1897,7 +1897,7 @@ FIXED_TIME_RATES_SOURCES: Dict[str, str] = {
 # gas stations rise 13,428 -> 16,495억 and their six actual sales read +24~65% over (type slopes: +1~34%). One slope
 # with gas apart measured 0.1359 with the gas stations intact. The yxt_ columns stay readable for older bundles.
 #
-# France went the other way on 2026-10-20 (user's decision, after 108 Paris-region office comps -- 91 of them
+# France went the other way on 2026-10-20 (after 108 Paris-region office comps -- 91 of them
 # Vitura semi-annual appraisals, 2019 to 2026 -- joined 76 mostly logistics rows): one France slope fell from +0.54 to
 # -0.16 with the office appraisals' decline and dragged the Amazon last-mile centres down with it. Measured on the
 # 184 trained rows at seed 42, in-sample, one fit each: MSLE 0.1633 -> 0.1421 (office 0.132 -> 0.124, logistics
@@ -1910,7 +1910,7 @@ TYPE_TIME_MIN_ROWS = 20
 TYPE_TIME_MIN_YEARS = 3
 TYPE_TIME_PREFIX = "yxt_"
 
-# A Mixed row's type slopes by its floor-area split (user's decision 2026-10-15). With this on, a spec's yxt_
+# A Mixed row's type slopes by its floor-area split (decided 2026-10-15). With this on, a spec's yxt_
 # columns read a Mixed row as the same area shares the building term reads (_type_shares, MIXED_AREA_WEIGHTED):
 # an Office+Retail row is half on the Office slope and half on the Retail one instead of all on the country slope.
 # Every other row keeps its own group (a gas station stays Gas). Frozen per bundle (spec.type_time_area_weighted),
@@ -1922,7 +1922,7 @@ TYPE_TIME_PREFIX = "yxt_"
 # already uses. With the Mixed rows off it, the country slope is the Lodging rows' own (about +2%/yr against +5.5%).
 TYPE_TIME_AREA_WEIGHTED = True
 
-# Korea's Retail slope by how land-heavy the building is (user's decision 2026-10-15). Two parts, measured together.
+# Korea's Retail slope by how land-heavy the building is (decided 2026-10-15). Two parts, measured together.
 #
 # 1. LAND_ONLY_TIME_GROUP: a land-only row (a redevelopment purchase, no building) gets its own slope group,
 #    yxt_<country>__Land, instead of its label's. It is there to keep those rows from setting another group's slope,
@@ -1954,7 +1954,7 @@ LAND_TIME_GROUP = "Land"
 RETAIL_INTENSITY_TIME_COUNTRIES: Tuple[str, ...] = ()
 INTENSITY_TIME_PREFIX = "yxi_"
 
-# A growth rate that decays (user's decision 2026-10-15): for a country here the slope columns (yx_, yxt_, yxz_, yxi_)
+# A growth rate that decays (decided 2026-10-15): for a country here the slope columns (yx_, yxt_, yxz_, yxi_)
 # carry (1 - exp(-rate x (year - year_center))) / rate / YEAR_SCALE in place of the centred year, so the yearly
 # growth is g x exp(-rate x (year - year_center)) -- faster before the centre, slower after. One rate per country,
 # shared by its groups, LEARNED by fit() with the other coefficients (bounded to TIME_DECAY_BOUND) and frozen in the
@@ -1965,21 +1965,21 @@ INTENSITY_TIME_PREFIX = "yxi_"
 # transactions with listings out, type 0.1324 -> 0.1317, type by area share 0.1312 -> 0.1310. The 2026-09-26 test
 # found no decay (a squared term of +0.012); it shows once the flat gas stations have their own slope. On the one
 # slope Korea went back to the same day: straight 0.1390, 0.05 fixed 0.1379, learned 0.0529 with the same 0.1379
-# (the slope +4.6%/yr in 2019, +3.2% in 2026); the user chose learned so the rate follows the rows as they change.
+# (the slope +4.6%/yr in 2019, +3.2% in 2026); learned was chosen so the rate follows the rows as they change.
 TIME_DECAY_COUNTRIES: Tuple[str, ...] = ("Republic of Korea",)
 TIME_DECAY_BOUND = 0.5
 
 # Countries whose LISTING rows (asking prices, see is_listing in build_time_matrix) stay out of training
-# (user's decision 2026-10-15: "매물은 실제 데이터가 아니니까"). builders_eligible drops them. Korea's 37 listings
+# (decided 2026-10-15). builders_eligible drops them. Korea's 37 listings
 # are all gas stations; left out, the 438 transactions fitted better (type slopes 0.1334 -> 0.1324), the REIT gas
 # stations' six actual sales moved by at most three points, and the model prices those listings at a median 1/1.22 of
 # their asking price -- about the asking premium the listing multiplier had held (x1.28).
 LISTING_EXCLUDED_COUNTRIES: Tuple[str, ...] = ("Republic of Korea",)
 
-# A lender's appraisal as its own quantity (user's decision 2026-10-19): `is_lending_appraisal` = 1 on an appraisal
+# A lender's appraisal as its own quantity (decided 2026-10-19): `is_lending_appraisal` = 1 on an appraisal
 # row whose lending_purpose is 1 -- a CMBS or bank valuation, or the one a refinancing was sized on -- a whole-price
 # multiplier on top of is_appraisal (build_time_matrix). Countries listed here get the column whenever their frame
-# holds a lending appraisal, even when every appraisal in it is one: the user asked for the flag in both models
+# holds a lending appraisal, even when every appraisal in it is one: the flag was asked for in both models
 # regardless, and the UK's two appraisals (Samsung Europe HQ, CBRE 2025 and the lender's March 2023 value) are both
 # lending, so there it only shares is_appraisal's level between the two columns (0.756 -> 0.378 + 0.378).
 #
@@ -2057,7 +2057,7 @@ BCR_TYPES: Tuple[str, ...] = ("Industrial",)
 # correlation between coverage and unit price is -0.04, i.e. nothing.
 BCR_EXCLUDE_SUBTYPES: Tuple[str, ...] = ()
 
-# EXPERIMENTAL (added 2026-09-12, being measured before the user decides) -- whether the
+# EXPERIMENTAL (added 2026-09-12, being measured before a decision) -- whether the
 # building's parking enters m, and in which of two quite different readings.
 #
 # The data is free: the 건축HUB 건축물대장 responses already cached for 건폐율 and
@@ -2097,7 +2097,7 @@ BCR_EXCLUDE_SUBTYPES: Tuple[str, ...] = ()
 # becomes a "we happen to hold register data for this one" indicator, the same failure the
 # first bcr_unknown had. phi is unstable across orders too: -0.744 median, -2.51 to -0.36.
 #
-# PARKING_NETS_OUT_AREA is the one that does not lose. It is off pending the user's call,
+# PARKING_NETS_OUT_AREA is the one that does not lose. It is off pending a decision,
 # because the gain is Korea-only (pooled -0.09 is noise) and it buys that gain by letting
 # 31 rows' area mean net-of-parking while the other 27 Korean offices, and every office
 # elsewhere, stay gross -- an inconsistency the fit cannot see. Note where the gain lands:
@@ -2121,7 +2121,7 @@ PARKING_FORM = "area_share"
 # Mutually exclusive with PARKING_IN_M in the arms that were run; both can be on.
 PARKING_NETS_OUT_AREA = False
 
-# ON by the user's decision 2026-09-15 -- the parking floor inside 연면적 prices at the Industrial rate.
+# ON since 2026-09-15 -- the parking floor inside 연면적 prices at the Industrial rate.
 #
 # 건축법 연면적 counts parking decks, so a quarter of a Korean office's gross_floor_area is a garage
 # (median 21.7% over 57 of the 59 Korean training offices once collect_building_register --parking
@@ -2141,7 +2141,7 @@ PARKING_AS_INDUSTRIAL_SHARE = True
 PARKING_AREA_SQM_COLUMN = "parking_area"
 PARKING_SHARE_CAP = 0.8
 
-# OFF pending the user's call (proposed by the user 2026-09-15) -- "Parking" as an Industrial subtype
+# OFF pending a decision (proposed 2026-09-15) -- "Parking" as an Industrial subtype
 # term, st_Parking.
 #
 # PARKING_AS_INDUSTRIAL_SHARE alone prices a garage at the Industrial reference rate, which the logistics
@@ -2178,14 +2178,14 @@ PARKING_INTENSITY_COLUMN = "parking_intensity"
 # either survives the other is the point of measuring them together.
 LEVEL_IN_M = False
 
-# Korean hotels: 지상층수 and building shape in m (user's decision 2026-09-29), each x the row's Lodging share:
+# Korean hotels: 지상층수 and building shape in m (decided 2026-09-29), each x the row's Lodging share:
 #
 #     lodg_log_level = log(지상층수) - centre
 #     lodg_log_shape = log(연면적 / (건축면적 x 지상층수)) - centre
 #
 # The shape is how much of the envelope a footprint could stack the floor area actually fills. A slab
 # reads about 1 (more with deep basements, which 연면적 counts); a wide podium of lobby, banquet and F&B
-# under a slimmer room tower reads less (그랜드 하얏트 0.33). The idea is the user's: given floors and
+# under a slimmer room tower reads less (그랜드 하얏트 0.33). The idea: given floors and
 # footprint, the model can tell room floors from amenity floors and price them apart. 연면적 is the whole
 # building's (gross_floor_area, even for 구분소유), as are 건축면적 (building_area) and 지상층수 (level) --
 # except where the owned scope is one whole 동 of a complex (owned_dong_level / owned_dong_building_area):
@@ -2197,9 +2197,9 @@ LEVEL_IN_M = False
 # shape 0.0144, both 0.0134; MdAPE 11.7% -> 8.0%, MAPE 12.7% -> 9.5%; Korea 0.0763 -> 0.0759. shape
 # +1.66, level -0.37 in the joint fit: amenity floor area is worth less per sqm than room floors. Without
 # 그랜드 하얏트 the shape coefficient is +1.36 and still halves the hotel MSLE, so it is not one row.
-# The user chose both terms. Thin: 12 rows carry five hotel parameters.
+# Both terms were chosen. Thin: 12 rows carry five hotel parameters.
 #
-# As shipped, on all 15 hotel building rows (스타즈호텔 명동 1·2호점's 건축면적 supplied by the user, since
+# As shipped, on all 15 hotel building rows (스타즈호텔 명동 1·2호점's 건축면적 supplied by hand, since
 # the register no longer holds 1호점), against the model before it: hotel MSLE 0.0307 -> 0.0229, MdAPE
 # 10.1% -> 4.9%, MAPE 13.4% -> 10.2%; Korea 0.0763 -> 0.0761. shape +1.18, level +0.13 -- the level sign
 # is not pinned (-0.37 on the 12 rows); the shape one is.
@@ -2212,10 +2212,10 @@ LODGING_LEVEL_COLUMN = "lodg_log_level"
 LODGING_SHAPE_COLUMN = "lodg_log_shape"
 
 # EXPERIMENTAL (added 2026-09-10, being measured against the shipped model before
-# the user decides whether to keep it) -- building age (in decades, same YEAR_SCALE
+# deciding whether to keep it) -- building age (in decades, same YEAR_SCALE
 # convention as pooled_price_features.year_c) as a regressor in m.
 #
-# TWO separate ages, not one coalesced vintage (user instruction 2026-09-10, after
+# TWO separate ages, not one coalesced vintage (decided 2026-09-10, after
 # measuring the coalesced form): `age` is always years since completion_year, and
 # `age_reno` is years since renovation_year on the rows that have one. Keeping them
 # apart lets the fit decide for itself how much a renovation offsets construction
@@ -2260,7 +2260,7 @@ RENO_UNKNOWN_AGE_YEARS = None
 # UK was actively harmed: ten rows carrying four private k coefficients blew out to
 # 281% MdAPE, and simply not giving them a land term fixes it.
 #
-# Korea + Japan rather than Korea alone is the user's call (2026-09-07) and costs
+# Korea + Japan rather than Korea alone was chosen on 2026-09-07 and costs
 # nothing measurable (identical MdAPE, MAPE 50% vs 48%): Japan is the other country
 # with an official land price series, 地価公示 is already collected for 63 of its
 # comps, and keeping its land term is what lets that anchor be switched on the day the
@@ -2300,7 +2300,7 @@ RENO_UNKNOWN_AGE_YEARS = None
 # The gain is real and so is that drift; do not read a as the 공시지가 multiple while it
 # sits at 1.489 without re-checking it against the gas-land model.
 #
-# The United Kingdom, France and Belgium were tried on 2026-09-19 (the user asked for it) and
+# The United Kingdom, France and Belgium were tried on 2026-09-19 (on request) and
 # taken out again the same day. They were tested as k = intercept + expressway + is_cbd +
 # log_pop and as a reduced intercept + is_cbd, with paired fits over six row orders and 5-fold
 # cross-validation over three to four seeds, each against the model without them:
@@ -2329,7 +2329,7 @@ RENO_UNKNOWN_AGE_YEARS = None
 # To add these countries back they need land-only comps of their own (Southall is the only one
 # there) or a land price anchor, and the same paired rerun.
 #
-# They came back on 2026-09-25, on the user's instruction, in the smallest form that is identified:
+# They came back on 2026-09-25, by decision, in the smallest form that is identified:
 # ONE unit land price per country -- k is the country intercept and nothing else
 # (LAND_TERM_INTERCEPT_ONLY_COUNTRIES). The 09-19 objections were not answered by more data: land-only
 # comps are still UK 1 (Southall), France 0, Belgium 0. What changed is the pool (the 2026-09-24
@@ -2346,7 +2346,7 @@ RENO_UNKNOWN_AGE_YEARS = None
 #     stock (new-build EUR 400-650).
 #   * The UK is the country the term was wanted for and still does not identify: with Southall admitted
 #     (builders_eligible does that for any land-term country) k is GBP 449 and the fit is WORSE; without
-#     it k is GBP 62 and changes nothing. It is in on the user's instruction, not on the measurement.
+#     it k is GBP 62 and changes nothing. It is in by decision, not on the measurement.
 #   * The full form (intercept + expressway + rail + lot size + is_cbd + log_pop, six parameters) fits
 #     0.068 / 0.161 / 0.226 but its coefficients cannot be read (Belgium's k is live on 6 of 39 rows with
 #     coefficients of +-10^5..10^6, the UK's expressway term reaches -3.2e7), which is why only the
@@ -2425,7 +2425,7 @@ LAND_ONLY_BASES_WITH_OWN_K: Tuple[str, ...] = ("ground_lease", "residential_inde
 
 # Countries whose REDEVELOPMENT rows get their own 공시지가 multiple on top of the shared one:
 # k = (a + a_redev) x 공시지가 on a site bought to be torn down, a x 공시지가 everywhere else.
-# The user's decision 2026-09-23, Korea only.
+# Decided 2026-09-23, Korea only.
 #
 # A redevelopment purchase pays for the land at its highest and best use, and 개별공시지가 is
 # assessed on the current use, so one multiple for both kinds of site does not fit either. The
@@ -2440,12 +2440,12 @@ LAND_ONLY_BASES_WITH_OWN_K: Tuple[str, ...] = ("ground_lease", "residential_inde
 #   additive KRW/sqm redevelopment k    0.0922        0.215           1.415        +0.44
 #   this: own 공시지가 multiple          0.0894        0.166           1.336        +0.45
 #
-# The demolition-flag form (the user's first idea) fitted its flag at +0.013 -- a building about
+# The demolition-flag form (the first idea) fitted its flag at +0.013 -- a building about
 # to be demolished valued like a standing one -- and pushed the Full Service level to x8, because
 # five of the seven Korean full-service hotel rows are demolished ones. This form keeps the
 # redevelopment premium in k, where it belongs: a_redev came out +0.888, so a redevelopment site
 # trades at ~2.22x 공시지가 against ~1.34x for a site with a building staying on it. The shared
-# multiple falling 1.521 -> 1.336 moves the land share of every Korean valuation, which the user
+# multiple falling 1.521 -> 1.336 moves the land share of every Korean valuation, which was
 # accepted. At inference nothing changes directly: the engine's one-row frame carries no
 # land_only_basis, so a REIT asset never takes a_redev.
 REDEVELOPMENT_LP_MULTIPLE_COUNTRIES: Tuple[str, ...] = ("Republic of Korea",)
@@ -2455,7 +2455,7 @@ REDEVELOPMENT_LP_MULTIPLE_COUNTRIES: Tuple[str, ...] = ("Republic of Korea",)
 # country, and the switch to the default mode dropped it: Korea's 19 redevelopment rows then sat a median
 # 49% under their prices and made a quarter of its squared error. Here such a row takes one whole-price
 # multiplier, REDEVELOPMENT_COLUMN in the time block (build_time_matrix). A land-only row is priced
-# T x k x land, so that is exactly a multiple on its land value. The user's decision 2026-10-14.
+# T x k x land, so that is exactly a multiple on its land value. Decided 2026-10-14.
 #
 # Measured on Korea, one in-sample fit at seed 42 per arm: MSLE 0.1775 -> 0.1361, MdAPE 23.4 -> 19.7%;
 # redevelopment rows' median bias -49% -> -7%; the 373 rows with a building 22.3 -> 19.1%. The multiple
@@ -2469,13 +2469,13 @@ REDEVELOPMENT_LP_MULTIPLE_COUNTRIES: Tuple[str, ...] = ("Republic of Korea",)
 REDEVELOPMENT_MULTIPLE_COUNTRIES: Tuple[str, ...] = ("Republic of Korea",)
 REDEVELOPMENT_COLUMN = "is_redevelopment"
 
-# The multiple above, split by zone (user's decision 2026-10-14): a redevelopment site in a 상업지역 takes
+# The multiple above, split by zone (decided 2026-10-14): a redevelopment site in a 상업지역 takes
 # REDEVELOPMENT_COMMERCIAL_COLUMN, every other one REDEVELOPMENT_OTHER_COLUMN, so the hotel and store sites bought
 # for their highest and best use stop sharing one multiple with data-centre and industrial-zone land. Measured on
 # Korea at seed 42 with the 24 office appraisal rows in: x6.63 commercial / x3.40 other against one x4.04; MSLE
 # 0.1384 -> 0.1360 and MdAPE 21.2 -> 21.0% on the original rows, the commercial redevelopment rows' MdAPE 34.5 ->
 # 12.9%. Against dated recorded appraisals REIT assets moved the other way (median |log| 0.320 -> 0.357, retail
-# +37.8% -> +40.4%); the user took it with that in hand. make_spec emits the split; a bundle written before it
+# +37.8% -> +40.4%); it was taken with that in hand. make_spec emits the split; a bundle written before it
 # still carries REDEVELOPMENT_COLUMN, which build_time_matrix keeps pricing.
 REDEVELOPMENT_COMMERCIAL_COLUMN = "redev_commercial"
 REDEVELOPMENT_OTHER_COLUMN = "redev_other"
@@ -3046,7 +3046,7 @@ def areas(frame: pd.DataFrame) -> Tuple[pd.Series, pd.Series, pd.Series]:
     size, basis = ppf.effective_size(frame)
     size = size.fillna(0.0).clip(lower=0.0)
 
-    # 구분소유 (user's decision 2026-09-15): the price bought the owned floors and their 대지권,
+    # 구분소유 (decided 2026-09-15): the price bought the owned floors and their 대지권,
     # not the building, so the row prices on owned_gross_floor_area and owned_land_area while
     # gross_floor_area / land_area stay the whole building for everything that reads scale. A
     # strata row with no owned land prices on no land -- which leaves it ineligible
@@ -3784,7 +3784,7 @@ def build_matrices(frame: pd.DataFrame, spec: BuildersModelSpec) -> Tuple[pd.Dat
 
     # k: every country gets its own intercept AND its own location/density
     # coefficients -- full interaction, no row threshold. A gated version was tried
-    # (2026-09-07) and removed on the user's instruction: the whole point of a
+    # (2026-09-07) and removed by decision: the whole point of a
     # per-country unit land price is that each country's own coefficients are its
     # own, and a thin country sharing a pooled block gets someone else's. (The density
     # columns alone are gated, by data presence not row count: see density_countries.)
@@ -4245,7 +4245,7 @@ def build_time_matrix(frame: pd.DataFrame, spec: BuildersModelSpec) -> pd.DataFr
             in_c = country.isin(LENDING_APPRAISAL_COUNTRIES).fillna(False).astype(float)
             out[column] = lending_appraisal_flag(frame) * in_c
         elif column == "is_strata":
-            # 구분소유 (user's decision 2026-09-15): a unit in a building, priced on its owned scope
+            # 구분소유 (decided 2026-09-15): a unit in a building, priced on its owned scope
             # (areas()). One whole-price multiplier like is_appraisal, since the 대지권 goes with the
             # floors. Absent -> 0, a whole building.
             out[column] = (_num(frame, "is_strata") == 1).astype(float)
@@ -4267,7 +4267,7 @@ def build_time_matrix(frame: pd.DataFrame, spec: BuildersModelSpec) -> pd.DataFr
             out[column] = redevelopment_flag(frame, country) * (
                 commercial if column == REDEVELOPMENT_COMMERCIAL_COLUMN else 1.0 - commercial)
         elif column == "is_listing":
-            # An asking price off a for-sale listing (user's decision 2026-09-17, UK/France/
+            # An asking price off a for-sale listing (decided 2026-09-17, UK/France/
             # Belgium only). Like an appraisal, a different QUANTITY from a sale: sellers ask
             # above what buyers pay, and not by a fixed amount -- CoStar measured the UK
             # investment discount to asking at ~15% in H1 2023 and ~7% in H2 2024. One
@@ -5289,7 +5289,7 @@ def fit(frame: pd.DataFrame, spec: Optional[BuildersModelSpec] = None,
     return spec
 
 
-# One model PER COUNTRY since 2026-09-23 (user's decision), not one pooled across all six. The
+# One model PER COUNTRY since 2026-09-23, not one pooled across all six. The
 # pooled fit shared 36 of its 68 m coefficients across countries (type levels, subtypes, size,
 # age, area bases, ...), so giving one country a new term re-fitted everyone else's: adding a land
 # term for the UK/France/Belgium moved the US in-sample MSLE 0.253 -> 0.277 with no US row
@@ -5376,7 +5376,7 @@ def builders_eligible(frame: pd.DataFrame) -> pd.Series:
         listed = (_num(frame, "listing") == 1) & country.isin(LISTING_EXCLUDED_COUNTRIES).fillna(False).astype(bool)
         ok &= ~listed
     # A row of a RAIL_ACCESS_COUNTRIES country dated before any published 주민등록 year-end (rail_access_kr.coverable)
-    # has no rail access to price with, and is left out rather than read a later count (user's decision 2026-10-17).
+    # has no rail access to price with, and is left out rather than read a later count (decided 2026-10-17).
     if RAIL_ACCESS_COUNTRIES and "country" in frame.columns:
         from app.model import rail_access_kr
 

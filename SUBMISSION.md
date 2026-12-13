@@ -56,7 +56,7 @@
 | 이번 학기(첫 커밋 `f301360`, 2026-10-29부터) | 위를 뺀 전부: 차환 후 배당 엔진과 배치, OpenDART, ECOS, 공공데이터 수집, 원문 고침, LLM 차입 추출과 LangGraph, 사람 승인, 지분 그래프, 근거 Q&A와 평가, 과거 사례 검증, API, 화면, 배포 | 위 표의 파일 밖 모두 | `git log` |
 | 이번 학기에 새로 쓴 모델 주변부 | 번들 읽기와 추정(`bundle.py`), 학습 번들 만들기(`tools/train_bundle.py`), 복사본 검증 도구(`tools/check_vendored_fit.py`, `tools/export_loo_fixture.py`) | `backend/app/model/`, `backend/tools/` | `VENDORED.md` "새로 만든 파일", "학습은 이 복사본으로", 커밋 `5caa91b`(2026-11-05) |
 
-`builders_model.py`의 주석에 나오는 "user's decision"은 이전 프로젝트의 설계 결정 기록이고 "user"는 작성자 본인이다. 원본과 같은 파일임을 확인할 수 있게 주석도 그대로 뒀다(`VENDORED.md`).
+복사본의 주석은 이전 프로젝트의 설계 결정 기록(날짜와 측정 근거)이다. 결정 귀속 표현과 인용 문장은 2026-12-13에 지웠고, 원본과의 비교 방법은 `VENDORED.md`에 있다.
 
 ## 5. 무엇이 있으면 재현되는가
 
@@ -73,9 +73,9 @@
 
 ## 6. 테스트와 CI
 
-- 백엔드: pytest 801개. 2026-12-13 로컬 실행에서 Postgres만 띄우면 797개 통과, 4개 건너뜀(Neo4j 적재 테스트), Neo4j를 띄우면 그 파일의 7개도 모두 통과. BGE-M3 모델이 없는 환경(CI 포함)에서는 임베딩 테스트 3개를 더 건너뛴다
+- 백엔드: pytest 794개. 2026-12-13 로컬 실행에서 Postgres만 띄우면 790개 통과, 4개 건너뜀(Neo4j 적재 테스트), Neo4j를 띄우면 그 파일의 7개도 모두 통과. BGE-M3 모델이 없는 환경(CI 포함)에서는 임베딩 테스트 3개를 더 건너뛴다
 - 프런트엔드: `npm test`(node --test) 24개 통과, `npm run lint`(oxlint), `npm run build`
-- CI(`.github/workflows/ci.yml`, 최근 통과 run `48986561193`, 커밋 `5bab4c5`): push마다 Postgres(pgvector) 서비스를 띄워 백엔드 테스트를 DB 테스트까지 돌리고(`REQUIRE_DB=1`이라 DB에 못 붙으면 실패), 프런트엔드는 lint, 테스트, 빌드를 돈다(프런트엔드 lint와 테스트 단계는 2026-12-13에 더했고, 위 run은 그 전이라 빌드만 돌았다)
+- CI(`.github/workflows/ci.yml`, 최근 통과 run `49049114030`, 커밋 `069745d`): push마다 Postgres(pgvector) 서비스를 띄워 백엔드 테스트를 DB 테스트까지 돌리고(`REQUIRE_DB=1`이라 DB에 못 붙으면 실패), 프런트엔드는 lint, 테스트, 빌드를 돈다. 위 run의 백엔드 결과는 787개 통과, 7개 건너뜀(Neo4j 4개, 임베딩 3개)
 
 ## 7. 읽지 않아도 되는 파일
 

@@ -44,7 +44,7 @@ from pathlib import Path
 REFERENCE_DIR = Path(__file__).resolve().parent / "data"
 
 # The six canonical parent types. Dummies are named ``type_<Parent>``. Senior Housing
-# added 2026-09-17 (user's decision): a care-operator business priced per-bed like a
+# added 2026-09-17: a care-operator business priced per-bed like a
 # hotel, not an apartment -- matches how NCREIF's own Expanded NPI treats it as a peer
 # top-level type, not a Residential subtype. Self-storage is a Retail subtype (see
 # _TOKEN_TO_PARENT below) rather than a 7th parent -- the live DB carries only a handful
@@ -99,9 +99,8 @@ def _clean(value) -> str:
     return "" if text.lower() == "nan" else text
 
 
-# Subtypes the platform neither collects nor trains on (user's decision 2026-09-30: "어차피 우리는
-# 리츠자산에 flex가 없으니 학습 데이터에서 flex 다 드롭시키고, 앞으로 comp researcher에서도 flex는
-# 수집하지 말라고 해"). Flex is industrial space with a large office/showroom share (NAIOP puts it
+# Subtypes the platform neither collects nor trains on (decided 2026-09-30:
+# REIT assets hold no flex, so flex rows are dropped from training and not collected). Flex is industrial space with a large office/showroom share (NAIOP puts it
 # at 20%+ office), and no ReitAsset is flex, so nothing downstream is priced on it. Read by
 # build_pooled_price_dataset (drops these rows from the price-model pool) and by
 # cap_rate_collection_service (flags them at draft time and refuses them at apply time). Check
@@ -150,13 +149,13 @@ _TOKEN_TO_PARENT = {
     # sub-sub tokens map to their parent so "Office + Department Store" works:
     "department store": "Retail",
     # A parking building or parking stake bought in the same deal as the main asset
-    # (하이트진로 서초사옥 + 마티스 주차장, 분당스퀘어 + 비전월드 주차장). User's decision
+    # (하이트진로 서초사옥 + 마티스 주차장, 분당스퀘어 + 비전월드 주차장). Decided
     # 2026-09-15: "Parking" is an Industrial subtype, so "Office + Parking" weights its
     # parking area as Industrial. Deliberately NOT a SUBSUB dummy: ALL_TYPE_DUMMIES is
     # the trained cap-rate model's column list, and a new column would change it.
     "parking": "Industrial",
-    # Self-storage is a Retail subtype (user's decision 2026-09-30: "self storage는 앞으로
-    # 리테일로 바꾸자"; it was Industrial from 2026-09-17). It rents small units to
+    # Self-storage is a Retail subtype (decided 2026-09-30;
+    # it was Industrial from 2026-09-17). It rents small units to
     # households and small businesses off a street-facing site, and in the US price model
     # comp 1661 fitted closer as Retail than as Industrial. Same not-a-SUBSUB-dummy
     # treatment as Parking above -- too few live comps to identify its own column.
