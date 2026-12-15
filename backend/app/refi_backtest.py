@@ -59,7 +59,7 @@ SHIFTS = (-1.0, 0.0, 1.0)
 
 @dataclass(frozen=True)
 class Pair:
-    """옛 차입이 새 차입으로 바뀐 사례 하나. id는 개발 DB의 debt.id이고, 나머지는 행이 맞는지 확인하는 값이다."""
+    """옛 차입이 새 차입으로 바뀐 사례 하나. id는 로컬 DB의 debt.id이고, 나머지는 행이 맞는지 확인하는 값이다."""
 
     old_id: int
     new_id: int

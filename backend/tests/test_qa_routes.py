@@ -156,7 +156,7 @@ def test_without_history_the_request_is_a_single_message(client_for):
 
 
 def test_without_an_api_key_the_endpoint_says_so(db, monkeypatch):
-    monkeypatch.setattr(qa_routes, "api_key", lambda: None)  # 개발 PC의 .env에 키가 있어도 없는 것으로
+    monkeypatch.setattr(qa_routes, "api_key", lambda: None)  # 로컬 PC의 .env에 키가 있어도 없는 것으로
     app.dependency_overrides[qa_routes.get_session_factory] = lambda: (lambda: Session(db))
     try:
         with TestClient(app) as client:

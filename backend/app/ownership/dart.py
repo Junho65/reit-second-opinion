@@ -14,7 +14,7 @@ from typing import Any, Sequence
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import OwnershipEntity, Reit
+from app.models import Reit
 from app.ownership import repo
 from app.ownership.names import clean_name, display_label, entity_key, kind_of
 from app.sources import opendart

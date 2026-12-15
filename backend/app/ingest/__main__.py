@@ -8,7 +8,7 @@ from pathlib import Path
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.db import get_database_url, make_engine
+from app.db import make_engine
 from app.ingest import DEFAULT_SOURCE_DIR, load_all
 from app.models import Debt, Reit, Sample
 

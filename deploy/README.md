@@ -49,7 +49,7 @@ curl http://localhost/api/health
 ## 로컬에서 계산하고 결과를 올리기(매달)
 
 ```bash
-# 이 PC: 학습(milleans venv) -> 번들 -> 개발 DB에 계산. 데이터와 빼는 행은 README "편입가 검증"
+# 이 PC: 학습(milleans venv) -> 번들 -> 로컬 DB에 계산. 데이터와 빼는 행은 README "편입가 검증"
 cd backend && .venv/Scripts/python -m app.asset_links && .venv/Scripts/python -m app.appraisals && cd ..
 # 차입을 다시 적재했거나 공시를 승인했으면: 공시 원문 고침을 다시 적용하고 차환 후 배당을 다시 계산한다(README "차환 후 배당")
 # debt_corrections가 1로 끝나면 표의 행을 찾지 못했거나 대체 관계가 충돌한 것이다(출력에 그 행이 나온다). 나머지 고침은 적용됐으니
@@ -61,7 +61,7 @@ cd ..
 python backend/tools/train_bundle.py --dataset backend/artifacts/price_pooled_training_dataset-f40c95ec.parquet --out backend/artifacts/kr-2026-12-01.json $(cd backend && .venv/Scripts/python -m app.asset_links --train-args)
 cd backend && .venv/Scripts/python -m app.valuation_batch --bundle artifacts/kr-2026-12-01.json && cd ..
 
-# 개발 DB를 덤프해 서버로 옮기고 복원한다
+# 로컬 DB를 덤프해 서버로 옮기고 복원한다
 COMPOSE_FILE=docker-compose.yml ENV_FILE= deploy/backup.sh          # backups/reit-....dump
 scp backups/reit-....dump ec2:~/reit-second-opinion/backups/
 ssh ec2 'cd reit-second-opinion && deploy/restore.sh backups/reit-....dump --yes'

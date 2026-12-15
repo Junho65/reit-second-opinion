@@ -27,12 +27,6 @@ export function moneyRange(low, high, currency) {
   return `${currency} ${en(low / 1e6)}~${en(high / 1e6)}M`
 }
 
-// 눈금 아래 짧은 표기(단위 없이 억, M만).
-export function compact(value, currency) {
-  if (value == null) return '-'
-  return isKrw(currency) ? `${ko(value / 1e8)}억` : `${en(value / 1e6)}M`
-}
-
 export const won = (v) => (v == null ? '-' : `${ko(v)}원`)
 // 값이 없으면 0이나 NaN으로 찍지 않고 -로 둔다.
 const missing = (v) => v == null || Number.isNaN(v)

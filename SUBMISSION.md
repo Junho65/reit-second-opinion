@@ -10,8 +10,8 @@
 
 | 기능 | 핵심 코드 | 테스트 | 재현 명령 | 결과 근거 |
 |---|---|---|---|---|
-| 편입가 검증: 편입한 건물의 가치를 독립 모델로 추정해 편입가가 추정 범위 안인지 본다 | `backend/app/valuation_batch.py`, `valuation.py`, `routes/valuation.py`, 모델 `app/model/`(이전 작업, 4절) | `test_valuation.py`, `test_valuation_report.py`, `test_model_bundle.py`, `test_model_reproduction.py`, `test_simple_model.py` | `python -m app.valuation_report --bundle artifacts/kr-2026-11-13.json` | [docs/evidence/valuation.md](docs/evidence/valuation.md), 단순 기준선 비교 [docs/evidence/simple_baseline.md](docs/evidence/simple_baseline.md) |
-| 차환 후 배당: 1년 안 만기 차입을 현재 금리로 갈아탈 때의 이자 증가와 배당 범위 | 엔진 `app/engine/refinancing.py`, 입력 `refi_inputs.py`(`plan_loans`), 배치 `refi_batch.py`, 원문 고침 `debt_corrections.py` | `test_refinancing.py`(기획서 예시 화면 재현), `test_refi_inputs.py`, `test_refinancing_batch.py`, `test_debt_corrections.py` | `python -m app.refi_batch`, 과거 사례 검증 `python -m app.refi_backtest` | [docs/evidence/refinancing_backtest.md](docs/evidence/refinancing_backtest.md) |
+| 편입가 검증: 편입한 건물의 가치를 독립 모델로 추정해 편입가가 추정 범위 안인지 본다 | `backend/app/valuation_batch.py`, `valuation.py`, `routes/valuation.py`, 모델 `app/model/`(이전 작업, 4절) | `test_valuation.py`, `test_valuation_report.py`, `test_model_bundle.py`, `test_model_reproduction.py`, `test_simple_model.py`, `test_asset_links.py`, `test_appraisals.py` | `python -m app.valuation_report --bundle artifacts/kr-2026-11-13.json` | [docs/evidence/valuation.md](docs/evidence/valuation.md), 단순 기준선 비교 [docs/evidence/simple_baseline.md](docs/evidence/simple_baseline.md) |
+| 차환 후 배당: 1년 안 만기 차입을 현재 금리로 갈아탈 때의 이자 증가와 배당 범위 | 엔진 `app/engine/refinancing.py`, 입력 `refi_inputs.py`(`plan_loans`), 배치 `refi_batch.py`, 원문 고침 `debt_corrections.py` | `test_refinancing.py`(기획서 예시 화면 재현), `test_refi_inputs.py`, `test_refinancing_batch.py`, `test_debt_corrections.py`, `test_refi_backtest.py` | `python -m app.refi_batch`, 과거 사례 검증 `python -m app.refi_backtest` | [docs/evidence/refinancing_backtest.md](docs/evidence/refinancing_backtest.md) |
 | 지분 구조: 리츠에서 자리츠, 펀드, 자산까지의 실질 지분과 점마다의 차입 | `app/ownership/`(수집 `dart.py`, 손으로 확인한 구조 `data/*.json`, 실질 지분 계산 `graph.py`, 차입 붙이기 `build.py`, Neo4j 적재와 Cypher 계산 `store.py`), `routes/graph.py` | `test_ownership_graph.py`, `test_ownership_db.py`, `test_ownership_neo4j.py` | `python -m app.ownership verify`(근거 구절을 공시 원문과 대조), `python -m app.ownership load` | 이지스레지던스리츠 구조 17점 19선, Python과 Cypher 계산 일치(README "지분 그래프") |
 | 공시 수집과 차입 조건 추출: 자금차입 공시를 LLM이 읽고 원문과 대조한 뒤 사람이 승인 | `app/filings.py`, `app/extraction/`(`graph.py` LangGraph, `checks.py` 원문 대조, `review.py` 승인) | `test_filings.py`, `test_filing_parsers.py`, `test_extraction.py`, `test_extraction_graph.py`, `test_extraction_review.py` | `python -m app.extraction.graph draw`, `python -m app.extraction --recheck`(모델 호출 없이 다시 대조) | 자금차입 공시 81건, 차입 91개 추출, 전부 원문 대조 통과(2026-11-05, README "상태"). 항목별 정확도 [docs/evidence/extraction_accuracy.md](docs/evidence/extraction_accuracy.md) |
 | 근거 Q&A: 공시 원문과 서비스 계산 결과를 근거 번호와 함께 답한다 | `app/qa/`(색인 `chunking.py`, `embedding.py`, 검색 `retrieval.py`, 에이전트 `agent.py`, 도구 `tools.py`, 가드레일 `guard.py`, 평가 `eval.py`), `routes/qa.py`, 화면 `frontend/src/Qa.jsx`, `AskBox.jsx` | `test_qa_*.py` 10개 파일 | 검색만 `python -m app.qa search "..."`, 평가 `python -m app.qa.eval run --questions app/qa/eval_questions_holdout.json` | [docs/evidence/qa.md](docs/evidence/qa.md) |
@@ -51,7 +51,7 @@
 
 | 구분 | 무엇 | 위치 | 근거 |
 |---|---|---|---|
-| 이전 작업(작성자의 개인 프로젝트 milleans, 이 과목 전) | 가치 모델 코드(토지 + 건물 분해 모형) | `backend/app/model/builders_model.py`, `pooled_price_features.py`, `subtype_taxonomy.py`, `us_minimum_wage.py`, `model/data/*`, 원본의 상수와 함수를 옮겨 담은 `proximity.py`, `rail_access_kr.py` | `backend/app/model/VENDORED.md`(원본 커밋, SHA-256, 고친 줄), 들여온 커밋 `638edce`(2026-11-03) |
+| 이전 작업(작성자의 개인 프로젝트 milleans, 이 과목과 별개로 진행) | 가치 모델 코드(토지 + 건물 분해 모형) | `backend/app/model/builders_model.py`, `pooled_price_features.py`, `subtype_taxonomy.py`, `us_minimum_wage.py`, `model/data/*`, 원본의 상수와 함수를 옮겨 담은 `proximity.py`, `rail_access_kr.py` | `backend/app/model/VENDORED.md`(원본 커밋, SHA-256, 고친 줄), 들여온 커밋 `638edce`(2026-11-03) |
 | 이전 작업(이전 프로젝트 환경에서 낸 출력) | 한화빌딩 재현 fixture: milleans의 모델과 데이터로 milleans venv에서 학습한 spec, 철도 접근도를 담은 대상 행, milleans가 낸 추정값 | `backend/tests/fixtures/hanwha_loo/`(`spec.json`, `target.parquet`, `milleans_numbers.json`) | 꺼낸 스크립트는 이번 학기에 쓴 `tools/export_loo_fixture.py`, 커밋 `638edce`(2026-11-03), `VENDORED.md` "재현 검증 (2026-11-03)" |
 | 이전 작업 | 학습 표본(거래, 감정평가)과 리츠 차입 자료 수집 | 저장소에 없음. `app/ingest/`가 읽어 DB에 적재 | 적재 커밋 `dcfe1e2`(2026-10-29), 학습 데이터 파일은 milleans 커밋 `f40c95ec` |
 | 이번 학기(첫 커밋 `f301360`, 2026-10-29부터) | 위를 뺀 전부: 차환 후 배당 엔진과 배치, OpenDART, ECOS, 공공데이터 수집, 원문 고침, LLM 차입 추출과 LangGraph, 사람 승인, 지분 그래프, 근거 Q&A와 평가, 과거 사례 검증, API, 화면, 배포 | 위 표의 파일 밖 모두 | `git log` |
@@ -68,17 +68,17 @@
 | Python 3.12와 `requirements-dev.txt`만 | 차환 엔진(기획서 예시 화면 재현), 가치 모델 추정(커밋된 fixture로 한화빌딩 6,638억 원을 재현. `test_model_reproduction.py`가 상대 오차 1e-9 이내로 고정하고, 로컬 실행에서는 원 단위 아래 넷째 자리까지 같다), 추출 원문 대조 규칙, 가드레일, 정밀도 변환. `pytest`는 DB가 없으면 DB 테스트를 건너뛴다 |
 | + Docker의 Postgres(`docker compose up -d postgres`) | DB 테스트(임시 DB를 만들어 쓴다). Neo4j 테스트 4개는 `docker compose up -d neo4j`까지 |
 | + `requirements-qa.txt`와 BGE-M3 모델(`python -m app.qa.embedding download`, 약 570MB) | 임베딩 테스트 3개. 아래 줄의 검색 벤치마크에도 필요하다 |
-| + 개발 DB 덤프와 학습 번들 | 편입가 검증 5곳, 차환 가정 과거 사례 검증, 검색 벤치마크(BGE-M3 모델 포함, docs/evidence의 명령) |
+| + 로컬 DB 덤프와 학습 번들 | 편입가 검증 5곳, 차환 가정 과거 사례 검증, 검색 벤치마크(BGE-M3 모델 포함, docs/evidence의 명령) |
 | + `ANTHROPIC_API_KEY` | 근거 Q&A 답변과 Faithfulness 평가, 차입 조건 추출(크레딧이 든다) |
-| + 철도 데이터가 있는 이전 프로젝트 PC | 가치 모델 학습(번들 만들기). 철도 데이터 없이는 학습을 일부러 막았다(`VENDORED.md` "제약") |
+| + 철도 데이터가 있는 로컬 PC(milleans venv) | 가치 모델 학습(번들 만들기). 철도 데이터 없이는 학습을 일부러 막았다(`VENDORED.md` "제약") |
 
-학습 표본, 학습 번들, 개발 DB 덤프, 평가 원본 결과(`backend/artifacts/`, `backups/`)는 수집 자료와 용량 때문에 저장소에 넣지 않았다. 그 대신 결과를 다시 낸 명령 출력의 요약을 `docs/evidence/`에 날짜와 커밋과 함께 적었다.
+학습 표본, 학습 번들, 로컬 DB 덤프, 평가 원본 결과(`backend/artifacts/`, `backups/`)는 수집 자료와 용량 때문에 저장소에 넣지 않았다. 그 대신 결과를 다시 낸 명령 출력의 요약을 `docs/evidence/`에 날짜와 커밋과 함께 적었다.
 
 ## 6. 테스트와 CI
 
 - 백엔드: pytest 811개. 2026-12-13 로컬 실행에서 Postgres만 띄우면 807개 통과, 4개 건너뜀(Neo4j 적재 테스트), Neo4j를 띄우면 그 파일의 7개도 모두 통과. BGE-M3 모델이 없는 환경(CI 포함)에서는 임베딩 테스트 3개를 더 건너뛴다
 - 프런트엔드: `npm test`(node --test) 26개 통과, `npm run lint`(oxlint), `npm run build`
-- CI(`.github/workflows/ci.yml`, 테스트 코드가 마지막으로 바뀐 커밋 `5aad6c0`의 통과 run `49096472946`): push마다 Postgres(pgvector) 서비스를 띄워 백엔드 테스트를 DB 테스트까지 돌리고(`REQUIRE_DB=1`이라 DB에 못 붙으면 실패), 프런트엔드는 lint, 테스트, 빌드를 돈다. 위 run의 백엔드 결과는 797개 통과, 7개 건너뜀(Neo4j 4개, 임베딩 3개)
+- CI(`.github/workflows/ci.yml`, 테스트 수가 마지막으로 바뀐 커밋 `55a3347`의 통과 run `49113382744`. 그 뒤 테스트 파일은 쓰지 않는 import와 주석만 바뀌었다): push마다 Postgres(pgvector) 서비스를 띄워 백엔드 테스트를 DB 테스트까지 돌리고(`REQUIRE_DB=1`이라 DB에 못 붙으면 실패), 프런트엔드는 lint, 테스트, 빌드를 돈다. 위 run의 백엔드 결과는 804개 통과, 7개 건너뜀(Neo4j 4개, 임베딩 3개)
 
 ## 7. 읽지 않아도 되는 파일
 

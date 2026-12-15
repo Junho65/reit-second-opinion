@@ -11,7 +11,6 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.filings import (
-    Report,
     apply_dividend_decisions,
     classify,
     collect_filings,

@@ -3,11 +3,11 @@
 #   deploy/restore.sh backups/reit-20261105-120000.dump          # 운영 DB
 #   deploy/restore.sh backups/reit-20261105-120000.dump --yes    # 확인 없이
 #   deploy/restore.sh backups/reit-20261105-120000.dump --qa-log-from-dump   # 질문 기록도 덤프의 것으로(운영 DB의 백업을 되살릴 때)
-# 개발 DB를 덤프해 운영 DB에 올리는 것이 "로컬에서 계산하고 결과만 올리는" 방법이다.
+# 로컬 DB를 덤프해 운영 DB에 올리는 것이 "로컬에서 계산하고 결과만 올리는" 방법이다.
 # 복원이 끝나면 지분 그래프(Neo4j)도 Postgres에서 다시 만든다(backend와 neo4j가 떠 있을 때).
 #
 # qa_log는 이 DB에서 쌓인 사용자 질문과 비용 기록이고, 하루 비용 한도(QA_DAILY_COST_CAP_USD)도 이 표의 오늘 비용으로 센다.
-# 개발 PC의 덤프를 그대로 덮어쓰면 운영의 질문 기록이 사라지고 그날 쓴 비용이 0으로 돌아가 한도가 풀린다(개발 중 시험 질문이 대신 들어오기도 한다).
+# 로컬 PC의 덤프를 그대로 덮어쓰면 운영의 질문 기록이 사라지고 그날 쓴 비용이 0으로 돌아가 한도가 풀린다(개발 중 시험 질문이 대신 들어오기도 한다).
 # 그래서 복원 전에 지금 DB의 qa_log 행을 backups/에 따로 떠 두었다가, 복원이 끝나면 덤프에서 온 qa_log를 비우고 그 행을 되돌린다.
 # 운영 DB의 백업으로 새 서버를 되살릴 때는 --qa-log-from-dump로 덤프 안의 질문 기록을 그대로 쓴다.
 set -euo pipefail

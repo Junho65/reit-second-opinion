@@ -8,7 +8,7 @@ import os
 import pytest
 from neo4j import GraphDatabase
 
-from app.ownership.graph import Edge, Node, effective_shares, neighborhood
+from app.ownership.graph import Node, effective_shares, neighborhood
 from app.ownership.store import GraphUnavailable, Neo4jStore, connect
 from test_ownership_graph import IGIS, edge
 

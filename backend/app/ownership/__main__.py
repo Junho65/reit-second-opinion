@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 from app.models import Reit
 from app.ownership import curated, dart
 from app.ownership.build import build_graph
-from app.ownership.graph import effective_shares, neighborhood
+from app.ownership.graph import effective_shares
 from app.ownership.names import reit_key
 from app.ownership.store import GraphUnavailable, Neo4jStore, connect
 

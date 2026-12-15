@@ -19,7 +19,7 @@ from app.extraction.prompt import PROMPT_VERSION, user_message
 from app.extraction.review import reject
 from app.extraction.run import candidates
 from app.models import Debt, DebtExtraction, Disclosure
-from test_extraction import BORROWING_KORAMCO, documents, extraction, fake_client, make_fetcher, reply, seeded, tranche  # noqa: F401  seeded는 픽스처
+from test_extraction import documents, extraction, fake_client, make_fetcher, reply, seeded, tranche  # noqa: F401  seeded는 픽스처
 
 BAD = tranche(fixed_rate_pct=6.5)  # 근거 문장은 연 6.0%라 원문 대조에서 오류가 난다
 BAD_MESSAGE = "고정금리 6.5%가 근거 문장에 없다"

@@ -1,4 +1,4 @@
-"""app.refi_backtest: 차환 가정의 과거 사례 검증. 사례 목록은 개발 DB의 행에 묶여 있어서(DB 없이는 확인 못 한다) 여기서는 합성 차입으로
+"""app.refi_backtest: 차환 가정의 과거 사례 검증. 사례 목록은 로컬 DB의 행에 묶여 있어서(DB 없이는 확인 못 한다) 여기서는 합성 차입으로
 계산 규칙(표본 모드, 실제 금리의 정의, 맞았다는 기준, 사례 규칙)을 확인한다."""
 import math
 from datetime import date, timedelta

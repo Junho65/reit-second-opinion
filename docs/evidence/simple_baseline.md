@@ -1,6 +1,6 @@
 # 근거: 단순 모델과 이전 작업 모델의 비교
 
-- 다시 낸 날: 2026-12-13, 코드는 커밋 `55b0179`(main) + 이 문서와 함께 커밋하는 단순 모델 파일(`backend/app/simple_model.py`, `backend/tools/train_simple.py`, `backend/tests/test_simple_model.py`). DB는 쓰지 않는다(편입가만 개발 DB `asset.acquisition_price`에서 옮겨 적었다)
+- 다시 낸 날: 2026-12-13, 코드는 커밋 `55b0179`(main) + 이 문서와 함께 커밋하는 단순 모델 파일(`backend/app/simple_model.py`, `backend/tools/train_simple.py`, `backend/tests/test_simple_model.py`). DB는 쓰지 않는다(편입가만 로컬 DB `asset.acquisition_price`에서 옮겨 적었다)
 - 왜 이 비교를 했나: 이번 학기에 만든 변수 7개짜리 토지 + 건물 기준선에 비해 이전 작업의 구조 모델이 무엇을 더하는지, 그리고 서비스가 이전 작업 모델을 쓰는 결정이 어떤 자산들의 결과에 기대고 있는지 보이기 위해서다
 - 단순 모델: 추정 가치 = 토지(대지면적 × 공시지가 × 계수) + 건물(연면적 × 용도별 단가 × 경과연수 감가), 변수 7개, 모수 4개와 용도별 단가(`app/simple_model.py` 머리말). 이번 학기에 만든 기준선이다
 - 이전 작업 모델: 서비스가 쓰는 번들 `kr-2026-11-13`(`app/model/builders_model.py`, 근거는 valuation.md)
@@ -49,7 +49,7 @@ from app.model.bundle import estimate, load_bundle
 DATASET = "artifacts/price_pooled_training_dataset-f40c95ec.parquet"
 EXCLUDED = [563, 571, 624, 815, 1123, 1124, 1375, 1972]
 AS_OF = {815: "2026-08-13"}
-# 편입 자산 5곳: 이은 표본 행(app/asset_links.py)과 편입가(개발 DB asset.acquisition_price, 억 원)
+# 편입 자산 5곳: 이은 표본 행(app/asset_links.py)과 편입가(로컬 DB asset.acquisition_price, 억 원)
 TARGETS = [(624, "장교동 한화빌딩", 8080), (571, "SK플래닛판교사옥", 3607), (563, "삼성생명 잠실빌딩", 2079),
            (1375, "이마트타워", 3500), (815, "에이원타워 당산", 1630)]
 SEEDS = range(5)

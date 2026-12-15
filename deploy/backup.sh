@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # DB를 backups/ 폴더에 덤프 파일로 저장하고 그 경로를 출력한다.
 #   deploy/backup.sh                                   # 운영 DB(docker-compose.prod.yml, .env.prod)
-#   COMPOSE_FILE=docker-compose.yml ENV_FILE= deploy/backup.sh   # 개발 DB
+#   COMPOSE_FILE=docker-compose.yml ENV_FILE= deploy/backup.sh   # 로컬 DB
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

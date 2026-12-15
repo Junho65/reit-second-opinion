@@ -1,7 +1,7 @@
 # 근거: 편입가 검증
 
-- 다시 낸 날: 2026-12-13, 코드 커밋 `5bab4c5`(main), 로컬 개발 DB
-- 아래는 명령 출력 전체다. 원본 번들과 개발 DB는 저장소에 없다(SUBMISSION.md 5절)
+- 다시 낸 날: 2026-12-13, 코드 커밋 `5bab4c5`(main), 로컬 DB
+- 아래는 명령 출력 전체다. 원본 번들과 로컬 DB는 저장소에 없다(SUBMISSION.md 5절)
 - 명령: `cd backend && .venv/Scripts/python -m app.valuation_report --bundle artifacts/kr-2026-11-13.json`
 - 번들 `kr-2026-11-13`: 검증할 편입 자산 5곳의 표본 행을 모두 빼고 427건으로 학습, 5겹 교차검증 오차와 학습 데이터 파일의 SHA-256을 담는다(README "편입가 검증")
 - 같은 값을 DB 없이 다시 보려면 `--no-db`(번들만 읽고 편입 자산 5곳은 건너뛴다)

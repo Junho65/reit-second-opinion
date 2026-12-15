@@ -14,11 +14,11 @@
 | `data/us_minimum_wage.json` | `data/reference/us_minimum_wage.json` | | `b043dab3d0d695bd0969f112f88f3adf0d4395a5a179647512490053b4d53507` | 설명 문자열의 귀속 표현 |
 | `data/us_minimum_wage_boundaries.geojson` | `data/reference/us_minimum_wage_boundaries.geojson` | | `cacbb7217485dce868e160f9a055ae611d0bdef59f1f4be8c7021362c0251caa` | 없음 |
 
-`builders_model.py`의 코드에서 고친 곳은 `investor_tools.*` import를 이 패키지로 바꾼 11줄이다(주석에 남은 `investor_tools` 언급은 그대로 뒀다).
+`builders_model.py`의 코드에서 고친 곳은 `investor_tools.*` import를 이 패키지로 바꾼 11줄과 출처 설명 문자열 1줄이다(주석에 남은 `investor_tools` 언급은 그대로 뒀다).
 
-이 파일들은 이 과목 이전에 작성자가 따로 진행한 개인 프로젝트(milleans)의 코드다. 원본 주석에는 그 프로젝트를 AI 코딩 도구와 함께 개발하며 남긴 설계 결정 기록("user's decision 2026-09-29" 같은 귀속 표현과, 결정 때 쓴 한국어 문장 인용)이 있었다. 2026-12-13에 `builders_model.py`와 `subtype_taxonomy.py`의 주석, 데이터 JSON 2개의 설명 문자열(모델이 읽는 값은 그대로)에서 그 귀속 표현과 인용만 지우고("decided 2026-09-29" 식으로), 결정 날짜와 측정 근거는 남겼다. 같은 이유로 `FIXED_TIME_RATES_SOURCES`(출처 설명, 코드에서 읽지 않음)의 문자열 1줄도 고쳤다. 남은 "user"는 데이터센터의 실사용자(end user)를 뜻한다.
+이 파일들은 작성자가 이 과목과 별개로 진행한 개인 프로젝트(milleans)의 코드다. 원본 주석에는 그 프로젝트를 AI 코딩 도구와 함께 개발하며 남긴 설계 결정 기록("user's decision 2026-09-29" 같은 귀속 표현과, 결정 때 쓴 한국어 문장 인용)이 있었다. 2026-12-13에 `builders_model.py`와 `subtype_taxonomy.py`의 주석, 데이터 JSON 2개의 설명 문자열(모델이 읽는 값은 그대로)에서 그 귀속 표현과 인용만 지우고("decided 2026-09-29" 식으로), 결정 날짜와 측정 근거는 남겼다. 같은 이유로 `FIXED_TIME_RATES_SOURCES`(출처 설명, 코드에서 읽지 않음)의 문자열 1줄도 고쳤다. 남은 "user"는 데이터센터의 실사용자(end user)를 뜻한다.
 
-원본이 CRLF라서 `.py`는 LF로 바꿨다. 표의 SHA-256은 milleans 원본(CRLF) 바이트의 값이라, 고친 파일(`builders_model.py`, `subtype_taxonomy.py`, `us_minimum_wage.py`)은 이 값과 같지 않다. milleans는 복사한 뒤에도 계속 바뀌었으므로 비교는 복사한 시점의 커밋과 한다. 주석 줄을 무시하고 비교하면 코드에서 다른 줄은 import 11줄과 위 문자열 1줄뿐이다.
+원본이 CRLF라서 `.py`는 LF로 바꿨다. 표의 SHA-256은 milleans 원본(CRLF) 바이트의 값이라, 고친 파일(`builders_model.py`, `subtype_taxonomy.py`, `us_minimum_wage.py`, `data/mixed_use_area_splits.json`, `data/us_minimum_wage.json`)은 이 값과 같지 않다. 고치지 않은 파일 가운데 `pooled_price_features.py`는 CRLF로 되돌리면 표의 값과 같고, geojson은 그대로 같다. milleans는 복사한 뒤에도 계속 바뀌었으므로 비교는 복사한 시점의 커밋과 한다. 주석 줄을 무시하고 비교하면 코드에서 다른 줄은 import 11줄과 위 문자열 1줄뿐이다.
 
 ```bash
 git -C C:/pywork/milleans show 97bed1e7a:investor_tools/modeling/builders_model.py | diff --strip-trailing-cr -I '^ *#' - backend/app/model/builders_model.py

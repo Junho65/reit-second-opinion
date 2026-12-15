@@ -1979,7 +1979,7 @@ LISTING_EXCLUDED_COUNTRIES: Tuple[str, ...] = ("Republic of Korea",)
 # A lender's appraisal as its own quantity (decided 2026-10-19): `is_lending_appraisal` = 1 on an appraisal
 # row whose lending_purpose is 1 -- a CMBS or bank valuation, or the one a refinancing was sized on -- a whole-price
 # multiplier on top of is_appraisal (build_time_matrix). Countries listed here get the column whenever their frame
-# holds a lending appraisal, even when every appraisal in it is one: the flag was asked for in both models
+# holds a lending appraisal, even when every appraisal in it is one: the flag is kept in both models
 # regardless, and the UK's two appraisals (Samsung Europe HQ, CBRE 2025 and the lender's March 2023 value) are both
 # lending, so there it only shares is_appraisal's level between the two columns (0.756 -> 0.378 + 0.378).
 #

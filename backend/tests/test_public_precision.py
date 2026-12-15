@@ -68,7 +68,7 @@ def test_computed_amounts_round_to_whole_eok_like_the_screen():
     assert tools.eok(3_067_184_000) == "30.7억 원" and tools.eok(12_346_000_000) == "123억 원"
 
 
-# 0.1억으로 내보내던 때 화면이 한 번 더 반올림해 1억씩 어긋난 값(개발 DB에서 찾은 예): 29.463억, 45.456억, 0.478억, −12.517억, 95.495억
+# 0.1억으로 내보내던 때 화면이 한 번 더 반올림해 1억씩 어긋난 값(로컬 DB에서 찾은 예): 29.463억, 45.456억, 0.478억, −12.517억, 95.495억
 @pytest.mark.parametrize("value", [2_946_300_000, 4_545_600_000, 47_800_000, -1_251_700_000, 9_549_500_000, -3_640_000_000, 760_000_000])
 def test_the_screen_shows_the_same_eok_from_the_rounded_value_as_from_the_exact_one(value):
     sent = round_eok(value)
